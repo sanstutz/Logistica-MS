@@ -1,45 +1,45 @@
-services:
-  solicitudes-db:
-    image: postgres:15
-    container_name: solicitudes-db
-    restart: always
-    environment:
-      POSTGRES_DB: solicitudes_db
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: pass
-    ports:
-      - "5433:5432"
-    volumes:
-      - solicitudes_data:/var/lib/postgresql/data
-    networks:
-      - solicitudes-net
+  services:
+    solicitudes-db:
+      image: postgres:15
+      container_name: solicitudes-db
+      restart: always
+      environment:
+        POSTGRES_DB: solicitudes_db
+        POSTGRES_USER: user
+        POSTGRES_PASSWORD: pass
+      ports:
+        - "5433:5432"
+      volumes:
+        - solicitudes_data:/var/lib/postgresql/data
+      networks:
+        - solicitudes-net
 
-  solicitudes-service:
-    build:
-      context: .
-    container_name: solicitudes-service
-    depends_on:
-      - solicitudes-db
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://solicitudes-db:5432/solicitudes_db
-      SPRING_DATASOURCE_USERNAME: user
-      SPRING_DATASOURCE_PASSWORD: pass
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_JPA_SHOW_SQL: "true"
-      SERVER_PORT: 8081
-    ports:
-      - "8081:8081"
-    networks:
-      - solicitudes-net
-    volumes:
-      - ./src:/app/src
-      - ./pom.xml:/app/pom.xml
-      - ~/.m2:/root/.m2
-    command: mvn spring-boot:run
+    solicitudes-service:
+      build:
+        context: .
+      container_name: solicitudes-service
+      depends_on:
+        - solicitudes-db
+      environment:
+        SPRING_DATASOURCE_URL: jdbc:postgresql://solicitudes-db:5432/solicitudes_db
+        SPRING_DATASOURCE_USERNAME: user
+        SPRING_DATASOURCE_PASSWORD: pass
+        SPRING_JPA_HIBERNATE_DDL_AUTO: update
+        SPRING_JPA_SHOW_SQL: "true"
+        SERVER_PORT: 8081
+      ports:
+        - "8081:8081"
+      networks:
+        - solicitudes-net
+      volumes:
+        - ./src:/app/src
+        - ./pom.xml:/app/pom.xml
+        - ~/.m2:/root/.m2
+      command: mvn spring-boot:run
 
-volumes:
-  solicitudes_data:
+  volumes:
+    solicitudes_data:
 
-networks:
-  solicitudes-net:
-    driver: bridge
+  networks:
+    solicitudes-net:
+      driver: bridge

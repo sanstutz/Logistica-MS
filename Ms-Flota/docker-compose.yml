@@ -1,0 +1,45 @@
+services:
+  solicitudes-db:
+    image: postgres:15
+    container_name: flota-db
+    restart: always
+    environment:
+      POSTGRES_DB: flota_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5435:5432"
+    volumes:
+      - flota_data:/var/lib/postgresql/data
+    networks:
+      - flota-net
+
+  solicitudes-service:
+    build:
+      context: .
+    container_name: flota-service
+    depends_on:
+      - flota-db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://flota-db:5432/flota_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SERVER_PORT: 8083
+    ports:
+      - "8083:8083"
+    networks:
+      - flota-net
+    volumes:
+      - ./src:/app/src
+      - ./pom.xml:/app/pom.xml
+      - ~/.m2:/root/.m2
+    command: mvn spring-boot:run
+
+volumes:
+  flota_data:
+
+networks:
+  flota-net:
+    driver: bridge
