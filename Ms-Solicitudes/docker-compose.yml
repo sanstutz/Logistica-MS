@@ -12,7 +12,7 @@
       volumes:
         - solicitudes_data:/var/lib/postgresql/data
       networks:
-        - solicitudes-net
+        - microservices-net
 
     solicitudes-service:
       build:
@@ -30,7 +30,7 @@
       ports:
         - "8081:8081"
       networks:
-        - solicitudes-net
+        - microservices-net
       volumes:
         - ./src:/app/src
         - ./pom.xml:/app/pom.xml
@@ -41,5 +41,5 @@
     solicitudes_data:
 
   networks:
-    solicitudes-net:
-      driver: bridge
+    microservices-net:
+      external: true

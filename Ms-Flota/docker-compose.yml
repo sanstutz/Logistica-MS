@@ -1,5 +1,5 @@
 services:
-  solicitudes-db:
+  flota-db:
     image: postgres:15
     container_name: flota-db
     restart: always
@@ -12,9 +12,9 @@ services:
     volumes:
       - flota_data:/var/lib/postgresql/data
     networks:
-      - flota-net
+      - microservices-net
 
-  solicitudes-service:
+  flota-service:
     build:
       context: .
     container_name: flota-service
@@ -30,7 +30,7 @@ services:
     ports:
       - "8083:8083"
     networks:
-      - flota-net
+      - microservices-net
     volumes:
       - ./src:/app/src
       - ./pom.xml:/app/pom.xml
@@ -41,5 +41,5 @@ volumes:
   flota_data:
 
 networks:
-  flota-net:
-    driver: bridge
+  microservices-net:
+    external: true

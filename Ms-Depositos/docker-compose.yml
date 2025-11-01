@@ -1,0 +1,45 @@
+services:
+  depositos-db:
+    image: postgres:15
+    container_name: depositos-db
+    restart: always
+    environment:
+      POSTGRES_DB: depositos_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5436:5432"
+    volumes:
+      - depositos_data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+
+  depositos-service:
+    build:
+      context: .
+    container_name: depositos-service
+    depends_on:
+      - depositos-db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://depositos-db:5432/depositos_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SERVER_PORT: 8084
+    ports:
+      - "8084:8084"
+    networks:
+      - microservices-net
+    volumes:
+      - ./src:/app/src
+      - ./pom.xml:/app/pom.xml
+      - ~/.m2:/root/.m2
+    command: mvn spring-boot:run
+
+volumes:
+  depositos_data:
+
+networks:
+  microservices-net:
+    external: true

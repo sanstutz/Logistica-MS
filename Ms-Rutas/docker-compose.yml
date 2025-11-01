@@ -1,0 +1,45 @@
+services:
+  rutas-db:
+    image: postgres:15
+    container_name: rutas-db
+    restart: always
+    environment:
+      POSTGRES_DB: rutas_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5434:5432"
+    volumes:
+      - rutas_data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+
+  rutas-service:
+    build:
+      context: .
+    container_name: rutas-service
+    depends_on:
+      - rutas-db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://rutas-db:5432/rutas_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SERVER_PORT: 8082
+    ports:
+      - "8082:8082"
+    networks:
+      - microservices-net
+    volumes:
+      - ./src:/app/src
+      - ./pom.xml:/app/pom.xml
+      - ~/.m2:/root/.m2
+    command: mvn spring-boot:run
+
+volumes:
+  rutas_data:
+
+networks:
+  microservices-net:
+    external: true

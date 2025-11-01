@@ -15,7 +15,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll()
                 )
-                .csrf(AbstractHttpConfigurer::disable); // si tu app es API, probablemente quieras desactivar CSRF
+                .csrf(AbstractHttpConfigurer::disable);
         return http.build();
     }
 }

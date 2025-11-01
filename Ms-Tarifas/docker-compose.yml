@@ -1,0 +1,45 @@
+services:
+  tarifas-db:
+    image: postgres:15
+    container_name: tarifas-db
+    restart: always
+    environment:
+      POSTGRES_DB: tarifas_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5437:5432"
+    volumes:
+      - tarifas_data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+
+  tarifas-service:
+    build:
+      context: .
+    container_name: tarifas-service
+    depends_on:
+      - tarifas-db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://tarifas-db:5432/tarifas_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SERVER_PORT: 8085
+    ports:
+      - "8085:8085"
+    networks:
+      - microservices-net
+    command: mvn spring-boot:run
+    volumes:
+      - ./src:/app/src
+      - ./pom.xml:/app/pom.xml
+      - ~/.m2:/root/.m2
+
+volumes:
+  tarifas_data:
+
+networks:
+  microservices-net:
+    external: true
