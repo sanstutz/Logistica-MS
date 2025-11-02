@@ -1,6 +1,9 @@
 package back.rutas.Models;
 
 
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,9 +16,54 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Ruta {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
-    private String nombre;
+    // private String nombre;
 
+    @Column(name = "solicitud_id")
+    private UUID solicitudId;
+
+    @Column(name = "cantidad_tramos", nullable = false)
+    private int cantidadTramos;
+    
+    @Column(name = "cantidad_depositos")
+    private int cantidadDepositos;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "estado_id", nullable = false)
+    private EstadoRuta estado;
+
+    @Column(name = "origen_direccion")
+    private String direccionOrigen;
+
+    @Column(name = "origen_lat")
+    private double latitudOrigen;
+
+    @Column(name = "origen_lng")
+    private double longitudOrigen;
+
+    @Column(name = "destino_direccion")
+    private String direccionDestino;
+
+    @Column(name = "destino_lat")
+    private double latitudDestino;
+
+    @Column(name = "destino_lng")
+    private double longitudDestino;
+
+    @Column(name = "tiempo_estimado_min")
+    private int tiempoEstimado;
+
+    @Column(name = "costo_estimado")
+    private BigDecimal costoEstimado;
+
+    @Column(name = "tiempo_real_min")
+    private int tiempoReal;
+
+    @Column(name = "costo_real")
+    private BigDecimal costoReal;
+
+    @OneToMany(mappedBy = "ruta", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<Tramo> tramos;
 }
