@@ -64,6 +64,25 @@ public class Ruta {
     @Column(name = "costo_real")
     private BigDecimal costoReal;
 
-    @OneToMany(mappedBy = "ruta", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "ruta", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Tramo> tramos;
+
+    public Ruta(UUID solicitud, EstadoRuta estado, String direccionOrigen, String direccionDestino, double latitudOrigen, double longitudOrigen, double latitudDestino,
+                double longitudDestino) {
+        this.solicitudId = solicitud;
+        this.cantidadTramos = 0;
+        this.cantidadDepositos = 0;
+        this.estado = estado;
+        this.direccionOrigen = direccionOrigen;
+        this.latitudOrigen = latitudOrigen;
+        this.longitudOrigen = longitudOrigen;
+        this.direccionDestino = direccionDestino;
+        this.latitudDestino = latitudDestino;
+        this.longitudDestino = longitudDestino;
+        // calcular con los tramos
+        this.tiempoEstimado = 0;
+        this.tiempoReal = 0;
+        this.costoEstimado = new BigDecimal(0);
+        this.costoReal = new BigDecimal(0);
+    }
 }

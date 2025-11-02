@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import back.rutas.Models.EstadoRuta;
 
 public interface EstadoRutaRepository extends JpaRepository<EstadoRuta, Integer> {
-    public Optional<EstadoRuta> findByNombre(String nombre);
+    public Optional<EstadoRuta> findByNombreIgnoreCase(String nombre);
 }

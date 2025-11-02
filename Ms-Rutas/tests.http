@@ -1,0 +1,47 @@
+### nueva ruta
+POST http://localhost:8082/api/rutas
+Content-Type: application/json
+
+{
+    "solicitudId": "550e8400-e29b-41d4-a716-446655440000",
+    "direccionOrigen": "Colon 1000",
+    "direccionDestino": "Colon 2000",
+    "latitudOrigen": 10.1234,
+    "longitudOrigen": -100.9999,
+    "latitudDestino": -89.0001,
+    "longitudDestino": 150.5678
+}
+
+### actualizar ruta
+PUT http://localhost:8082/api/rutas/c624f7a8-d9ba-4ce2-a6b9-c47bdd21c0e4
+Content-Type: application/json
+
+{
+    "solicitudId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "direccionOrigen": "Colon 1000",
+    "direccionDestino": "Colon 6969",
+    "latitudOrigen": 0,
+    "longitudOrigen": 10.5678,
+    "latitudDestino": -10.1234,
+    "longitudDestino": 180.0000
+}
+
+### actualizar parcialmente ruta
+PATCH http://localhost:8082/api/rutas/c624f7a8-d9ba-4ce2-a6b9-c47bdd21c0e4
+Content-Type: application/json
+
+{
+    "direccionOrigen": "San Martin 0",
+    "direccionDestino": "Colon 6009"
+}
+
+### actualizar el estado de una ruta
+PATCH http://localhost:8082/api/rutas/c624f7a8-d9ba-4ce2-a6b9-c47bdd21c0e4/estado
+Content-Type: application/json
+
+{
+    "id": 2
+}
+
+### borrar ruta
+DELETE http://localhost:8082/api/rutas/43a74f29-6845-4c13-89af-10a7fabeff59

@@ -1,8 +1,6 @@
 package back.rutas.Services;
 
-import back.rutas.Models.EstadoRuta;
 import back.rutas.Models.Ruta;
-import back.rutas.Repositories.EstadoRutaRepository;
 import back.rutas.Repositories.RutaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
@@ -15,9 +13,6 @@ import java.util.UUID;
 public class RutaService {
     @Autowired
     private RutaRepository rutaRepository;
-
-    @Autowired
-    private EstadoRutaRepository estadoRutaRepository;
 
     public List<Ruta> findAll() {
         return rutaRepository.findAll();
@@ -33,17 +28,5 @@ public class RutaService {
 
     public void deleteById(@NonNull UUID id) {
         rutaRepository.deleteById(id);
-    }
-    
-    public EstadoRuta findEstadoRutaByNombre(@NonNull String nombre) {
-        return estadoRutaRepository.findByNombre(nombre).orElse(null);
-    }
-
-    public EstadoRuta saveEstadoRuta(@NonNull EstadoRuta estado) {
-        return estadoRutaRepository.save(estado);
-    }
-
-    public void deleteEstadoRutaById(int id) {
-        estadoRutaRepository.deleteById(id);
     }
 }
