@@ -4,10 +4,10 @@ package back.solicitudes.Services;
 import back.solicitudes.Models.Cliente;
 import back.solicitudes.Repositories.ClienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.SpringVersion;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class ClienteService {
@@ -18,7 +18,7 @@ public class ClienteService {
         return clienteRepository.findAll();
     }
 
-    public Cliente findById(long id) {
+    public Cliente findById(UUID id) {
         return clienteRepository.findById(id).orElse(null);
     }
 
@@ -26,7 +26,43 @@ public class ClienteService {
         return clienteRepository.save(cliente);
     }
 
-    public void deleteById(long id) {
+    public Cliente update(UUID id, Cliente clienteDetails) {
+        Cliente cliente = clienteRepository.findById(id).orElse(null);
+        if (cliente != null) {
+            cliente.setNombre(clienteDetails.getNombre());
+            cliente.setApellido(clienteDetails.getApellido());
+            cliente.setRazonSocial(clienteDetails.getRazonSocial());
+            cliente.setEmail(clienteDetails.getEmail());
+            cliente.setTelefono(clienteDetails.getTelefono());
+            return clienteRepository.save(cliente);
+        }
+        return null;
+    }
+
+    public Cliente partialUpdate(UUID id, Cliente clienteDetails) {
+        Cliente cliente = clienteRepository.findById(id).orElse(null);
+        if (cliente != null) {
+            if (clienteDetails.getNombre() != null) {
+                cliente.setNombre(clienteDetails.getNombre());
+            }
+            if (clienteDetails.getApellido() != null) {
+                cliente.setApellido(clienteDetails.getApellido());
+            }
+            if (clienteDetails.getRazonSocial() != null) {
+                cliente.setRazonSocial(clienteDetails.getRazonSocial());
+            }
+            if (clienteDetails.getEmail() != null) {
+                cliente.setEmail(clienteDetails.getEmail());
+            }
+            if (clienteDetails.getTelefono() != null) {
+                cliente.setTelefono(clienteDetails.getTelefono());
+            }
+            return clienteRepository.save(cliente);
+        }
+        return null;
+    }
+
+    public void deleteById(UUID id) {
         clienteRepository.deleteById(id);
     }
 }
