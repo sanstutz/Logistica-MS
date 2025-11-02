@@ -1,6 +1,7 @@
 package back.solicitudes.Controllers;
 
 import back.solicitudes.Models.Contenedor;
+import back.solicitudes.Models.EstadoSolicitudHistorial;
 import back.solicitudes.Models.Solicitud;
 import back.solicitudes.Services.SolicitudService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,16 @@ public class SolicitudController {
     @GetMapping("/{id}/rutas")
     public Map<String, Object> getRutasBySolicitudId(@PathVariable UUID id){
         return solicitudService.getRutasBySolicitudId(id);
+    }
+
+    @GetMapping("/{id}/rutas-tentativas")
+    public Map<String, Object> getRutasTentativasBySolicitudId(@PathVariable UUID id){
+        return solicitudService.getRutasTentativasBySolicitudId(id);
+    }
+
+    @GetMapping("/{id}/historial")
+    public List<EstadoSolicitudHistorial> getHistorialBySolicitudId(@PathVariable UUID id){
+        return solicitudService.getHistorialBySolicitudId(id);
     }
 
     @PostMapping

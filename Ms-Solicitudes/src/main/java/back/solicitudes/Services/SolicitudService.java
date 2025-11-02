@@ -1,6 +1,7 @@
 package back.solicitudes.Services;
 
 import back.solicitudes.Models.Contenedor;
+import back.solicitudes.Models.EstadoSolicitudHistorial;
 import back.solicitudes.Models.Solicitud;
 import back.solicitudes.Repositories.SolicitudRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -138,6 +139,16 @@ public class SolicitudService {
     }
 
     public Solicitud updateCostosFinales(UUID id, Map<String, Object> costosFinalesUpdate) {
+        // Implementación pendiente
+        return null;
+    }
+
+    public Map<String, Object> getRutasTentativasBySolicitudId(UUID id) {
+        // Implementación pendiente
+        return null;
+    }
+
+    public List<EstadoSolicitudHistorial> getHistorialBySolicitudId(UUID id) {
         // Implementación pendiente
         return null;
     }
