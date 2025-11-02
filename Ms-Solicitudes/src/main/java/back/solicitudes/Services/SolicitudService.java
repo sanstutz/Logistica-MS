@@ -1,11 +1,13 @@
 package back.solicitudes.Services;
 
+import back.solicitudes.Models.Contenedor;
 import back.solicitudes.Models.Solicitud;
 import back.solicitudes.Repositories.SolicitudRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -107,4 +109,36 @@ public class SolicitudService {
     }
 
 
+    public String[] getSeguimientoBySolicitudId(UUID id) {
+        return null;
+    }
+
+    public Contenedor getContenedoresBySolicitudId(UUID id) {
+        Solicitud solicitud = solicitudRepository.findById(id).orElse(null);
+        if (solicitud != null) {
+            return solicitud.getContenedor();
+        }
+        return null;
+    }
+
+    public Map<String, Object> getRutasBySolicitudId(UUID id) {
+
+        // Implementación pendienteq
+        return null;
+    }
+
+    public Solicitud updateState(UUID id, String estadoUpdate) {
+        // Implementación pendiente
+        return null;
+    }
+
+    public Solicitud updateRuta(UUID id, UUID rutaUpdate) {
+        // Implementación pendiente
+        return null;
+    }
+
+    public Solicitud updateCostosFinales(UUID id, Map<String, Object> costosFinalesUpdate) {
+        // Implementación pendiente
+        return null;
+    }
 }

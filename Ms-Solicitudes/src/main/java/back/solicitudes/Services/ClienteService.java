@@ -2,6 +2,8 @@ package back.solicitudes.Services;
 
 
 import back.solicitudes.Models.Cliente;
+import back.solicitudes.Models.Contenedor;
+import back.solicitudes.Models.Solicitud;
 import back.solicitudes.Repositories.ClienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,14 @@ public class ClienteService {
 
     public Cliente findById(UUID id) {
         return clienteRepository.findById(id).orElse(null);
+    }
+
+    public List<Contenedor> getContenedoresByClienteId(UUID clienteId) {
+        Cliente cliente = clienteRepository.findById(clienteId).orElse(null);
+        if (cliente != null) {
+            return cliente.getContenedores();
+        }
+        return null;
     }
 
     public Cliente save(Cliente cliente) {
@@ -64,5 +74,13 @@ public class ClienteService {
 
     public void deleteById(UUID id) {
         clienteRepository.deleteById(id);
+    }
+
+    public List<Solicitud> getSolicitudesByClienteId(UUID id) {
+        Cliente cliente = clienteRepository.findById(id).orElse(null);
+        if (cliente != null) {
+            return cliente.getSolicitudes();
+        }
+        return null;
     }
 }
