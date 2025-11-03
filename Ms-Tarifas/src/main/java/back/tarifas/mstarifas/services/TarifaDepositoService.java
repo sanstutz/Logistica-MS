@@ -1,0 +1,33 @@
+package back.tarifas.mstarifas.services;
+
+import back.tarifas.mstarifas.models.TarifaDeposito;
+import back.tarifas.mstarifas.repositories.TarifaDepositoRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class TarifaDepositoService {
+    @Autowired
+    private TarifaDepositoRepository repository;
+
+    public List<TarifaDeposito> findAll() { return repository.findAll(); }
+    public TarifaDeposito findById(UUID id) { return repository.findById(id).orElse(null); }
+    public TarifaDeposito save(TarifaDeposito tarifa) { return repository.save(tarifa); }
+
+    public TarifaDeposito update(UUID id, TarifaDeposito datos) {
+        return repository.findById(id).map(t -> {
+            if (datos.getDepositoId() != null) t.setDepositoId(datos.getDepositoId());
+            if (datos.getCostoEstadiaDiaria() != null) t.setCostoEstadiaDiaria(datos.getCostoEstadiaDiaria());
+            if (datos.getFechaVigenciaDesde() != null) t.setFechaVigenciaDesde(datos.getFechaVigenciaDesde());
+            if (datos.getFechaVigenciaHasta() != null) t.setFechaVigenciaHasta(datos.getFechaVigenciaHasta());
+            return repository.save(t);
+        }).orElse(null);
+    }
+
+    public void delete(UUID id) { repository.deleteById(id); }
+}
