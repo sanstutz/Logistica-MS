@@ -46,4 +46,13 @@ else
   echo "⚠️  No se encontró carpeta Ms-Tarifas"
 fi
 
+# --- Gateway ---
+if [ -d "../Gateway" ]; then
+  echo "Levantando Gateway ..."
+  docker compose -f ../Gateway/docker-compose.yml up -d
+else
+  echo "No se encontro la carpeta de Gateway"
+fi
+
+
 echo "✅ Todos los servicios levantados correctamente."
