@@ -22,4 +22,20 @@ public class TipoTramo {
 
     @Column(nullable = false)
     private String nombre;
+
+    public Boolean esOrigenDestino() {
+        return nombre.equals("ORIGEN-DESTINO");
+    }
+
+    public Boolean esOrigenDeposito() {
+        return nombre.equals("ORIGEN-DEPOSITO");
+    }
+
+    public Boolean esDepositoDeposito() {
+        return nombre.equals("DEPOSITO-DEPOSITO");
+    }
+
+    public Boolean esDepositoDestino() {
+        return nombre.equals("DEPOSITO-DESTINO");
+    }
 }

@@ -1,7 +1,7 @@
 package back.rutas.Models;
 
 import java.math.BigDecimal;
-import java.sql.Date;
+import java.util.Date;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -47,9 +47,6 @@ public class Tramo {
     @Column(name = "origen_lng")
     private double longitudOrigen;
 
-    @Column(name = "destino_direccion")
-    private String direccionDestino;
-
     @Column(name = "destino_lat")
     private double latitudDestino;
 
@@ -94,4 +91,50 @@ public class Tramo {
 
     @Column(name = "deposito_destino_id")
     private UUID depositoDestinoId;
+
+    public Tramo(Ruta ruta, int orden, TipoTramo tipo, EstadoTramo estado, double latitudOrigen, double longitudOrigen, double latitudDestino, double longitudDestino,
+                String descripcionOrigen, String descripcionDestino, UUID depositoOrigenId, UUID depositoDestinoId) {
+        this.ruta = ruta;
+        this.orden = orden;
+        this.tipo = tipo;
+        this.estado = estado;
+        this.latitudOrigen = latitudOrigen;
+        this.latitudDestino = latitudDestino;
+        this.longitudOrigen = longitudOrigen;
+        this.longitudDestino = longitudDestino;
+        this.descripcionOrigen = descripcionOrigen;
+        this.descripcionDestino = descripcionDestino;
+        this.depositoOrigenId = depositoOrigenId;
+        this.depositoDestinoId = depositoDestinoId;
+        // calcular con google maps
+        this.tiempoEstimado = 0;
+        this.tiempoReal = 0;
+        this.costoAproximado = new BigDecimal(0);
+        this.costoReal = new BigDecimal(0);
+        this.fechaEstimadaInicio = new Date();
+        this.fechaEstimadaFin = new Date();
+        // fechas reales = null => todavia no inicio/finalizo
+    }
+
+    public int getCantidadDepositos() {
+        if (esDepositoDeposito()) return 2;
+        if (esOrigenDeposito() || esDepositoDestino()) return 1;
+        return 0; // origen-destino
+    }
+
+    public Boolean esOrigenDestino() {
+        return tipo.esOrigenDestino();
+    }
+
+    public Boolean esOrigenDeposito() {
+        return tipo.esOrigenDeposito();
+    }
+
+    public Boolean esDepositoDeposito() {
+        return tipo.esDepositoDeposito();
+    }
+
+    public Boolean esDepositoDestino() {
+        return tipo.esDepositoDestino();
+    }
 }

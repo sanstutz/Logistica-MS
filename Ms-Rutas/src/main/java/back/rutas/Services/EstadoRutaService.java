@@ -15,11 +15,11 @@ public class EstadoRutaService {
     private EstadoRutaRepository estadoRutaRepository;
 
         public EstadoRuta findById(int id) {
-        return estadoRutaRepository.findById(id).orElse(null);
+        return estadoRutaRepository.findById(id).orElseThrow(() -> new IllegalStateException("No existe un estado de ruta con ese id"));
     }
 
     public EstadoRuta findByNombre(@NonNull String nombre) {
-        return estadoRutaRepository.findByNombreIgnoreCase(nombre).orElse(null);
+        return estadoRutaRepository.findByNombreIgnoreCase(nombre).orElseThrow(() -> new IllegalStateException("No existe un estado de ruta con ese nombre"));
     }
 
     public List<EstadoRuta> findAll() {

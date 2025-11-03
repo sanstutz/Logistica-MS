@@ -1,10 +1,15 @@
 package back.rutas.Controllers;
 
-
+import back.rutas.DTOs.RutaDetalleGetDTO;
 import back.rutas.DTOs.RutaEstadoPatchDto;
+import back.rutas.DTOs.RutaGetDTO;
 import back.rutas.DTOs.RutaPostDTO;
+import back.rutas.DTOs.TramoPostDTO;
+import back.rutas.Exceptions.DuplicateTramoException;
+import back.rutas.Exceptions.InexistentEntityException;
 import back.rutas.Models.EstadoRuta;
 import back.rutas.Models.Ruta;
+import back.rutas.Models.Tramo;
 import back.rutas.Services.EstadoRutaService;
 import back.rutas.Services.RutaService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,48 +26,78 @@ public class RutaController {
     @Autowired
     private RutaService rutaService;
 
-    @Autowired
-    private EstadoRutaService estadoRutaService;
-
     @GetMapping("/health-check")
     public ResponseEntity<String> healthChech() {
         return ResponseEntity.ok("Endpoint escuchando");
     }
 
     @GetMapping
-    public List<Ruta> findAll(){
-        return rutaService.findAll();
+    public List<RutaGetDTO> findAll() {
+        // HACER CON MAPPER
+        return rutaService.findAll().stream().map(ruta -> new RutaGetDTO(
+                ruta.getId(),
+                ruta.getSolicitudId(),
+                ruta.getEstado(),
+                ruta.getDireccionOrigen(),
+                ruta.getLatitudOrigen(),
+                ruta.getLongitudOrigen(),
+                ruta.getDireccionDestino(),
+                ruta.getLatitudDestino(),
+                ruta.getLongitudDestino(),
+                ruta.getTiempoEstimado(),
+                ruta.getCostoEstimado(),
+                ruta.getTiempoReal(),
+                ruta.getCostoReal())).toList();
     }
 
     @GetMapping("/{id}")
-    public Ruta findById(@PathVariable String id){
-        UUID uuid = UUID.fromString(id);
-        return rutaService.findById(uuid);
+    public ResponseEntity<?> findById(@PathVariable String id) {
+        try {
+            UUID uuid = UUID.fromString(id);
+            Ruta ruta = rutaService.findById(uuid);
+            // HACER CON MAPPER
+            RutaDetalleGetDTO dto = new RutaDetalleGetDTO(
+                    ruta.getId(),
+                    ruta.getSolicitudId(),
+                    ruta.getEstado(),
+                    ruta.getDireccionOrigen(),
+                    ruta.getLatitudOrigen(),
+                    ruta.getLongitudOrigen(),
+                    ruta.getDireccionDestino(),
+                    ruta.getLatitudDestino(),
+                    ruta.getLongitudDestino(),
+                    ruta.getTiempoEstimado(),
+                    ruta.getCostoEstimado(),
+                    ruta.getTiempoReal(),
+                    ruta.getCostoReal(),
+                    null /* MAPEAR ruta.getTramos() A TramoGetDTO */);
+            return ResponseEntity.ok(dto);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (InexistentEntityException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
     }
 
     @PostMapping
     public ResponseEntity<?> save(@RequestBody RutaPostDTO data) {
         try {
             UUID solicitudID = UUID.fromString(data.solicitudId);
-            EstadoRuta estadoEstimado = estadoRutaService.findByNombre("ESTIMADO");
-            if (estadoEstimado == null) {
-                return ResponseEntity.internalServerError().build();
-            }
 
-            Ruta ruta = new Ruta(
-                solicitudID,
-                estadoEstimado,
-                data.direccionOrigen,
-                data.direccionDestino,
-                data.latitudOrigen,
-                data.longitudOrigen,
-                data.latitudDestino,
-                data.longitudDestino
-            );
-            return ResponseEntity.status(201).body(rutaService.save(ruta));
-        }
-        catch (IllegalArgumentException e) {
+            Ruta ruta = rutaService.createRuta(
+                    solicitudID,
+                    data.direccionOrigen,
+                    data.direccionDestino,
+                    data.latitudOrigen,
+                    data.longitudOrigen,
+                    data.latitudDestino,
+                    data.longitudDestino);
+            // DEVOLVER DTO
+            return ResponseEntity.status(HttpStatus.CREATED).body(ruta);
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
 
@@ -70,22 +105,15 @@ public class RutaController {
     public ResponseEntity<?> update(@PathVariable String id, @RequestBody RutaPostDTO data) {
         try {
             UUID uuid = UUID.fromString(id);
-            Ruta ruta = rutaService.findById(uuid);
-            if (ruta == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No se encontro una ruta con ese id");
-            }
-
-            ruta.setSolicitudId(UUID.fromString(data.solicitudId));
-            ruta.setDireccionOrigen(data.direccionOrigen);
-            ruta.setDireccionDestino(data.direccionDestino);
-            ruta.setLatitudOrigen(data.latitudOrigen);
-            ruta.setLongitudOrigen(data.longitudOrigen);
-            ruta.setLatitudDestino(data.latitudDestino);
-            ruta.setLongitudDestino(data.longitudDestino);
-            return ResponseEntity.ok(rutaService.save(ruta));
-        }
-        catch (IllegalArgumentException | NullPointerException e) {
+            Ruta ruta = rutaService.update(uuid, UUID.fromString(data.solicitudId), data.direccionOrigen,
+                    data.direccionDestino, data.latitudOrigen, data.longitudOrigen, data.latitudDestino,
+                    data.longitudDestino);
+            // DEVOLVER DTO
+            return ResponseEntity.ok(ruta);
+        } catch (IllegalArgumentException | NullPointerException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (InexistentEntityException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 
@@ -93,29 +121,16 @@ public class RutaController {
     public ResponseEntity<?> updatePartial(@PathVariable String id, @RequestBody RutaPostDTO data) {
         try {
             UUID uuid = UUID.fromString(id);
-            Ruta ruta = rutaService.findById(uuid);
-            if (ruta == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No se encontro una ruta con ese id");
-            }
-            
-            if (data.solicitudId != null)
-                ruta.setSolicitudId(UUID.fromString(data.solicitudId));
-            if (data.direccionOrigen != null)
-                ruta.setDireccionOrigen(data.direccionOrigen);
-            if (data.direccionDestino != null)
-                ruta.setDireccionDestino(data.direccionDestino);
-            if (data.latitudOrigen != null)
-                ruta.setLatitudOrigen(data.latitudOrigen);
-            if (data.longitudDestino != null)
-                ruta.setLongitudOrigen(data.longitudOrigen);
-            if (data.latitudDestino != null)
-                ruta.setLatitudDestino(data.latitudDestino);
-            if (data.longitudDestino != null)
-                ruta.setLongitudDestino(data.longitudDestino);
-            return ResponseEntity.ok(rutaService.save(ruta));
-        }
-        catch (IllegalArgumentException e) {
+            Ruta ruta = rutaService.updatePartial(uuid,
+                    data.solicitudId != null ? UUID.fromString(data.solicitudId) : null,
+                    data.direccionOrigen, data.direccionDestino, data.latitudOrigen, data.longitudOrigen,
+                    data.latitudDestino, data.longitudDestino);
+            // DEVOLVER DTO
+            return ResponseEntity.ok(ruta);
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (InexistentEntityException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 
@@ -123,32 +138,70 @@ public class RutaController {
     public ResponseEntity<?> setEstado(@PathVariable String id, @RequestBody RutaEstadoPatchDto data) {
         try {
             UUID uuid = UUID.fromString(id);
-            Ruta ruta = rutaService.findById(uuid);
-            if (ruta == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No existe ruta con ese id");
-            }
-
-            EstadoRuta estado = estadoRutaService.findById(data.id);
-            if (estado == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No existe estado con ese id");
-            }
-
-            ruta.setEstado(estado);
-            return ResponseEntity.ok(rutaService.save(ruta));
-        }
-        catch (IllegalArgumentException | NullPointerException e) {
+            Ruta ruta = rutaService.setEstado(uuid, data.id);
+            // DEVOLVER DTO
+            return ResponseEntity.ok(ruta);
+        } catch (IllegalArgumentException | NullPointerException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (InexistentEntityException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 
     @DeleteMapping("/{id}")
-    public void deleteById(@PathVariable String id) {
+    public ResponseEntity<?> deleteById(@PathVariable String id) {
         try {
             UUID uuid = UUID.fromString(id);
             rutaService.deleteById(uuid);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
         }
-        catch (IllegalArgumentException e) {
-            // status 400
+    }
+
+    @GetMapping("/{id}/tramos")
+    public ResponseEntity<?> findTramosInRutaById(@PathVariable String id) {
+        try {
+            UUID uuid = UUID.fromString(id);
+            Ruta ruta = rutaService.findById(uuid);
+            // DEVOLVER DTO
+            return ResponseEntity.ok(ruta.getTramos());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (InexistentEntityException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/{id}/tramos")
+    public ResponseEntity<?> addTramoInRutaById(@PathVariable String id, @RequestBody TramoPostDTO data) {
+        try {
+            UUID uuid = UUID.fromString(id);
+            Tramo tramo = rutaService.addTramo(uuid, data.orden, data.tipoId, data.latitudOrigen, data.longitudOrigen,
+                    data.latitudDestino, data.longitudDestino, data.descripcionOrigen, data.descripcionDestino, null,
+                    null);
+            // DEVOLVER DTO
+            return ResponseEntity.status(HttpStatus.CREATED).body(tramo);
+        } catch (IllegalArgumentException | DuplicateTramoException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (InexistentEntityException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/{rutaId}/tramos/{tramoId}")
+    public ResponseEntity<?> removeTramoInRutaById(@PathVariable String rutaId, @PathVariable String tramoId){
+        try {
+            UUID rutaUuid = UUID.fromString(rutaId);
+            UUID tramoUuid = UUID.fromString(tramoId);
+            rutaService.removeTramo(rutaUuid, tramoUuid);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (InexistentEntityException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 }

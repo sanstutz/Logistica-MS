@@ -4,6 +4,9 @@ package back.rutas.Models;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+
+import back.rutas.Exceptions.DuplicateTramoException;
+import back.rutas.Exceptions.InexistentEntityException;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -84,5 +87,51 @@ public class Ruta {
         this.tiempoReal = 0;
         this.costoEstimado = new BigDecimal(0);
         this.costoReal = new BigDecimal(0);
+    }
+
+    public void addTramo(Tramo tramo) throws DuplicateTramoException {
+        if (!validarTramo(tramo)) {
+            throw new DuplicateTramoException("No se puede agregar ese tipo de tramo a la ruta");
+        }
+        tramos.add(tramo.getOrden() - 1 < tramos.size() ? tramo.getOrden() - 1 : tramos.size(), tramo); // lo añade en su posicion de ser posible, sino al final
+        cantidadTramos = tramos.size();
+        cantidadDepositos += tramo.getCantidadDepositos();
+        costoEstimado.add(tramo.getCostoAproximado());
+        costoReal.add(tramo.getCostoReal());
+        tiempoEstimado += tramo.getTiempoEstimado();
+        tiempoReal += tramo.getTiempoReal();
+    }
+
+    public void removeTramo(Tramo tramo) {
+        boolean estaba = tramos.remove(tramo);
+        if (!estaba) {
+            throw new InexistentEntityException("La ruta no contenia ese tramo");
+        }
+        cantidadTramos = tramos.size();
+        cantidadDepositos -= tramo.getCantidadDepositos();
+        costoEstimado.subtract(tramo.getCostoAproximado());
+        costoReal.subtract(tramo.getCostoReal());
+        tiempoEstimado -= tramo.getTiempoEstimado();
+        tiempoReal -= tramo.getTiempoReal();
+    }
+
+    // no se pueden agregar dos tramos que incluyan origen o destino
+    public Boolean validarTramo(Tramo tramo) {
+        return !tramos.stream().anyMatch(t -> tramo.getOrden() == t.getOrden()) && // se repite orden
+        !(tramo.esOrigenDestino() && tengoTramoOrigenDestino()) && // dos origenes y destinos
+        !(tramo.esOrigenDeposito() && tengoTramoOrigenDeposito()) && // dos origenes
+        !(tramo.esDepositoDestino() && tengoTramoDepositoDestino()); // dos destinos
+    }
+
+    public Boolean tengoTramoOrigenDestino() {
+        return tramos.stream().anyMatch(tramo -> tramo.esOrigenDestino());
+    }
+
+    public Boolean tengoTramoOrigenDeposito() {
+        return tramos.stream().anyMatch(tramo -> tramo.esOrigenDeposito());
+    }
+
+    public Boolean tengoTramoDepositoDestino() {
+        return tramos.stream().anyMatch(tramo -> tramo.esDepositoDestino());
     }
 }
