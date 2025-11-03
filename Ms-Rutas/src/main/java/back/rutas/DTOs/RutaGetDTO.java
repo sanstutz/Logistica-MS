@@ -1,0 +1,25 @@
+package back.rutas.DTOs;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+import back.rutas.Models.EstadoRuta;
+import lombok.AllArgsConstructor;
+
+@AllArgsConstructor
+// para el get del listado
+public class RutaGetDTO {
+    public UUID id;
+    public UUID solicitudId;
+    public EstadoRuta estadoId;
+    public String direccionOrigen;
+    public Double latitudOrigen;
+    public Double longitudOrigen;
+    public String direccionDestino;
+    public Double latitudDestino;
+    public Double longitudDestino;
+    public Integer tiempoEstimado;
+    public BigDecimal costoEstimado;
+    public Integer tiempoReal;
+    public BigDecimal costoReal;
+}
