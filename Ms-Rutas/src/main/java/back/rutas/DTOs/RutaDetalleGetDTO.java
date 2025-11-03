@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.UUID;
 
 import back.rutas.Models.EstadoRuta;
-import back.rutas.Models.Tramo;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
@@ -24,6 +23,6 @@ public class RutaDetalleGetDTO {
     public BigDecimal costoEstimado;
     public Integer tiempoReal;
     public BigDecimal costoReal;
-    public List<Tramo> tramos;
+    public List<TramoGetDTO> tramos;
 }
 

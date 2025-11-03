@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.UUID;
 
 import back.rutas.Exceptions.DuplicateTramoException;
-import back.rutas.Exceptions.InexistentEntityException;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -103,9 +102,12 @@ public class Ruta {
     }
 
     public void removeTramo(Tramo tramo) {
+        if (estado.esEnCurso()) {
+            throw new IllegalStateException("No se pueden eliminar tramos de una ruta en curso");
+        }
         boolean estaba = tramos.remove(tramo);
         if (!estaba) {
-            throw new InexistentEntityException("La ruta no contenia ese tramo");
+            throw new EntityNotFoundException("El tramo no pertenece a la ruta");
         }
         cantidadTramos = tramos.size();
         cantidadDepositos -= tramo.getCantidadDepositos();

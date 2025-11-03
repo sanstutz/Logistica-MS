@@ -22,4 +22,8 @@ public class EstadoRuta {
 
     @Column(nullable = false)
     private String nombre;
+
+    public boolean esEnCurso() {
+        return this.nombre.equalsIgnoreCase("EN_CURSO");
+    }
 }

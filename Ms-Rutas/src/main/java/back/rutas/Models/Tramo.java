@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.UUID;
 
+import back.rutas.Exceptions.IllegalTramoStateException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -114,6 +115,27 @@ public class Tramo {
         this.fechaEstimadaInicio = new Date();
         this.fechaEstimadaFin = new Date();
         // fechas reales = null => todavia no inicio/finalizo
+    }
+
+    public void asignarCamion(UUID camionId, EstadoTramo estado) {
+        this.camionId = camionId;
+        this.estado = estado;
+    }
+
+    public void iniciarTramo(Date fechaInicio, EstadoTramo estado) throws IllegalTramoStateException {
+        if (!estado.esAsignado()) {
+            throw new IllegalTramoStateException("El tramo debe tener un camion asignado para iniciar");
+        }
+        this.fechaRealInicio = fechaInicio;
+        this.estado = estado;
+    }
+
+    public void finalizarTramo(Date fechaFin, EstadoTramo estado) throws IllegalTramoStateException {
+        if (!estado.esEnCurso()) {
+            throw new IllegalTramoStateException("El tramo debe estar en curso para finalizar");
+        }
+        this.fechaRealFin = fechaFin;
+        this.estado = estado;
     }
 
     public int getCantidadDepositos() {
