@@ -1,10 +1,17 @@
 package back.solicitudes.Controllers;
 
+import back.solicitudes.DTOs.cliente.ClienteCreacionDTO;
+import back.solicitudes.DTOs.cliente.ClienteDTO;
+import back.solicitudes.DTOs.cliente.ClienteDetalleDTO;
+import back.solicitudes.Mappers.ClienteMapper;
 import back.solicitudes.Models.Cliente;
 import back.solicitudes.Models.Contenedor;
 import back.solicitudes.Models.Solicitud;
 import back.solicitudes.Services.ClienteService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,8 +25,10 @@ public class ClienteController {
     private ClienteService clienteService;
 
     @GetMapping
-    public List<Cliente> findAll() {
-        return clienteService.findAll();
+    public ResponseEntity<List<ClienteDTO>> findAll() {
+        List<Cliente> clientes = clienteService.findAll();
+        List<ClienteDTO> clienteDTOS = ClienteMapper.clienteToClienteDTO(clientes);
+        return ResponseEntity.ok(clienteDTOS);
     }
 
     @GetMapping("/mi-perfil")
@@ -30,8 +39,13 @@ public class ClienteController {
     }
 
     @GetMapping("/{id}")
-    public Cliente findById(@PathVariable UUID id) {
-        return clienteService.findById(id);
+    public ResponseEntity<ClienteDetalleDTO> findById(@PathVariable UUID id) {
+        Cliente cliente = clienteService.findById(id);
+        if (cliente == null) {
+            return ResponseEntity.notFound().build();
+        }
+        ClienteDetalleDTO clienteDetalleDTO = ClienteMapper.clienteToClienteDetalleDTO(cliente);
+        return ResponseEntity.ok(clienteDetalleDTO);
     }
 
     @GetMapping("/{id}/contenedores")
@@ -45,8 +59,13 @@ public class ClienteController {
     }
 
     @PostMapping
-    public Cliente save(@RequestBody Cliente cliente) {
-        return clienteService.save(cliente);
+    public ResponseEntity<ClienteDTO> save(
+           @Valid @RequestBody ClienteCreacionDTO clienteDTO
+    ) {
+        Cliente cliente = ClienteMapper.clienteCreacionDTOToCliente(clienteDTO);
+        Cliente saved = clienteService.save(cliente);
+        ClienteDTO responseDTO = ClienteMapper.clienteToClienteDTO(saved);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
     @PutMapping("/{id}")
