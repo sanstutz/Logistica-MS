@@ -1,6 +1,6 @@
 package back.solicitudes.Services;
 
-
+import back.solicitudes.DTOs.cliente.ClienteActualizacionDTO;
 import back.solicitudes.Models.Cliente;
 import back.solicitudes.Models.Contenedor;
 import back.solicitudes.Models.Solicitud;
@@ -33,43 +33,42 @@ public class ClienteService {
     }
 
     public Cliente save(Cliente cliente) {
+        // Este save es para CREAR (viene de ClienteCreacionDTO)
         return clienteRepository.save(cliente);
     }
 
-    public Cliente update(UUID id, Cliente clienteDetails) {
+    public Cliente update(UUID id, ClienteActualizacionDTO dto) {
         Cliente cliente = clienteRepository.findById(id).orElse(null);
         if (cliente != null) {
-            cliente.setNombre(clienteDetails.getNombre());
-            cliente.setApellido(clienteDetails.getApellido());
-            cliente.setRazonSocial(clienteDetails.getRazonSocial());
-            cliente.setEmail(clienteDetails.getEmail());
-            cliente.setTelefono(clienteDetails.getTelefono());
+            // Mapeamos los campos del DTO a la entidad
+            cliente.setNombre(dto.getNombre());
+            cliente.setApellido(dto.getApellido());
+            cliente.setRazonSocial(dto.getRazonSocial());
+            cliente.setTelefono(dto.getTelefono());
             return clienteRepository.save(cliente);
         }
-        return null;
+        return null; // El controller manejará el 404
     }
 
-    public Cliente partialUpdate(UUID id, Cliente clienteDetails) {
+    public Cliente partialUpdate(UUID id, ClienteActualizacionDTO dto) {
         Cliente cliente = clienteRepository.findById(id).orElse(null);
         if (cliente != null) {
-            if (clienteDetails.getNombre() != null) {
-                cliente.setNombre(clienteDetails.getNombre());
+            // Mapeo parcial (solo si el campo no es nulo en el DTO)
+            if (dto.getNombre() != null) {
+                cliente.setNombre(dto.getNombre());
             }
-            if (clienteDetails.getApellido() != null) {
-                cliente.setApellido(clienteDetails.getApellido());
+            if (dto.getApellido() != null) {
+                cliente.setApellido(dto.getApellido());
             }
-            if (clienteDetails.getRazonSocial() != null) {
-                cliente.setRazonSocial(clienteDetails.getRazonSocial());
+            if (dto.getRazonSocial() != null) {
+                cliente.setRazonSocial(dto.getRazonSocial());
             }
-            if (clienteDetails.getEmail() != null) {
-                cliente.setEmail(clienteDetails.getEmail());
-            }
-            if (clienteDetails.getTelefono() != null) {
-                cliente.setTelefono(clienteDetails.getTelefono());
+            if (dto.getTelefono() != null) {
+                cliente.setTelefono(dto.getTelefono());
             }
             return clienteRepository.save(cliente);
         }
-        return null;
+        return null; // El controller manejará el 404
     }
 
     public void deleteById(UUID id) {
