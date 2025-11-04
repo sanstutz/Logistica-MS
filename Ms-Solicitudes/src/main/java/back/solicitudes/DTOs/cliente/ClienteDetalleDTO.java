@@ -1,7 +1,7 @@
 package back.solicitudes.DTOs.cliente;
 
-import back.solicitudes.DTOs.ContenedorResumenDTO;
-import back.solicitudes.DTOs.SolicitudResumenDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
+import back.solicitudes.DTOs.solicitud.SolicitudResumenDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

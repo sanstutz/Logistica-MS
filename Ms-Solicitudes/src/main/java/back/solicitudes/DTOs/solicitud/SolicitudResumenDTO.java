@@ -1,4 +1,4 @@
-package back.solicitudes.DTOs;
+package back.solicitudes.DTOs.solicitud;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
