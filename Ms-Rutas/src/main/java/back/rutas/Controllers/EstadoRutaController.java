@@ -1,6 +1,7 @@
 package back.rutas.Controllers;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -9,7 +10,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import back.rutas.Models.EstadoRuta;
+import back.rutas.DTOs.EstadoRuta.EstadoRutaDTO;
+import back.rutas.Mappers.EstadoRuta.EstadoRutaMapper;
 import back.rutas.Services.EstadoRutaService;
 
 @RestController
@@ -18,18 +20,23 @@ public class EstadoRutaController {
     @Autowired
     private EstadoRutaService estadoRutaService;
 
+    @Autowired
+    private EstadoRutaMapper estadoRutaMapper;
+
     @GetMapping("/health-check")
     public ResponseEntity<String> healthCheck() {
         return ResponseEntity.ok("Endpoint escuchando");
     }
 
     @GetMapping
-    public List<EstadoRuta> findAll() {
-        return estadoRutaService.findAll();
+    public List<EstadoRutaDTO> findAll() {
+        return estadoRutaService.findAll().stream()
+                .map(estadoRutaMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
-    public EstadoRuta findById(@PathVariable int id) {
-        return estadoRutaService.findById(id);
+    public EstadoRutaDTO findById(@PathVariable int id) {
+        return estadoRutaMapper.toDTO(estadoRutaService.findById(id));
     }
 }
