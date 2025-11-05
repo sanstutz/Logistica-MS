@@ -29,10 +29,19 @@ public class ClienteController {
     @Autowired
     private ClienteService clienteService;
 
+    @Autowired
+    private ClienteMapper clienteMapper;
+
+    @Autowired
+    private ContenedorMapper contenedorMapper;
+
+    @Autowired
+    private SolicitudMapper solicitudMapper;
+
     @GetMapping
     public ResponseEntity<List<ClienteDTO>> findAll() {
         List<Cliente> clientes = clienteService.findAll();
-        List<ClienteDTO> clienteDTOS = ClienteMapper.clienteToClienteDTO(clientes);
+        List<ClienteDTO> clienteDTOS = clienteMapper.clienteToClienteDTO(clientes);
         return ResponseEntity.ok(clienteDTOS);
     }
 
@@ -42,7 +51,7 @@ public class ClienteController {
         if (cliente == null) {
             return ResponseEntity.notFound().build();
         }
-        ClienteDetalleDTO clienteDetalleDTO = ClienteMapper.clienteToClienteDetalleDTO(cliente);
+        ClienteDetalleDTO clienteDetalleDTO = clienteMapper.clienteToClienteDetalleDTO(cliente);
         return ResponseEntity.ok(clienteDetalleDTO);
     }
 
@@ -50,9 +59,9 @@ public class ClienteController {
     public ResponseEntity<ClienteDTO> save(
             @Valid @RequestBody ClienteCreacionDTO clienteDTO
     ) {
-        Cliente cliente = ClienteMapper.clienteCreacionDTOToCliente(clienteDTO);
+        Cliente cliente = clienteMapper.clienteCreacionDTOToCliente(clienteDTO);
         Cliente saved = clienteService.save(cliente);
-        ClienteDTO responseDTO = ClienteMapper.clienteToClienteDTO(saved);
+        ClienteDTO responseDTO = clienteMapper.clienteToClienteDTO(saved);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
@@ -64,7 +73,7 @@ public class ClienteController {
             return ResponseEntity.notFound().build();
         }
         // 2. El controller traduce de Entidad -> DTO
-        List<ContenedorResumenDTO> dtos = ContenedorMapper.contenedorToResumenDTO(contenedores);
+        List<ContenedorResumenDTO> dtos = contenedorMapper.contenedorToResumenDTO(contenedores);
         // 3. Devolvemos el DTO
         return ResponseEntity.ok(dtos);
     }
@@ -77,7 +86,7 @@ public class ClienteController {
             return ResponseEntity.notFound().build();
         }
         // 2. El controller traduce de Entidad -> DTO
-        List<SolicitudResumenDTO> dtos = SolicitudMapper.solicitudToSolicitudResumenDTO(solicitudes);
+        List<SolicitudResumenDTO> dtos = solicitudMapper.solicitudToSolicitudResumenDTO(solicitudes);
         // 3. Devolvemos el DTO
         return ResponseEntity.ok(dtos);
     }
@@ -89,7 +98,7 @@ public class ClienteController {
             return ResponseEntity.notFound().build();
         }
         // Devolvemos un DTO resumen
-        return ResponseEntity.ok(ClienteMapper.clienteToClienteDTO(clienteActualizado));
+        return ResponseEntity.ok(clienteMapper.clienteToClienteDTO(clienteActualizado));
     }
 
     @PatchMapping("/{id}")
@@ -99,7 +108,7 @@ public class ClienteController {
             return ResponseEntity.notFound().build();
         }
         // Devolvemos un DTO resumen
-        return ResponseEntity.ok(ClienteMapper.clienteToClienteDTO(clienteActualizado));
+        return ResponseEntity.ok(clienteMapper.clienteToClienteDTO(clienteActualizado));
     }
 
     @DeleteMapping("/{id}")
