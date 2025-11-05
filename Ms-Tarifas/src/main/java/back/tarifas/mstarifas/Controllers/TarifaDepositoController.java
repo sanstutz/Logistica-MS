@@ -1,8 +1,13 @@
 package back.tarifas.mstarifas.Controllers;
 
+// 1. Importar DTOs y Mapper
+import back.tarifas.mstarifas.DTOs.TarifaDepositoCreacionDTO;
+import back.tarifas.mstarifas.DTOs.TarifaDepositoDTO;
+import back.tarifas.mstarifas.Mappers.TarifaDepositoMapper;
 
 import back.tarifas.mstarifas.models.TarifaDeposito;
 import back.tarifas.mstarifas.services.TarifaDepositoService;
+import jakarta.validation.Valid; // Importar
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,38 +23,48 @@ public class TarifaDepositoController {
 
     private final TarifaDepositoService service;
 
+    // 2. Inyectar el Mapper
+    private final TarifaDepositoMapper mapper;
+
+    // --- CORREGIDO: Devuelve List<DTO> ---
     @GetMapping("/")
-    public ResponseEntity<List<TarifaDeposito>> findAll() {
+    public ResponseEntity<List<TarifaDepositoDTO>> findAll() {
         List<TarifaDeposito> tarifas = service.findAll();
-        return ResponseEntity.ok(tarifas);
+        return ResponseEntity.ok(mapper.toDTOList(tarifas));
     }
 
+    // --- CORREGIDO: Devuelve DTO ---
     @GetMapping("/{id}")
-    public ResponseEntity<TarifaDeposito> findById(@PathVariable UUID id) {
+    public ResponseEntity<TarifaDepositoDTO> findById(@PathVariable UUID id) {
         TarifaDeposito tarifa = service.findById(id);
         if (tarifa != null) {
-            return ResponseEntity.ok(tarifa);
+            return ResponseEntity.ok(mapper.toDTO(tarifa));
         } else {
             return ResponseEntity.notFound().build();
         }
     }
 
+    // --- CORREGIDO: Acepta DTO, Devuelve DTO ---
     @PostMapping("/")
-    public ResponseEntity<TarifaDeposito> create(@RequestBody TarifaDeposito tarifa) {
+    public ResponseEntity<TarifaDepositoDTO> create(@Valid @RequestBody TarifaDepositoCreacionDTO dto) {
+        TarifaDeposito tarifa = mapper.toEntity(dto);
         TarifaDeposito saved = service.save(tarifa);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(saved));
     }
 
+    // --- CORREGIDO: Acepta DTO, Devuelve DTO ---
     @PutMapping("/{id}")
-    public ResponseEntity<TarifaDeposito> update(@PathVariable UUID id, @RequestBody TarifaDeposito datos) {
+    public ResponseEntity<TarifaDepositoDTO> update(@PathVariable UUID id, @Valid @RequestBody TarifaDepositoCreacionDTO dto) {
+        TarifaDeposito datos = mapper.toEntity(dto);
         TarifaDeposito updated = service.update(id, datos);
         if (updated != null) {
-            return ResponseEntity.ok(updated);
+            return ResponseEntity.ok(mapper.toDTO(updated));
         } else {
             return ResponseEntity.notFound().build();
         }
     }
 
+    // --- (Este estaba bien) ---
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.delete(id);
