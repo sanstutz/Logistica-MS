@@ -35,32 +35,33 @@ public class KeycloakController {
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> register(
-            @RequestBody RegisterUserRequest request) {
-//        // Extraer el token JWT del usuario autenticado
-//        String token = null;
-//        if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
-//            token = jwt.getTokenValue();
-//        }
-//
-//        if (token == null) {
-//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-//                    .body(Map.of("error", "No se pudo obtener el token de autenticación"));
-//        }
+            @RequestBody RegisterUserRequest request,
+            @RequestHeader("Authorization") String header) {
+        // Extraer el token JWT del usuario autenticado
+        String token = null;
+        if (header != null && header.startsWith("Bearer ")) {
+            token = header.substring(7); // quitar "Bearer "
+        }
+
+        if (token == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "No se pudo obtener el token de autenticación"));
+        }
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(keycloakService.registerUser(request));
+                .body(keycloakService.registerUser(request, token));
     }
 
     @PostMapping("/users/{username}/roles/{roleName}")
     public ResponseEntity<Map<String, String>> assignRole(
             @PathVariable String username,
             @PathVariable String roleName,
-            Authentication authentication) {
+            @RequestHeader("Authorization") String header) {
         // Extraer el token JWT del usuario autenticado
         String token = null;
-        if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
-            token = jwt.getTokenValue();
+        if (header != null && header.startsWith("Bearer ")) {
+            token = header.substring(7); // quitar "Bearer "
         }
 
         if (token == null) {
@@ -86,4 +87,3 @@ public class KeycloakController {
         return ResponseEntity.ok(Map.of("message", "Sesión cerrada correctamente"));
     }
 }
-

@@ -140,7 +140,7 @@ public class KeycloakUserService {
         }
     }
 
-    public Map<String, Object> registerUser(RegisterUserRequest request) {
+    public Map<String, Object> registerUser(RegisterUserRequest request, String adminToken) {
         validateRegisterRequest(request);
 
         Map<String, Object> user = new HashMap<>();
@@ -155,10 +155,9 @@ public class KeycloakUserService {
                 "temporary", false
         )));
 
-        try {
-            // Obtener token de administrador
-            String adminToken = getAdminToken();
+        log.info("Registrando usuario: {} con email: {}", request.getUsername(), request.getEmail());
 
+        try {
             ResponseEntity<Void> response = keycloakRestClient.post()
                     .uri("/admin/realms/{realm}/users", keycloakConfig.getRealm())
                     .contentType(MediaType.APPLICATION_JSON)
