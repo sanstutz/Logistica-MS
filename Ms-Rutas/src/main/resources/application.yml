@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/rutas_db}
+    username: ${SPRING_DATASOURCE_USERNAME:user}
+    password: ${SPRING_DATASOURCE_PASSWORD:pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  application:
+    name: rutas-service
+
+server:
+  port: ${SERVER_PORT:8082}
+
+logging:
+  level:
+    org.springframework: INFO
+    com.logistica: DEBUG
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+google:
+  maps:
+    apikey: "Poner aca la apikey que pase por Whatsapp"
