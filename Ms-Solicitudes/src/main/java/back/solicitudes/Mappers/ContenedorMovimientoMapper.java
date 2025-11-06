@@ -5,11 +5,14 @@ import back.solicitudes.DTOs.contenedor.ContenedorMovimientoDTO;
 import back.solicitudes.Models.ContenedorMovimiento;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "default")
 public interface ContenedorMovimientoMapper {
+
+    ContenedorMovimientoMapper INSTANCE = Mappers.getMapper(ContenedorMovimientoMapper.class);
 
     /**
      * Convierte un DTO de creación a una Entidad.
@@ -29,5 +32,5 @@ public interface ContenedorMovimientoMapper {
     /**
      * Convierte una lista de Entidades a una lista de DTOs.
      */
-    List<ContenedorMovimientoDTO> toDTOList(List<ContenedorMovimiento> movimientos);
+    List<ContenedorMovimientoDTO> toDTO(List<ContenedorMovimiento> movimientos);
 }

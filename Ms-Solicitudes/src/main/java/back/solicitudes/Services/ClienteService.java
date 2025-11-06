@@ -1,6 +1,14 @@
 package back.solicitudes.Services;
 
 import back.solicitudes.DTOs.cliente.ClienteActualizacionDTO;
+import back.solicitudes.DTOs.cliente.ClienteCreacionDTO;
+import back.solicitudes.DTOs.cliente.ClienteDTO;
+import back.solicitudes.DTOs.cliente.ClienteDetalleDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
+import back.solicitudes.DTOs.solicitud.SolicitudResumenDTO;
+import back.solicitudes.Mappers.ClienteMapper;
+import back.solicitudes.Mappers.ContenedorMapper;
+import back.solicitudes.Mappers.SolicitudMapper;
 import back.solicitudes.Models.Cliente;
 import back.solicitudes.Models.Contenedor;
 import back.solicitudes.Models.Solicitud;
@@ -16,6 +24,79 @@ public class ClienteService {
     @Autowired
     private ClienteRepository clienteRepository;
 
+    // Métodos que retornan DTOs
+    public List<ClienteDTO> findAllDTO() {
+        List<Cliente> clientes = clienteRepository.findAll();
+        return ClienteMapper.INSTANCE.clienteToClienteDTO(clientes);
+    }
+
+    public ClienteDetalleDTO findByIdDTO(UUID id) {
+        Cliente cliente = clienteRepository.findById(id).orElse(null);
+        if (cliente == null) {
+            return null;
+        }
+        return ClienteMapper.INSTANCE.clienteToClienteDetalleDTO(cliente);
+    }
+
+    public ClienteDTO createCliente(ClienteCreacionDTO dto) {
+        Cliente cliente = ClienteMapper.INSTANCE.clienteCreacionDTOToCliente(dto);
+        Cliente saved = clienteRepository.save(cliente);
+        return ClienteMapper.INSTANCE.clienteToClienteDTO(saved);
+    }
+
+    public ClienteDTO updateCliente(UUID id, ClienteActualizacionDTO dto) {
+        Cliente cliente = clienteRepository.findById(id).orElse(null);
+        if (cliente != null) {
+            cliente.setNombre(dto.getNombre());
+            cliente.setApellido(dto.getApellido());
+            cliente.setRazonSocial(dto.getRazonSocial());
+            cliente.setTelefono(dto.getTelefono());
+            Cliente saved = clienteRepository.save(cliente);
+            return ClienteMapper.INSTANCE.clienteToClienteDTO(saved);
+        }
+        return null;
+    }
+
+    public ClienteDTO partialUpdateCliente(UUID id, ClienteActualizacionDTO dto) {
+        Cliente cliente = clienteRepository.findById(id).orElse(null);
+        if (cliente != null) {
+            if (dto.getNombre() != null) {
+                cliente.setNombre(dto.getNombre());
+            }
+            if (dto.getApellido() != null) {
+                cliente.setApellido(dto.getApellido());
+            }
+            if (dto.getRazonSocial() != null) {
+                cliente.setRazonSocial(dto.getRazonSocial());
+            }
+            if (dto.getTelefono() != null) {
+                cliente.setTelefono(dto.getTelefono());
+            }
+            Cliente saved = clienteRepository.save(cliente);
+            return ClienteMapper.INSTANCE.clienteToClienteDTO(saved);
+        }
+        return null;
+    }
+
+    public List<ContenedorResumenDTO> getContenedoresByClienteIdDTO(UUID clienteId) {
+        Cliente cliente = clienteRepository.findById(clienteId).orElse(null);
+        if (cliente != null) {
+            List<Contenedor> contenedores = cliente.getContenedores();
+            return ContenedorMapper.INSTANCE.contenedorToResumenDTO(contenedores);
+        }
+        return null;
+    }
+
+    public List<SolicitudResumenDTO> getSolicitudesByClienteIdDTO(UUID id) {
+        Cliente cliente = clienteRepository.findById(id).orElse(null);
+        if (cliente != null) {
+            List<Solicitud> solicitudes = cliente.getSolicitudes();
+            return SolicitudMapper.INSTANCE.solicitudToSolicitudResumenDTO(solicitudes);
+        }
+        return null;
+    }
+
+    // Métodos legacy que retornan entidades (mantener si son usados en otros lugares)
     public List<Cliente> findAll() {
         return clienteRepository.findAll();
     }

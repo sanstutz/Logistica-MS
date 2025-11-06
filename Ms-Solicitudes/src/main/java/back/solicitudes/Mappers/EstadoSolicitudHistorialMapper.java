@@ -5,11 +5,14 @@ import back.solicitudes.DTOs.solicitud.EstadoSolicitudHistorialDTO;
 import back.solicitudes.Models.EstadoSolicitudHistorial;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "default")
 public interface EstadoSolicitudHistorialMapper {
+
+    EstadoSolicitudHistorialMapper INSTANCE = Mappers.getMapper(EstadoSolicitudHistorialMapper.class);
 
     /**
      * Convierte un DTO de creación a una Entidad.

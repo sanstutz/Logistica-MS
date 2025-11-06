@@ -6,11 +6,14 @@ import back.solicitudes.DTOs.solicitud.SolicitudResumenDTO;
 import back.solicitudes.Models.Solicitud;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", uses = {ClienteMapper.class, ContenedorMapper.class})
+@Mapper(componentModel = "default")
 public interface SolicitudMapper {
+
+    SolicitudMapper INSTANCE = Mappers.getMapper(SolicitudMapper.class);
 
     @Mapping(target = "estadoNombre", expression = "java(solicitud.getEstado() != null ? solicitud.getEstado().getNombre() : \"Sin estado\")")
     SolicitudResumenDTO solicitudToSolicitudResumenDTO(Solicitud solicitud);

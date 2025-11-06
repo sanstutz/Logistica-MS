@@ -5,11 +5,14 @@ import back.solicitudes.DTOs.contenedor.ContenedorLocalizacionDTO;
 import back.solicitudes.Models.ContenedorLocalizacion;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper
 public interface ContenedorLocalizacionMapper {
+
+    ContenedorLocalizacionMapper INSTANCE = Mappers.getMapper(ContenedorLocalizacionMapper.class);
 
     /**
      * Convierte un DTO de creación a una Entidad.
@@ -29,5 +32,5 @@ public interface ContenedorLocalizacionMapper {
     /**
      * Convierte una lista de Entidades a una lista de DTOs.
      */
-    List<ContenedorLocalizacionDTO> toDTOList(List<ContenedorLocalizacion> localizaciones);
+    List<ContenedorLocalizacionDTO> toDTO(List<ContenedorLocalizacion> localizaciones);
 }

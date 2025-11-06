@@ -1,5 +1,9 @@
 package back.solicitudes.Services;
 
+import back.solicitudes.DTOs.solicitud.SolicitudCreacionDTO;
+import back.solicitudes.DTOs.solicitud.SolicitudDetalleDTO;
+import back.solicitudes.DTOs.solicitud.SolicitudResumenDTO;
+import back.solicitudes.Mappers.SolicitudMapper;
 import back.solicitudes.Models.Contenedor;
 import back.solicitudes.Models.EstadoSolicitudHistorial;
 import back.solicitudes.Models.Solicitud;
@@ -17,6 +21,27 @@ public class SolicitudService {
     @Autowired
     private SolicitudRepository solicitudRepository;
 
+    // Métodos que retornan DTOs
+    public List<SolicitudResumenDTO> findAllDTO() {
+        List<Solicitud> solicitudes = solicitudRepository.findAll();
+        return SolicitudMapper.INSTANCE.solicitudToSolicitudResumenDTO(solicitudes);
+    }
+
+    public SolicitudDetalleDTO findByIdDTO(UUID id) {
+        Solicitud solicitud = solicitudRepository.findById(id).orElse(null);
+        if (solicitud == null) {
+            return null;
+        }
+        return SolicitudMapper.INSTANCE.toDetalleDTO(solicitud);
+    }
+
+    public SolicitudResumenDTO createSolicitud(SolicitudCreacionDTO dto) {
+        Solicitud solicitud = SolicitudMapper.INSTANCE.toEntity(dto);
+        Solicitud saved = solicitudRepository.save(solicitud);
+        return SolicitudMapper.INSTANCE.solicitudToSolicitudResumenDTO(saved);
+    }
+
+    // Métodos legacy que retornan entidades
     public List<Solicitud> findAll() {
         return solicitudRepository.findAll();
     }

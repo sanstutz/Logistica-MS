@@ -1,5 +1,9 @@
 package back.solicitudes.Services;
 
+import back.solicitudes.DTOs.contenedor.ContenedorCreacionDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
+import back.solicitudes.Mappers.ContenedorMapper;
 import back.solicitudes.Models.Contenedor;
 import back.solicitudes.Repositories.ContenedorRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +18,27 @@ public class ContenedorService {
     @Autowired
     private ContenedorRepository contenedorRepository;
 
+    // Métodos que retornan DTOs
+    public List<ContenedorResumenDTO> findAllDTO() {
+        List<Contenedor> contenedores = contenedorRepository.findAll();
+        return ContenedorMapper.INSTANCE.contenedorToResumenDTO(contenedores);
+    }
+
+    public ContenedorDetalleDTO findByIdDTO(UUID id) {
+        Contenedor contenedor = contenedorRepository.findById(id).orElse(null);
+        if (contenedor == null) {
+            return null;
+        }
+        return ContenedorMapper.INSTANCE.toDetalleDTO(contenedor);
+    }
+
+    public ContenedorResumenDTO createContenedor(ContenedorCreacionDTO dto) {
+        Contenedor contenedor = ContenedorMapper.INSTANCE.toEntity(dto);
+        Contenedor saved = contenedorRepository.save(contenedor);
+        return ContenedorMapper.INSTANCE.contenedorToContenedorResumenDTO(saved);
+    }
+
+    // Métodos legacy que retornan entidades
     public List<Contenedor> findAll() {
         return contenedorRepository.findAll();
     }
