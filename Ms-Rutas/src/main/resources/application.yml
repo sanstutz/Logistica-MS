@@ -17,3 +17,11 @@ logging:
   level:
     org.springframework: INFO
     com.logistica: DEBUG
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+google:
+  maps:
+    apikey: AIzaSyA7OrMGmzDw5egVZiKnBAQH1BwmOjRaoTo
