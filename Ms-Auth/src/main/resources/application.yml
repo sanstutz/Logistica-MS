@@ -1,0 +1,29 @@
+server:
+  port: ${SERVER_PORT:8087}
+
+spring:
+  application:
+    name: ms-auth
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://keycloak:8080/realms/TPI-Backend
+          jwk-set-uri: http://keycloak:8080/realms/TPI-Backend/protocol/openid-connect/certs
+
+
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG
+
+keycloak:
+  server-url: http://keycloak:8080
+  realm: TPI-Backend
+  client-id: tpi-backend-client
+  client-secret: Jphk4PKuwUiluzdpl90TkvqlXGoiKRhQ
+
+ms-solicitudes:
+    url: http://ms-solicitudes:8081

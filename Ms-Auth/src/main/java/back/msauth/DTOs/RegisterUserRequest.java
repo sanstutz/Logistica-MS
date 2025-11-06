@@ -1,4 +1,4 @@
-package back.gateway.models;
+package back.msauth.DTOs;
 
 import lombok.Data;
 
@@ -13,5 +13,6 @@ public class RegisterUserRequest {
     private String nombre;
     private String apellido;
     private String telefono;
+    private Integer dni;
     private String razonSocial;
 }

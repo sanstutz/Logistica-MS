@@ -1,4 +1,4 @@
-package back.gateway.config;
+package back.msauth.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -6,10 +6,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-public class HttpClientsConfig {
+public class RestClientConfig {
 
     @Bean
-    RestClient keycloakRestClient(@Value("${keycloak.server-url}") String baseUrl) {
+    public RestClient keycloakRestClient(@Value("${keycloak.server-url}") String baseUrl) {
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .build();

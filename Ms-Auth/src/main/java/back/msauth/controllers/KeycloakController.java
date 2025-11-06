@@ -1,0 +1,89 @@
+package back.msauth.controllers;
+
+import back.msauth.DTOs.LoginRequest;
+import back.msauth.DTOs.LogoutRequest;
+import back.msauth.DTOs.RegisterUserRequest;
+import back.msauth.services.KeycloakUserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/auth")
+public class KeycloakController {
+
+    @Autowired
+    private KeycloakUserService keycloakService;
+
+    @PostMapping("/login")
+    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request) {
+        if (request == null || request.getUsername() == null || request.getPassword() == null) {
+            System.out.println("Login request inválido: " + request);
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Username y password son requeridos"));
+        }
+        System.out.println("Procesando login para usuario: " + request.getUsername());
+        return ResponseEntity.ok(
+                keycloakService.login(request)
+        );
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<Map<String, Object>> register(
+            @RequestBody RegisterUserRequest request) {
+//        // Extraer el token JWT del usuario autenticado
+//        String token = null;
+//        if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
+//            token = jwt.getTokenValue();
+//        }
+//
+//        if (token == null) {
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//                    .body(Map.of("error", "No se pudo obtener el token de autenticación"));
+//        }
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(keycloakService.registerUser(request));
+    }
+
+    @PostMapping("/users/{username}/roles/{roleName}")
+    public ResponseEntity<Map<String, String>> assignRole(
+            @PathVariable String username,
+            @PathVariable String roleName,
+            Authentication authentication) {
+        // Extraer el token JWT del usuario autenticado
+        String token = null;
+        if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
+            token = jwt.getTokenValue();
+        }
+
+        if (token == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "No se pudo obtener el token de autenticación"));
+        }
+
+        keycloakService.assignRole(username, roleName, token);
+        return ResponseEntity.ok(Map.of(
+                "message", "Rol asignado correctamente",
+                "username", username,
+                "role", roleName
+        ));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, String>> logout(@RequestBody LogoutRequest request) {
+        if (request == null || request.getRefresh_token() == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Refresh token es requerido"));
+        }
+        keycloakService.logout(request.getRefresh_token());
+        return ResponseEntity.ok(Map.of("message", "Sesión cerrada correctamente"));
+    }
+}
+

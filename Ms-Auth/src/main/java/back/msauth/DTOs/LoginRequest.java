@@ -1,4 +1,4 @@
-package back.gateway.models;
+package back.msauth.DTOs;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

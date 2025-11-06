@@ -1,5 +1,4 @@
-package back.gateway.config;
-
+package back.gateway.Config;
 
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
@@ -7,8 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class GatewayConfig {
-
+public class GWConfig {
     @Bean
     public RouteLocator configurarRutas(RouteLocatorBuilder builder) {
         return builder.routes()
@@ -71,7 +69,7 @@ public class GatewayConfig {
                 .route("default", r -> r
                         .path("/api/health", "/")
                         .filters(f -> f.setPath("/api/health"))
-                        .uri("http://solicitudes-service:8081") // o cualquier servicio
+                        .uri("http://solicitudes-service:8081")
                 )
 
                 .build();

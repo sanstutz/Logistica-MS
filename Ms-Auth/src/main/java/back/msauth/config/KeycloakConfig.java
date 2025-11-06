@@ -1,4 +1,4 @@
-package back.gateway.config;
+package back.msauth.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
