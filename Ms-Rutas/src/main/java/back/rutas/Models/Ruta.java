@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.UUID;
 
 import back.rutas.Exceptions.DuplicateTramoException;
-import back.rutas.Exceptions.InexistentEntityException;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -105,7 +104,7 @@ public class Ruta {
     public void removeTramo(Tramo tramo) {
         boolean estaba = tramos.remove(tramo);
         if (!estaba) {
-            throw new InexistentEntityException("La ruta no contenia ese tramo");
+            throw new EntityNotFoundException("La ruta no contenia ese tramo");
         }
         cantidadTramos = tramos.size();
         cantidadDepositos -= tramo.getCantidadDepositos();

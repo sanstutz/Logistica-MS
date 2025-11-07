@@ -6,9 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
-import back.rutas.Exceptions.InexistentEntityException;
+
 import back.rutas.Models.TipoTramo;
 import back.rutas.Repositories.TipoTramoRepository;
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class TipoTramoService {
@@ -16,11 +17,11 @@ public class TipoTramoService {
     private TipoTramoRepository tipoTramoRepository;
 
     public TipoTramo findById(int id) {
-        return tipoTramoRepository.findById(id).orElseThrow(() -> new InexistentEntityException("No existe un tipo de tramo con ese id"));
+        return tipoTramoRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No existe un tipo de tramo con ese id"));
     }
 
     public TipoTramo findByNombre(@NonNull String nombre) {
-        return tipoTramoRepository.findByNombreIgnoreCase(nombre).orElseThrow(() -> new InexistentEntityException("No existe un tipo de tramo con ese nombre"));
+        return tipoTramoRepository.findByNombreIgnoreCase(nombre).orElseThrow(() -> new EntityNotFoundException("No existe un tipo de tramo con ese nombre"));
     }
 
     public List<TipoTramo> findAll() {

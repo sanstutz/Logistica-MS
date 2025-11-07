@@ -6,8 +6,8 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
+import jakarta.persistence.EntityNotFoundException;
 
-import back.rutas.Exceptions.InexistentEntityException;
 import back.rutas.Models.EstadoTramo;
 import back.rutas.Models.Ruta;
 import back.rutas.Models.TipoTramo;
@@ -43,7 +43,7 @@ public class TramoService {
 
     public Tramo createTramoNoSave(Ruta ruta, int orden, int tipoId, double latitudOrigen, double longitudOrigen,
             double latitudDestino, double longitudDestino, String descripcionOrigen, String descripcionDestino,
-            UUID depositoOrigenId, UUID depositoDestinoId) throws IllegalStateException, InexistentEntityException {
+            UUID depositoOrigenId, UUID depositoDestinoId) throws IllegalStateException, EntityNotFoundException {
         TipoTramo tipo = tipoTramoService.findById(tipoId);
         try {
             EstadoTramo estado = estadoTramoService.findByNombre("ESTIMADO");
@@ -52,7 +52,7 @@ public class TramoService {
                     longitudDestino,
                     descripcionOrigen, descripcionDestino, depositoOrigenId, depositoDestinoId);
             return tramo;
-        } catch (InexistentEntityException e) {
+        } catch (EntityNotFoundException e) {
             throw new IllegalStateException("No se encontro el estado 'ESTIMADO' para el tramo");
         }
     }
