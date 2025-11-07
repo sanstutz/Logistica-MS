@@ -1,5 +1,9 @@
 package back.flota.msflota.Controllers;
 
+import back.flota.msflota.DTOs.camion.CamionSimpleDTO;
+import back.flota.msflota.DTOs.transportista.TransportistaCreateDTO;
+import back.flota.msflota.DTOs.transportista.TransportistaDTO;
+import back.flota.msflota.DTOs.transportista.TransportistaDetalleDTO;
 import back.flota.msflota.models.Transportista;
 import back.flota.msflota.services.TransportistaService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,17 +21,17 @@ public class TransportistaController {
     private TransportistaService transportistaService;
 
     @GetMapping
-    public List<Transportista> findAll() {
+    public List<TransportistaDTO> findAll() {
         return transportistaService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Transportista findById(@PathVariable UUID id) {
+    public TransportistaDetalleDTO findById(@PathVariable UUID id) {
         return transportistaService.findById(id);
     }
 
     @GetMapping("/{id}/camiones")
-    public List<?> getCamionesByTransportistaId(@PathVariable UUID id) {
+    public List<CamionSimpleDTO> getCamionesByTransportistaId(@PathVariable UUID id) {
         return transportistaService.getCamionesByTransportistaId(id);
     }
 
@@ -37,17 +41,17 @@ public class TransportistaController {
     }
 
     @PostMapping
-    public Transportista create(@RequestBody Transportista transportista) {
+    public TransportistaDTO create(@RequestBody TransportistaCreateDTO transportista) {
         return transportistaService.save(transportista);
     }
 
     @PutMapping("/{id}")
-    public Transportista update(@PathVariable UUID id, @RequestBody Transportista transportistaDetails) {
+    public TransportistaDTO update(@PathVariable UUID id, @RequestBody Transportista transportistaDetails) {
         return transportistaService.update(id, transportistaDetails);
     }
 
     @PatchMapping("/{id}")
-    public Transportista partialUpdate(@PathVariable UUID id, @RequestBody Transportista transportistaDetails) {
+    public TransportistaDTO partialUpdate(@PathVariable UUID id, @RequestBody Transportista transportistaDetails) {
         return transportistaService.update(id, transportistaDetails);
     }
 

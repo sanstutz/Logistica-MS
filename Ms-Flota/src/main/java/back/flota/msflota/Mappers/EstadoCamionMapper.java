@@ -3,13 +3,18 @@ package back.flota.msflota.Mappers;
 import back.flota.msflota.DTOs.estadoCamion.EstadoCamionDTO;
 import back.flota.msflota.models.EstadoCamion;
 import org.mapstruct.Mapper;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+import java.util.List;
+
+@Mapper
 public interface EstadoCamionMapper {
 
-    EstadoCamionDTO toDTO(EstadoCamion estadoCamion);
+    EstadoCamionMapper INSTANCE = Mappers.getMapper(EstadoCamionMapper.class);
 
-    EstadoCamion toEntity(EstadoCamionDTO dto);
+    EstadoCamionDTO estadoCamionToEstadoCamionDTO(EstadoCamion estadoCamion);
+
+    EstadoCamion estadoCamionDTOToEstadoCamion(EstadoCamionDTO dto);
+
+    List<EstadoCamionDTO> estadoCamionToEstadoCamionDTO(List<EstadoCamion> estadoCamiones);
 }
-

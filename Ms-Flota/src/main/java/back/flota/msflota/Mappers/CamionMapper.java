@@ -2,49 +2,31 @@ package back.flota.msflota.Mappers;
 
 import back.flota.msflota.DTOs.camion.*;
 import back.flota.msflota.models.Camion;
-import back.flota.msflota.models.EstadoCamion;
-import back.flota.msflota.models.Transportista;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
-import java.util.UUID;
+import java.util.List;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(uses = {EstadoCamionMapper.class, TransportistaMapper.class})
 public interface CamionMapper {
 
-    @Mapping(target = "estadoId", source = "estado.id")
-    @Mapping(target = "estadoNombre", source = "estado.nombre")
-    @Mapping(target = "transportistaId", source = "transportista.id")
-    @Mapping(target = "transportistaNombre", source = "transportista.nombre")
-    @Mapping(target = "transportistaApellido", source = "transportista.apellido")
-    CamionDTO toDTO(Camion camion);
-
-    CamionSimpleDTO toSimpleDTO(Camion camion);
+    CamionMapper INSTANCE = Mappers.getMapper(CamionMapper.class);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estado", source = "estadoId", qualifiedByName = "mapEstado")
-    @Mapping(target = "transportista", source = "transportistaId", qualifiedByName = "mapTransportista")
-    Camion toEntity(CamionCreateDTO dto);
+    @Mapping(target = "estado", ignore = true)
+    @Mapping(target = "transportista", ignore = true)
+    Camion camionCreacionDTOToCamion(CamionCreateDTO dto);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estado", source = "estadoId", qualifiedByName = "mapEstado")
-    @Mapping(target = "transportista", source = "transportistaId", qualifiedByName = "mapTransportista")
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    void updateEntityFromDTO(CamionUpdateDTO dto, @MappingTarget Camion camion);
+    @Mapping(target = "estado", source = "estado")
+    @Mapping(target = "transportista", source = "transportista")
+    CamionDetalleDTO camionToCamionDetalleDTO(Camion camion);
 
-    @Named("mapEstado")
-    default EstadoCamion mapEstado(Long estadoId) {
-        if (estadoId == null) {
-            return null;
-        }
-        return EstadoCamion.builder().id(estadoId).build();
-    }
+    CamionDTO camionToCamionDTO(Camion camion);
 
-    @Named("mapTransportista")
-    default Transportista mapTransportista(UUID transportistaId) {
-        if (transportistaId == null) {
-            return null;
-        }
-        return Transportista.builder().id(transportistaId).build();
-    }
+    List<CamionDTO> camionToCamionDTO(List<Camion> camiones);
+
+    CamionSimpleDTO camionToCamionSimpleDTO(Camion camion);
+
+    List<CamionSimpleDTO> camionToCamionSimpleDTO(List<Camion> camiones);
 }
-

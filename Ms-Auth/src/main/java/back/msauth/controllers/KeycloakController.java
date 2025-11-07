@@ -33,16 +33,27 @@ public class KeycloakController {
         );
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<Map<String, Object>> register(
+    @PostMapping("/register/client")
+    public ResponseEntity<Map<String, Object>> registerClient(
             @RequestBody RegisterUserRequest request,
             @RequestHeader("Authorization") String header) {
         // Extraer el token JWT del usuario autenticado
-        String token = null;
-        if (header != null && header.startsWith("Bearer ")) {
-            token = header.substring(7); // quitar "Bearer "
+        String token = keycloakService.extractToken(header);
+        if (token == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "No se pudo obtener el token de autenticación"));
         }
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(keycloakService.registerUser(request, token));
+    }
 
+    @PostMapping("/register/carrier")
+    public ResponseEntity<Map<String, Object>> registerCarrier(
+            @RequestBody RegisterUserRequest request,
+            @RequestHeader("Authorization") String header) {
+        // Extraer el token JWT del usuario autenticado
+        String token = keycloakService.extractToken(header);
         if (token == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "No se pudo obtener el token de autenticación"));
@@ -59,10 +70,7 @@ public class KeycloakController {
             @PathVariable String roleName,
             @RequestHeader("Authorization") String header) {
         // Extraer el token JWT del usuario autenticado
-        String token = null;
-        if (header != null && header.startsWith("Bearer ")) {
-            token = header.substring(7); // quitar "Bearer "
-        }
+        String token = keycloakService.extractToken(header);
 
         if (token == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

@@ -1,5 +1,11 @@
 package back.flota.msflota.services;
 
+import back.flota.msflota.DTOs.camion.CamionSimpleDTO;
+import back.flota.msflota.DTOs.transportista.TransportistaCreateDTO;
+import back.flota.msflota.DTOs.transportista.TransportistaDTO;
+import back.flota.msflota.DTOs.transportista.TransportistaDetalleDTO;
+import back.flota.msflota.Mappers.CamionMapper;
+import back.flota.msflota.Mappers.TransportistaMapper;
 import back.flota.msflota.models.Camion;
 import back.flota.msflota.models.Transportista;
 import back.flota.msflota.repositories.TransportistaRepository;
@@ -15,19 +21,29 @@ public class TransportistaService {
     @Autowired
     private TransportistaRepository transportistaRepository;
 
-    public List<Transportista> findAll() {
-        return transportistaRepository.findAll();
+    private final TransportistaMapper transportistaMapper = TransportistaMapper.INSTANCE;
+    private final CamionMapper camionMapper = CamionMapper.INSTANCE;
+
+    public List<TransportistaDTO> findAll() {
+        List<Transportista> transportistas = transportistaRepository.findAll();
+        return transportistaMapper.transportistaToTransportistaDTO(transportistas);
     }
 
-    public Transportista findById(UUID id) {
-        return transportistaRepository.findById(id).orElse(null);
+    public TransportistaDetalleDTO findById(UUID id) {
+        Transportista transportista = transportistaRepository.findById(id).orElse(null);
+        if (transportista != null) {
+            return transportistaMapper.transportistaToTransportistaDetalleDTO(transportista);
+        }
+        return null;
     }
 
-    public Transportista save(Transportista transportista) {
-        return transportistaRepository.save(transportista);
+    public TransportistaDTO save(TransportistaCreateDTO dto) {
+        Transportista transportista = transportistaMapper.transportistaCreacionDTOToTransportista(dto);
+        Transportista savedTransportista = transportistaRepository.save(transportista);
+        return transportistaMapper.transportistaToTransportistaDTO(savedTransportista);
     }
 
-    public Transportista update(UUID id, Transportista transportistaDetails) {
+    public TransportistaDTO update(UUID id, Transportista transportistaDetails) {
         Transportista transportista = transportistaRepository.findById(id).orElse(null);
         if (transportista != null) {
             if (transportistaDetails.getNombre() != null) {
@@ -48,15 +64,16 @@ public class TransportistaService {
             if (transportistaDetails.getEmail() != null) {
                 transportista.setEmail(transportistaDetails.getEmail());
             }
-            return transportistaRepository.save(transportista);
+            Transportista updatedTransportista = transportistaRepository.save(transportista);
+            return transportistaMapper.transportistaToTransportistaDTO(updatedTransportista);
         }
         return null;
     }
 
-    public List<Camion> getCamionesByTransportistaId(UUID transportistaId) {
+    public List<CamionSimpleDTO> getCamionesByTransportistaId(UUID transportistaId) {
         Transportista transportista = transportistaRepository.findById(transportistaId).orElse(null);
         if (transportista != null) {
-            return transportista.getCamiones();
+            return camionMapper.camionToCamionSimpleDTO(transportista.getCamiones());
         }
         return null;
     }

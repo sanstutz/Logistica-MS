@@ -1,4 +1,4 @@
-package back.msauth.controllers;
+package back.msauth.exceptions;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

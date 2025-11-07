@@ -1,5 +1,7 @@
 package back.flota.msflota.services;
 
+import back.flota.msflota.DTOs.estadoCamion.EstadoCamionDTO;
+import back.flota.msflota.Mappers.EstadoCamionMapper;
 import back.flota.msflota.models.EstadoCamion;
 import back.flota.msflota.repositories.EstadoCamionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,16 +14,25 @@ public class EstadoCamionService {
     @Autowired
     public EstadoCamionRepository estadoCamionRepository;
 
-    public List<EstadoCamion> findAll() {
-        return estadoCamionRepository.findAll();
+    private final EstadoCamionMapper estadoCamionMapper = EstadoCamionMapper.INSTANCE;
+
+    public List<EstadoCamionDTO> findAll() {
+        List<EstadoCamion> estadoCamiones = estadoCamionRepository.findAll();
+        return estadoCamionMapper.estadoCamionToEstadoCamionDTO(estadoCamiones);
     }
 
-    public EstadoCamion findById(Long id) {
-        return estadoCamionRepository.findById(id).orElse(null);
+    public EstadoCamionDTO findById(Long id) {
+        EstadoCamion estadoCamion = estadoCamionRepository.findById(id).orElse(null);
+        if (estadoCamion != null) {
+            return estadoCamionMapper.estadoCamionToEstadoCamionDTO(estadoCamion);
+        }
+        return null;
     }
 
-    public EstadoCamion save(EstadoCamion estadoCamion) {
-        return estadoCamionRepository.save(estadoCamion);
+    public EstadoCamionDTO save(EstadoCamionDTO dto) {
+        EstadoCamion estadoCamion = estadoCamionMapper.estadoCamionDTOToEstadoCamion(dto);
+        EstadoCamion savedEstadoCamion = estadoCamionRepository.save(estadoCamion);
+        return estadoCamionMapper.estadoCamionToEstadoCamionDTO(savedEstadoCamion);
     }
 
     public void delete(Long id) {

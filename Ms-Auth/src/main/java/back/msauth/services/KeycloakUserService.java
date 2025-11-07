@@ -26,37 +26,11 @@ public class KeycloakUserService {
     private RestClient keycloakRestClient;
     @Autowired
     private KeycloakConfig keycloakConfig;
+    @Autowired
+    private RestClient solicitudesRestClient;
+    @Autowired
+    private RestClient flotaRestClient;
 
-    /**
-     * Obtiene un token de administrador usando client credentials
-     */
-    private String getAdminToken() {
-        String formBody = "client_id=" + urlEncode(keycloakConfig.getClientId()) +
-                "&client_secret=" + urlEncode(keycloakConfig.getClientSecret()) +
-                "&grant_type=client_credentials";
-
-        log.debug("Obteniendo token de administrador para client_id: {}", keycloakConfig.getClientId());
-
-        try {
-            Map<String, Object> response = keycloakRestClient.post()
-                    .uri("/realms/{realm}/protocol/openid-connect/token", keycloakConfig.getRealm())
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(formBody)
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
-
-            if (response == null || !response.containsKey("access_token")) {
-                throw new RuntimeException("No se pudo obtener el access_token de administrador");
-            }
-
-            String token = (String) response.get("access_token");
-            log.debug("Token de administrador obtenido exitosamente");
-            return token;
-        } catch (RestClientException e) {
-            log.error("Error al obtener token de administrador: {}", e.getMessage(), e);
-            throw new RuntimeException("Error al obtener token de administrador: " + e.getMessage(), e);
-        }
-    }
 
     public Map<String, Object> login(LoginRequest loginRequest) {
         if (loginRequest == null) {
@@ -139,8 +113,7 @@ public class KeycloakUserService {
             throw new RuntimeException("Error al cerrar sesión en Keycloak", e);
         }
     }
-
-    public Map<String, Object> registerUser(RegisterUserRequest request, String adminToken) {
+    public String registerUser(RegisterUserRequest request, String adminToken){
         validateRegisterRequest(request);
 
         Map<String, Object> user = new HashMap<>();
@@ -154,8 +127,6 @@ public class KeycloakUserService {
                 "value", request.getPassword(),
                 "temporary", false
         )));
-
-        log.info("Registrando usuario: {} con email: {}", request.getUsername(), request.getEmail());
 
         try {
             ResponseEntity<Void> response = keycloakRestClient.post()
@@ -172,27 +143,61 @@ public class KeycloakUserService {
             }
 
             String keycloakId = location.substring(location.lastIndexOf('/') + 1);
-            log.info("Usuario registrado exitosamente en Keycloak con ID: {}", keycloakId);
 
+            return keycloakId;
+
+        }catch (RestClientException e) {
+            throw new RuntimeException("Error al registrar usuario: " + e.getMessage(), e);
+        }
+
+    }
+
+
+    public Map<String, Object> registerClient(RegisterUserRequest request, String adminToken) {
+            String keycloakId = registerUser(request, adminToken);
             Map<String, Object> clienteResponse = createClienteInSolicitudesService(request, keycloakId);
-
             return Map.of(
                     "message", "Usuario y Cliente creados correctamente",
                     "keycloakId", keycloakId,
                     "cliente", clienteResponse != null ? clienteResponse : Map.of()
             );
+    }
+
+    public Map<String, Object> registerCarrier(RegisterUserRequest request, String adminToken){
+        String keycloakId = registerUser(request, adminToken);
+        Map<String, Object> carrierResponse = createCarrierInFlotaService(request, keycloakId);
+        return Map.of(
+                "message", "Usuario y Transportista creados correctamente",
+                "keycloakId", keycloakId,
+                "transportista", carrierResponse != null ? carrierResponse : Map.of()
+        );
+
+    }
+
+    private Map<String, Object> createCarrierInFlotaService(RegisterUserRequest request, String keycloakId) {
+        try {
+            Map<String, Object> carrierBody = new HashMap<>();
+            carrierBody.put("dni", request.getDni());
+            carrierBody.put("nombre", request.getNombre());
+            carrierBody.put("apellido", request.getApellido());
+            carrierBody.put("email", request.getEmail());
+            carrierBody.put("telefono", request.getTelefono());
+            carrierBody.put("keycloakId", keycloakId);
+
+            Map<String, Object> response = flotaRestClient.post()
+                    .uri("/api/transportistas")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(carrierBody)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+            return response;
         } catch (RestClientException e) {
-            log.error("Error al registrar usuario: {}", e.getMessage(), e);
-            throw new RuntimeException("Error al registrar usuario: " + e.getMessage(), e);
+            return null;
         }
     }
 
     private Map<String, Object> createClienteInSolicitudesService(RegisterUserRequest request, String keycloakId) {
         try {
-            RestClient solicitudesClient = RestClient.builder()
-                    .baseUrl("http://solicitudes-service:8081")
-                    .build();
-
             Map<String, Object> clienteBody = new HashMap<>();
             clienteBody.put("nombre", request.getNombre());
             clienteBody.put("apellido", request.getApellido());
@@ -201,17 +206,14 @@ public class KeycloakUserService {
             clienteBody.put("razonSocial", request.getRazonSocial());
             clienteBody.put("keycloakId", keycloakId);
 
-            Map<String, Object> response = solicitudesClient.post()
+            Map<String, Object> response = solicitudesRestClient.post()
                     .uri("/api/clientes")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(clienteBody)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
-
-            log.info("Cliente creado exitosamente en servicio de solicitudes");
             return response;
         } catch (RestClientException e) {
-            log.warn("Advertencia: No se pudo crear cliente en servicio de solicitudes: {}", e.getMessage());
             return null;
         }
     }
@@ -291,5 +293,12 @@ public class KeycloakUserService {
 
     private String urlEncode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    public String extractToken(String bearerToken) {
+        if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
+            return bearerToken.substring(7);
+        }
+        return null;
     }
 }

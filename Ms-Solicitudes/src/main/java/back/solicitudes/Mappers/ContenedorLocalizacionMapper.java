@@ -14,10 +14,6 @@ public interface ContenedorLocalizacionMapper {
 
     ContenedorLocalizacionMapper INSTANCE = Mappers.getMapper(ContenedorLocalizacionMapper.class);
 
-    /**
-     * Convierte un DTO de creación a una Entidad.
-     * La fecha de registro se debe poner en el servicio.
-     */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "contenedor.id", source = "contenedorId")
     @Mapping(target = "fechaRegistro", ignore = true)

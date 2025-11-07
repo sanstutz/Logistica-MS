@@ -1,8 +1,15 @@
 package back.flota.msflota.services;
 
-
+import back.flota.msflota.DTOs.camion.CamionCreateDTO;
+import back.flota.msflota.DTOs.camion.CamionDTO;
+import back.flota.msflota.DTOs.camion.CamionDetalleDTO;
+import back.flota.msflota.Mappers.CamionMapper;
 import back.flota.msflota.models.Camion;
+import back.flota.msflota.models.EstadoCamion;
+import back.flota.msflota.models.Transportista;
 import back.flota.msflota.repositories.CamionRepository;
+import back.flota.msflota.repositories.EstadoCamionRepository;
+import back.flota.msflota.repositories.TransportistaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,19 +21,46 @@ public class CamionService {
     @Autowired
     private CamionRepository camionRepository;
 
-    public List<Camion> findAll() {
-        return camionRepository.findAll();
+    @Autowired
+    private EstadoCamionRepository estadoCamionRepository;
+
+    @Autowired
+    private TransportistaRepository transportistaRepository;
+
+    private final CamionMapper camionMapper = CamionMapper.INSTANCE;
+
+    public List<CamionDTO> findAll() {
+        List<Camion> camiones = camionRepository.findAll();
+        return camionMapper.camionToCamionDTO(camiones);
     }
 
-    public Camion findById(UUID id) {
-        return camionRepository.findById(id).orElse(null);
+    public CamionDetalleDTO findById(UUID id) {
+        Camion camion = camionRepository.findById(id).orElse(null);
+        if (camion != null) {
+            return camionMapper.camionToCamionDetalleDTO(camion);
+        }
+        return null;
     }
 
-    public Camion save(Camion camion) {
-        return camionRepository.save(camion);
+    public CamionDTO save(CamionCreateDTO dto) {
+        Camion camion = camionMapper.camionCreacionDTOToCamion(dto);
+
+        // Asignar estado y transportista
+        if (dto.getEstadoId() != null) {
+            EstadoCamion estado = estadoCamionRepository.findById(dto.getEstadoId()).orElse(null);
+            camion.setEstado(estado);
+        }
+
+        if (dto.getTransportistaId() != null) {
+            Transportista transportista = transportistaRepository.findById(dto.getTransportistaId()).orElse(null);
+            camion.setTransportista(transportista);
+        }
+
+        Camion savedCamion = camionRepository.save(camion);
+        return camionMapper.camionToCamionDTO(savedCamion);
     }
 
-    public Camion update(UUID id, Camion camionDetails) {
+    public CamionDTO update(UUID id, Camion camionDetails) {
         Camion camion = camionRepository.findById(id).orElse(null);
         if (camion != null) {
             if (camionDetails.getDominio() != null) {
@@ -50,7 +84,8 @@ public class CamionService {
             if (camionDetails.getTransportista() != null) {
                 camion.setTransportista(camionDetails.getTransportista());
             }
-            return camionRepository.save(camion);
+            Camion updatedCamion = camionRepository.save(camion);
+            return camionMapper.camionToCamionDTO(updatedCamion);
         }
         return null;
     }
@@ -59,8 +94,16 @@ public class CamionService {
         camionRepository.deleteById(id);
     }
 
-    public Camion updateEstado(UUID id, Long estadoId) {
-        // Falta Implementacion
+    public CamionDTO updateEstado(UUID id, Long estadoId) {
+        Camion camion = camionRepository.findById(id).orElse(null);
+        if (camion != null && estadoId != null) {
+            EstadoCamion estado = estadoCamionRepository.findById(estadoId).orElse(null);
+            if (estado != null) {
+                camion.setEstado(estado);
+                Camion updatedCamion = camionRepository.save(camion);
+                return camionMapper.camionToCamionDTO(updatedCamion);
+            }
+        }
         return null;
     }
 }

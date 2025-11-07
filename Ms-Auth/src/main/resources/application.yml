@@ -25,5 +25,8 @@ keycloak:
   client-id: tpi-backend-client
   client-secret: Jphk4PKuwUiluzdpl90TkvqlXGoiKRhQ
 
-ms-solicitudes:
-    url: http://ms-solicitudes:8081
+solicitudes:
+  server-url: http://solicitudes-service:8081
+
+flota:
+    server-url: http://flota-service:8083
