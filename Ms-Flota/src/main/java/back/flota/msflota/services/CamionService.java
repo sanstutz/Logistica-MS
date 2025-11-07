@@ -45,12 +45,6 @@ public class CamionService {
     public CamionDTO save(CamionCreateDTO dto) {
         Camion camion = camionMapper.camionCreacionDTOToCamion(dto);
 
-        // Asignar estado y transportista
-        if (dto.getEstadoId() != null) {
-            EstadoCamion estado = estadoCamionRepository.findById(dto.getEstadoId()).orElse(null);
-            camion.setEstado(estado);
-        }
-
         if (dto.getTransportistaId() != null) {
             Transportista transportista = transportistaRepository.findById(dto.getTransportistaId()).orElse(null);
             camion.setTransportista(transportista);

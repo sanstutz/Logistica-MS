@@ -35,5 +35,6 @@ public class CamionCreateDTO {
     private Double consumoPromedioLitro;
     @NotNull(message = "El costo base por km no puede ser nulo")
     private Double costoBaseKm;
+    private UUID transportistaId;
 }
 
