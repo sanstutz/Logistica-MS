@@ -102,6 +102,9 @@ public class Ruta {
     }
 
     public void removeTramo(Tramo tramo) {
+        if (estado.esEnCurso()) {
+            throw new IllegalStateException("No se pueden eliminar tramos de una ruta en curso");
+        }
         boolean estaba = tramos.remove(tramo);
         if (!estaba) {
             throw new EntityNotFoundException("La ruta no contenia ese tramo");

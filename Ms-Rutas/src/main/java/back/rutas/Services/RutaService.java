@@ -7,6 +7,8 @@ import back.rutas.Models.Tramo;
 import back.rutas.Repositories.RutaRepository;
 import jakarta.persistence.EntityNotFoundException;
 
+import jakarta.persistence.EntityNotFoundException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,8 @@ public class RutaService {
 
     public Ruta findById(@NonNull UUID id) throws EntityNotFoundException {
         return rutaRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No existe ruta con ese id"));
+    public Ruta findById(@NonNull UUID id) throws EntityNotFoundException {
+        return rutaRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No existe ruta con ese id"));
     }
 
     public Ruta save(@NonNull Ruta ruta) {
@@ -45,12 +49,13 @@ public class RutaService {
             double latitudOrigen, double longitudOrigen, double latitudDestino, double longitudDestino)
             throws IllegalStateException {
         try {
-            EstadoRuta estadoEstimado = estadoRutaService.findByNombre("ESTIMADO");
+            EstadoRuta estadoEstimado = estadoRutaService.findByNombre("PLANIFICADO");
             Ruta ruta = new Ruta(solicitudId, estadoEstimado, direccionOrigen, direccionDestino, latitudOrigen,
                     longitudOrigen, latitudDestino, longitudDestino);
             return save(ruta);
-        } catch (EntityNotFoundException e) {
-            throw new IllegalStateException("No se encontro el estado 'ESTIMADO' para la ruta");
+        }
+        catch (EntityNotFoundException e) {
+            throw new IllegalStateException("No se encontro el estado 'PLANIFICADO' para la ruta");
         }
     }
 
@@ -68,10 +73,8 @@ public class RutaService {
         return save(ruta);
     }
 
-    // IMPORTANTE: usar las clases wrapper en vez de los primitivos para permitir
-    // null y evitar NullPointerException
-    public Ruta updatePartial(UUID id, UUID solicitudId, String direccionOrigen, String direccionDestino,
-            Double latitudOrigen,
+    // IMPORTANTE: usar las clases wrapper en vez de los primitivos para permitir null y evitar NullPointerException
+    public Ruta updatePartial(@NonNull UUID id, UUID solicitudId, String direccionOrigen, String direccionDestino, Double latitudOrigen,
             Double longitudOrigen, Double latitudDestino, Double longitudDestino) throws EntityNotFoundException {
         Ruta ruta = findById(id);
 
@@ -92,14 +95,14 @@ public class RutaService {
         return save(ruta);
     }
 
-    public Ruta setEstado(UUID id, int estadoId) throws EntityNotFoundException {
+    public Ruta setEstado(@NonNull UUID id, int estadoId) throws EntityNotFoundException {
         Ruta ruta = findById(id);
         EstadoRuta estado = estadoRutaService.findById(estadoId);
         ruta.setEstado(estado);
         return save(ruta);
     }
 
-    public Tramo addTramo(UUID id, int orden, int tipoId, double latitudOrigen, double longitudOrigen,
+    public Tramo addTramo(@NonNull UUID id, int orden, int tipoId, double latitudOrigen, double longitudOrigen,
             double latitudDestino, double longitudDestino, String descripcionOrigen, String descripcionDestino,
             UUID depositoOrigenId, UUID depositoDestinoId)
             throws DuplicateTramoException, EntityNotFoundException, IllegalStateException {

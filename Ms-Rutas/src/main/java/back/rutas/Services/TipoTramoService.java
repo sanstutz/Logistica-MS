@@ -13,14 +13,30 @@ import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class TipoTramoService {
-    @Autowired
-    private TipoTramoRepository tipoTramoRepository;
+    private final TipoTramoRepository tipoTramoRepository;
 
-    public TipoTramo findById(int id) {
+    @Autowired
+    public TipoTramoService(TipoTramoRepository tipoTramoRepository) {
+        this.tipoTramoRepository = tipoTramoRepository;
+        inicializarTiposDeTramo();
+    }
+
+    void inicializarTiposDeTramo() {
+        String[] tipos = { "ORIGEN-DEPOSITO", "DEPOSITO-DEPOSITO", "DEPOSITO-DESTINO", "ORIGEN-DESTINO" };
+        for (String tipo : tipos) {
+            if (tipoTramoRepository.findByNombreIgnoreCase(tipo).isEmpty()) {
+                TipoTramo nuevoTipo = new TipoTramo();
+                nuevoTipo.setNombre(tipo);
+                tipoTramoRepository.save(nuevoTipo);
+            }
+        }
+    }
+
+    public TipoTramo findById(int id) throws EntityNotFoundException {
         return tipoTramoRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No existe un tipo de tramo con ese id"));
     }
 
-    public TipoTramo findByNombre(@NonNull String nombre) {
+    public TipoTramo findByNombre(@NonNull String nombre) throws EntityNotFoundException {
         return tipoTramoRepository.findByNombreIgnoreCase(nombre).orElseThrow(() -> new EntityNotFoundException("No existe un tipo de tramo con ese nombre"));
     }
 
