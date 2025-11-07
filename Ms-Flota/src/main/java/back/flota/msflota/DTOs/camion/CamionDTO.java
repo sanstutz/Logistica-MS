@@ -22,10 +22,7 @@ public class CamionDTO {
     private Double capacidadVolumen;
     private Double consumoPromedioLitro;
     private Double costoBaseKm;
-    private Long estadoId;
-    private String estadoNombre;
+    private String estado;
     private UUID transportistaId;
-    private String transportistaNombre;
-    private String transportistaApellido;
 }
 

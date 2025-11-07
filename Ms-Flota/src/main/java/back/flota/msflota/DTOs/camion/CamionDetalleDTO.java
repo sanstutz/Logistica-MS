@@ -24,7 +24,7 @@ public class CamionDetalleDTO {
     private Double capacidadVolumen;
     private Double consumoPromedioLitro;
     private Double costoBaseKm;
-    private EstadoCamionDTO estado;
+    private String estado;
     private TransportistaSimpleDTO transportista;
 }
 

@@ -18,12 +18,16 @@ public interface CamionMapper {
     @Mapping(target = "transportista", ignore = true)
     Camion camionCreacionDTOToCamion(CamionCreateDTO dto);
 
-    @Mapping(target = "estado", source = "estado")
-    @Mapping(target = "transportista", source = "transportista")
+    @Mapping(target = "estado", source = "estado.nombre")
+    @Mapping(target = "TransportistaSimpleDTO", source = "transportista")
     CamionDetalleDTO camionToCamionDetalleDTO(Camion camion);
 
+    @Mapping(target = "estado", source = "estado.nombre")
+    @Mapping(target = "transportistaId", source = "transportista.id")
     CamionDTO camionToCamionDTO(Camion camion);
 
+    @Mapping(target = "estado", source = "estado.nombre")
+    @Mapping(target = "transportistaId", source = "transportista.id")
     List<CamionDTO> camionToCamionDTO(List<Camion> camiones);
 
     CamionSimpleDTO camionToCamionSimpleDTO(Camion camion);
