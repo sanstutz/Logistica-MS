@@ -15,7 +15,6 @@ import back.rutas.Models.Ruta;
 import back.rutas.Models.TipoTramo;
 import back.rutas.Models.Tramo;
 import back.rutas.Repositories.TramoRepository;
-import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class TramoService {
@@ -106,12 +105,6 @@ public class TramoService {
         catch (EntityNotFoundException e) {
             throw new IllegalStateException("No se encontro el estado 'FINALIZADO' para el tramo");
         }
-    }
-
-    public void eliminarTramo(@NonNull UUID id) throws EntityNotFoundException, IllegalStateException {
-        Tramo tramo = findById(id);
-        tramo.getRuta().removeTramo(tramo);
-        deleteById(id);
     }
 
     public void eliminarTramo(@NonNull UUID id) throws EntityNotFoundException, IllegalStateException {

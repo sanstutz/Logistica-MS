@@ -7,8 +7,6 @@ import back.rutas.Models.Tramo;
 import back.rutas.Repositories.RutaRepository;
 import jakarta.persistence.EntityNotFoundException;
 
-import jakarta.persistence.EntityNotFoundException;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
@@ -31,8 +29,6 @@ public class RutaService {
         return rutaRepository.findAll();
     }
 
-    public Ruta findById(@NonNull UUID id) throws EntityNotFoundException {
-        return rutaRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No existe ruta con ese id"));
     public Ruta findById(@NonNull UUID id) throws EntityNotFoundException {
         return rutaRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No existe ruta con ese id"));
     }
@@ -59,7 +55,7 @@ public class RutaService {
         }
     }
 
-    public Ruta update(UUID id, UUID solicitudId, String direccionOrigen, String direccionDestino, double latitudOrigen,
+    public Ruta update(@NonNull UUID id, UUID solicitudId, String direccionOrigen, String direccionDestino, double latitudOrigen,
             double longitudOrigen, double latitudDestino, double longitudDestino) throws EntityNotFoundException {
         Ruta ruta = findById(id);
 

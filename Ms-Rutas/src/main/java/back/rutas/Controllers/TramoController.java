@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import back.rutas.DTOs.TramoCamionPatchDTO;
-import back.rutas.DTOs.TramoEstadoPatchDTO;
+import back.rutas.DTOs.Tramo.TramoCamionPatchDTO;
+import back.rutas.DTOs.Tramo.TramoEstadoPatchDTO;
 import back.rutas.Exceptions.IllegalTramoStateException;
-import back.rutas.Mappers.TramoMapper;
+import back.rutas.Mappers.Tramo.TramoMapper;
 import back.rutas.Models.Tramo;
 import back.rutas.Services.TramoService;
 import jakarta.persistence.EntityNotFoundException;
@@ -27,12 +27,15 @@ public class TramoController {
     @Autowired
     private TramoService tramoService;
 
+    @Autowired
+    private TramoMapper tramoMapper;
+
     @GetMapping("/{idTramo}")
     public ResponseEntity<?> getTramoById(@PathVariable String idTramo) {
         try {
             UUID uuid = UUID.fromString(idTramo);
             Tramo tramo = tramoService.findById(uuid);
-            return ResponseEntity.ok(TramoMapper.mapToTramoGetDTO(tramo));
+            return ResponseEntity.ok(tramoMapper.toDTO(tramo));
         }
         catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
@@ -47,7 +50,7 @@ public class TramoController {
         try {
             UUID uuid = UUID.fromString(idTramo);
             Tramo tramo = tramoService.updateTramoEstado(uuid, data.idNuevoEstado);
-            return ResponseEntity.ok(TramoMapper.mapToTramoGetDTO(tramo));
+            return ResponseEntity.ok(tramoMapper.toDTO(tramo));
         }
         catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
@@ -63,7 +66,7 @@ public class TramoController {
             UUID tramoUuid = UUID.fromString(idTramo);
             UUID camionUuid = UUID.fromString(data.camionId);
             Tramo tramo = tramoService.asignarCamionToTramo(tramoUuid, camionUuid);
-            return ResponseEntity.ok(TramoMapper.mapToTramoGetDTO(tramo));
+            return ResponseEntity.ok(tramoMapper.toDTO(tramo));
         }
         catch (IllegalArgumentException | NullPointerException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -78,7 +81,7 @@ public class TramoController {
         try {
             UUID uuid = UUID.fromString(idTramo);
             Tramo tramo = tramoService.iniciarTramo(uuid);
-            return ResponseEntity.ok(TramoMapper.mapToTramoGetDTO(tramo));
+            return ResponseEntity.ok(tramoMapper.toDTO(tramo));
         }
         catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
@@ -96,7 +99,7 @@ public class TramoController {
         try {
             UUID uuid = UUID.fromString(idTramo);
             Tramo tramo = tramoService.finalizarTramo(uuid);
-            return ResponseEntity.ok(TramoMapper.mapToTramoGetDTO(tramo));
+            return ResponseEntity.ok(tramoMapper.toDTO(tramo));
         }
         catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());

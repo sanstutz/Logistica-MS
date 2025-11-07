@@ -33,7 +33,13 @@ public class EstadoTramoController {
     }
 
     @GetMapping("/{id}")
-    public EstadoTramoDTO findById(@PathVariable int id) {
-        return estadoTramoMapper.toDTO(estadoTramoService.findById(id));
+    public ResponseEntity<EstadoTramoDTO> findById(@PathVariable int id) {
+        try {
+            EstadoTramoDTO estadoTramoDTO = estadoTramoMapper.toDTO(estadoTramoService.findById(id));
+            return ResponseEntity.ok(estadoTramoDTO);
+        }
+        catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
     }
 }

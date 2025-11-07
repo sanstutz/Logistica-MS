@@ -37,6 +37,11 @@ public class GeoService {
         // 4. Parsear la respuesta JSON manualmente
         ObjectMapper mapper = new ObjectMapper();
         JsonNode root = mapper.readTree(response.getBody());
+
+        if (!root.path("status").asText().equals("OK")) {
+            throw new Exception("Error en la respuesta de Google Maps API: " + root.path("status").asText());
+        }
+
         JsonNode leg = root.path("rows").get(0).path("elements").get(0);
 
         // 5. Crear y devolver nuestro DTO

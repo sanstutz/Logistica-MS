@@ -101,7 +101,7 @@ public class Ruta {
         tiempoReal += tramo.getTiempoReal();
     }
 
-    public void removeTramo(Tramo tramo) {
+    public void removeTramo(Tramo tramo) throws EntityNotFoundException, IllegalStateException {
         if (estado.esEnCurso()) {
             throw new IllegalStateException("No se pueden eliminar tramos de una ruta en curso");
         }

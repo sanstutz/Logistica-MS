@@ -33,7 +33,13 @@ public class TipoTramoController {
     }
 
     @GetMapping("/{id}")
-    public TipoTramoDTO findByID(@PathVariable int id) {
-        return tipoTramoMapper.toDTO(tipoTramoService.findById(id));
+    public ResponseEntity<?> findByID(@PathVariable int id) {
+        try {
+            TipoTramoDTO tipoTramoDTO = tipoTramoMapper.toDTO(tipoTramoService.findById(id));
+            return ResponseEntity.ok(tipoTramoDTO);
+        }
+        catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
     }
 }
