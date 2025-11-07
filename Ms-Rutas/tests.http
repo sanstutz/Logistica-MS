@@ -53,10 +53,10 @@ Content-Type: application/json
 {
     "orden": 1,
     "tipoId": 1,
-    "latitudOrigen": 10.1234,
-    "longitudOrigen": -100.9999,
-    "latitudDestino": -89.0001,
-    "longitudDestino": 150.5678,
+    "latitudOrigen": -31.37325,
+    "longitudOrigen": -64.27772,
+    "latitudDestino": -31.44247,
+    "longitudDestino": -64.19389,
     "descripcionOrigen": "Inicio del tramo",
     "descripcionDestino": "Fin del tramo"
 }
@@ -73,7 +73,7 @@ Content-Type: application/json
 }
 
 ### asignar camion a un tramo
-PATCH http://localhost:8082/api/tramos/47d0d5e3-9c8b-41bc-97b2-e0e9a78bf089/camion
+PATCH http://localhost:8082/api/tramos/dae2d1a6-db93-4656-ba02-874016cce5fc/camion
 Content-Type: application/json
 
 {
@@ -81,10 +81,10 @@ Content-Type: application/json
 }
 
 ### iniciar un tramo
-PATCH http://localhost:8082/api/tramos/47d0d5e3-9c8b-41bc-97b2-e0e9a78bf089/inicio
+PATCH http://localhost:8082/api/tramos/dae2d1a6-db93-4656-ba02-874016cce5fc/inicio
 
 ### finalizar un tramo
-PATCH http://localhost:8082/api/tramos/47d0d5e3-9c8b-41bc-97b2-e0e9a78bf089/fin
+PATCH http://localhost:8082/api/tramos/dae2d1a6-db93-4656-ba02-874016cce5fc/fin
 
 ### eliminar un tramo
-DELETE http://localhost:8082/api/tramos/47d0d5e3-9c8b-41bc-97b2-e0e9a78bf089
+DELETE http://localhost:8082/api/tramos/dae2d1a6-db93-4656-ba02-874016cce5fc

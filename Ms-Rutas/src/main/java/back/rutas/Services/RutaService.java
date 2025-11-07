@@ -1,5 +1,7 @@
 package back.rutas.Services;
 
+import back.rutas.Events.TramoFinalizadoEvent;
+import back.rutas.Events.TramoIniciadoEvent;
 import back.rutas.Exceptions.DuplicateTramoException;
 import back.rutas.Models.EstadoRuta;
 import back.rutas.Models.Ruta;
@@ -8,6 +10,7 @@ import back.rutas.Repositories.RutaRepository;
 import jakarta.persistence.EntityNotFoundException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.event.EventListener;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
@@ -45,13 +48,13 @@ public class RutaService {
             double latitudOrigen, double longitudOrigen, double latitudDestino, double longitudDestino)
             throws IllegalStateException {
         try {
-            EstadoRuta estadoEstimado = estadoRutaService.findByNombre("PLANIFICADO");
+            EstadoRuta estadoEstimado = estadoRutaService.findByNombre("PLANIFICADA");
             Ruta ruta = new Ruta(solicitudId, estadoEstimado, direccionOrigen, direccionDestino, latitudOrigen,
                     longitudOrigen, latitudDestino, longitudDestino);
             return save(ruta);
         }
         catch (EntityNotFoundException e) {
-            throw new IllegalStateException("No se encontro el estado 'PLANIFICADO' para la ruta");
+            throw new IllegalStateException("No se encontro el estado 'PLANIFICADA' para la ruta");
         }
     }
 
@@ -110,6 +113,38 @@ public class RutaService {
         ruta.addTramo(tramo);
         tramoService.save(tramo); // guardarlo despues de agregarlo para que pasen las validaciones
         return tramo;
+    }
+
+    @EventListener
+    public void onTramoIniciado(TramoIniciadoEvent event) {
+        Tramo tramo = event.getTramo();
+        Ruta ruta = tramo.getRuta();
+        if (ruta.esPrimerTramo(tramo)) {
+            try {
+                EstadoRuta enCurso = estadoRutaService.findByNombre("EN_CURSO");
+                ruta.setEstado(enCurso);
+                save(ruta);
+            } catch (EntityNotFoundException e) {
+                // loguear el error
+                System.err.println("No se encontro el estado 'EN_CURSO' para la ruta");
+            }
+        }
+    }
+
+    @EventListener
+    public void onTramoFinalizado(TramoFinalizadoEvent event) {
+        Tramo tramo = event.getTramo();
+        Ruta ruta = tramo.getRuta();
+        if (ruta.esUltimoTramo(tramo)) {
+            try {
+                EstadoRuta finalizado = estadoRutaService.findByNombre("FINALIZADA");
+                ruta.finalizarRuta(finalizado);
+                save(ruta);
+            } catch (EntityNotFoundException e) {
+                // loguear el error
+                System.err.println("No se encontro el estado 'FINALIZADA' para la ruta");
+            }
+        }
     }
 
     public void removeTramo(UUID rutaId, UUID tramoId) throws EntityNotFoundException {

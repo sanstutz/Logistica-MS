@@ -49,6 +49,7 @@ public class GeoService {
         dto.setOrigen(origen);
         dto.setDestino(destino);
         dto.setKilometros(leg.path("distance").path("value").asDouble() / 1000); // Convertir metros a km
+        dto.setDuracion(leg.path("duration").path("value").asInt());
         dto.setDuracionTexto(leg.path("duration").path("text").asText());
 
         return dto;

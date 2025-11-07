@@ -94,7 +94,7 @@ public class Tramo {
     private UUID depositoDestinoId;
 
     public Tramo(Ruta ruta, int orden, TipoTramo tipo, EstadoTramo estado, double latitudOrigen, double longitudOrigen, double latitudDestino, double longitudDestino,
-                String descripcionOrigen, String descripcionDestino, UUID depositoOrigenId, UUID depositoDestinoId) {
+                String descripcionOrigen, String descripcionDestino, int duracion, UUID depositoOrigenId, UUID depositoDestinoId) {
         this.ruta = ruta;
         this.orden = orden;
         this.tipo = tipo;
@@ -108,7 +108,7 @@ public class Tramo {
         this.depositoOrigenId = depositoOrigenId;
         this.depositoDestinoId = depositoDestinoId;
         // calcular con google maps
-        this.tiempoEstimado = 0;
+        this.tiempoEstimado = duracion;
         this.tiempoReal = 0;
         this.costoAproximado = new BigDecimal(0);
         this.costoReal = new BigDecimal(0);
@@ -136,6 +136,8 @@ public class Tramo {
         }
         this.fechaRealFin = fechaFin;
         this.estado = estado;
+        this.tiempoReal = (int) ((fechaFin.getTime() - this.fechaRealInicio.getTime()) / (1000 * 60)); // en minutos
+        // this.costoReal = this.tiempoReal * COSTO_POR_MINUTO; // calcular costo real segun tiempo real y alguna tarifa
     }
 
     public int getCantidadDepositos() {
