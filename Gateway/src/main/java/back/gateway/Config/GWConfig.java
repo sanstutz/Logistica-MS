@@ -66,6 +66,12 @@ public class GWConfig {
                         .uri("http://tarifas-service:8085")
                 )
 
+                .route("auth-service", r-> r
+                        .path("/api/auth/**")
+                        .uri("http://auth-service:8087")
+                )
+
+
                 .route("default", r -> r
                         .path("/api/health", "/")
                         .filters(f -> f.setPath("/api/health"))
