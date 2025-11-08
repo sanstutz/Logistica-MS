@@ -349,4 +349,25 @@ public class KeycloakUserService {
         }
         return null;
     }
+
+    public Map<String, Boolean> validateKeycloakId(String keycloakId) {
+        if (keycloakId == null || keycloakId.isBlank()) {
+            return Map.of("exists", false);
+        }
+
+        try {
+            Map<String, Object> user = keycloakRestClient.get()
+                    .uri("/admin/realms/{realm}/users/{userId}",
+                            keycloakConfig.getRealm(), keycloakId)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+
+            boolean exists = user != null && user.get("id") != null;
+            return Map.of("exists", exists);
+
+        } catch (RestClientException e) {
+            log.error("Error al validar Keycloak ID {}: {}", keycloakId, e.getMessage(), e);
+            return Map.of("exists", false);
+        }
+    }
 }

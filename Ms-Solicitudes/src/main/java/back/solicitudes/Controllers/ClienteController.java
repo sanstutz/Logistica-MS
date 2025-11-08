@@ -25,72 +25,44 @@ public class ClienteController {
 
     @GetMapping
     public ResponseEntity<List<ClienteDTO>> findAll() {
-        List<ClienteDTO> clienteDTOS = clienteService.findAllDTO();
-        return ResponseEntity.ok(clienteDTOS);
+        return ResponseEntity.ok(clienteService.findAll());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ClienteDetalleDTO> findById(@PathVariable UUID id) {
-        ClienteDetalleDTO clienteDetalleDTO = clienteService.findByIdDTO(id);
-        if (clienteDetalleDTO == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(clienteDetalleDTO);
+        return ResponseEntity.ok(clienteService.findById(id));
     }
 
     @PostMapping
     public ResponseEntity<ClienteDTO> save(@Valid @RequestBody ClienteCreacionDTO clienteDTO) {
-        ClienteDTO responseDTO = clienteService.createCliente(clienteDTO);
-        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(clienteService.createCliente(clienteDTO));
     }
 
     @GetMapping("/{id}/contenedores")
     public ResponseEntity<List<ContenedorResumenDTO>> getContenedoresByClienteId(@PathVariable UUID id) {
-        List<ContenedorResumenDTO> dtos = clienteService.getContenedoresByClienteIdDTO(id);
-        if (dtos == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(clienteService.getContenedoresByClienteIdDTO(id));
     }
 
     @GetMapping("/{id}/solicitudes")
     public ResponseEntity<List<SolicitudResumenDTO>> getSolicitudesByClienteId(@PathVariable UUID id) {
-        List<SolicitudResumenDTO> dtos = clienteService.getSolicitudesByClienteIdDTO(id);
-        if (dtos == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(clienteService.getSolicitudesByClienteIdDTO(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ClienteDTO> update(@PathVariable UUID id, @Valid @RequestBody ClienteActualizacionDTO dto) {
-        ClienteDTO clienteActualizado = clienteService.updateCliente(id, dto);
-        if (clienteActualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(clienteActualizado);
+    public ResponseEntity<ClienteDTO> update(@PathVariable UUID id,
+                                             @Valid @RequestBody ClienteCreacionDTO dto) {
+        return ResponseEntity.ok(clienteService.updateCliente(id, dto));
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ClienteDTO> partialUpdate(@PathVariable UUID id, @RequestBody ClienteActualizacionDTO dto) {
-        ClienteDTO clienteActualizado = clienteService.partialUpdateCliente(id, dto);
-        if (clienteActualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(clienteActualizado);
+    public ResponseEntity<ClienteDTO> partialUpdate(@PathVariable UUID id,
+                                                    @Valid @RequestBody ClienteActualizacionDTO dto) {
+        return ResponseEntity.ok(clienteService.partialUpdateCliente(id, dto));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable UUID id) {
         clienteService.deleteById(id);
         return ResponseEntity.noContent().build();
-    }
-
-
-    @GetMapping("/mi-perfil")
-    public String getMiPerfil() {
-        // Lógica para obtener el cliente autenticado
-        // Por simplicidad, aquí devolvemos un cliente de ejemplo
-        return "Cliente autenticado";
     }
 }

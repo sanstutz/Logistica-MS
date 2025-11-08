@@ -10,9 +10,8 @@ import back.solicitudes.Mappers.ClienteMapper;
 import back.solicitudes.Mappers.ContenedorMapper;
 import back.solicitudes.Mappers.SolicitudMapper;
 import back.solicitudes.Models.Cliente;
-import back.solicitudes.Models.Contenedor;
-import back.solicitudes.Models.Solicitud;
 import back.solicitudes.Repositories.ClienteRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,146 +20,113 @@ import java.util.UUID;
 
 @Service
 public class ClienteService {
+
     @Autowired
     private ClienteRepository clienteRepository;
 
-    // Métodos que retornan DTOs
-    public List<ClienteDTO> findAllDTO() {
-        List<Cliente> clientes = clienteRepository.findAll();
-        return ClienteMapper.INSTANCE.clienteToClienteDTO(clientes);
+    public List<ClienteDTO> findAll() {
+        return ClienteMapper.INSTANCE.clienteToClienteDTO(clienteRepository.findAll());
     }
 
-    public ClienteDetalleDTO findByIdDTO(UUID id) {
-        Cliente cliente = clienteRepository.findById(id).orElse(null);
-        if (cliente == null) {
-            return null;
-        }
+    public ClienteDetalleDTO findById(UUID id) {
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con ID: " + id));
+
         return ClienteMapper.INSTANCE.clienteToClienteDetalleDTO(cliente);
     }
 
     public ClienteDTO createCliente(ClienteCreacionDTO dto) {
+
+        validateEmail(dto.getEmail());
+        validateKeycloak(dto.getKeycloakId());
+
         Cliente cliente = ClienteMapper.INSTANCE.clienteCreacionDTOToCliente(dto);
         Cliente saved = clienteRepository.save(cliente);
         return ClienteMapper.INSTANCE.clienteToClienteDTO(saved);
     }
 
-    public ClienteDTO updateCliente(UUID id, ClienteActualizacionDTO dto) {
-        Cliente cliente = clienteRepository.findById(id).orElse(null);
-        if (cliente != null) {
-            cliente.setNombre(dto.getNombre());
-            cliente.setApellido(dto.getApellido());
-            cliente.setRazonSocial(dto.getRazonSocial());
-            cliente.setTelefono(dto.getTelefono());
-            Cliente saved = clienteRepository.save(cliente);
-            return ClienteMapper.INSTANCE.clienteToClienteDTO(saved);
-        }
-        return null;
+    public ClienteDTO updateCliente(UUID id, ClienteCreacionDTO dto) {
+
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con ID: " + id));
+
+        validateEmail(dto.getEmail());
+        validateKeycloak(dto.getKeycloakId());
+
+        cliente.setKeycloakId(dto.getKeycloakId());
+        cliente.setNombre(dto.getNombre());
+        cliente.setApellido(dto.getApellido());
+        cliente.setRazonSocial(dto.getRazonSocial());
+        cliente.setTelefono(dto.getTelefono());
+        cliente.setEmail(dto.getEmail());
+
+        Cliente saved = clienteRepository.save(cliente);
+        return ClienteMapper.INSTANCE.clienteToClienteDTO(saved);
     }
 
     public ClienteDTO partialUpdateCliente(UUID id, ClienteActualizacionDTO dto) {
-        Cliente cliente = clienteRepository.findById(id).orElse(null);
-        if (cliente != null) {
-            if (dto.getNombre() != null) {
-                cliente.setNombre(dto.getNombre());
-            }
-            if (dto.getApellido() != null) {
-                cliente.setApellido(dto.getApellido());
-            }
-            if (dto.getRazonSocial() != null) {
-                cliente.setRazonSocial(dto.getRazonSocial());
-            }
-            if (dto.getTelefono() != null) {
-                cliente.setTelefono(dto.getTelefono());
-            }
-            Cliente saved = clienteRepository.save(cliente);
-            return ClienteMapper.INSTANCE.clienteToClienteDTO(saved);
+
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con ID: " + id));
+
+        if (dto.getNombre() != null && !dto.getNombre().trim().isEmpty()) {
+            cliente.setNombre(dto.getNombre().trim());
         }
-        return null;
-    }
 
-    public List<ContenedorResumenDTO> getContenedoresByClienteIdDTO(UUID clienteId) {
-        Cliente cliente = clienteRepository.findById(clienteId).orElse(null);
-        if (cliente != null) {
-            List<Contenedor> contenedores = cliente.getContenedores();
-            return ContenedorMapper.INSTANCE.contenedorToResumenDTO(contenedores);
+        if (dto.getApellido() != null && !dto.getApellido().trim().isEmpty()) {
+            cliente.setApellido(dto.getApellido().trim());
         }
-        return null;
-    }
 
-    public List<SolicitudResumenDTO> getSolicitudesByClienteIdDTO(UUID id) {
-        Cliente cliente = clienteRepository.findById(id).orElse(null);
-        if (cliente != null) {
-            List<Solicitud> solicitudes = cliente.getSolicitudes();
-            return SolicitudMapper.INSTANCE.solicitudToSolicitudResumenDTO(solicitudes);
+        if (dto.getRazonSocial() != null && !dto.getRazonSocial().trim().isEmpty()) {
+            cliente.setRazonSocial(dto.getRazonSocial().trim());
         }
-        return null;
-    }
 
-    // Métodos legacy que retornan entidades (mantener si son usados en otros lugares)
-    public List<Cliente> findAll() {
-        return clienteRepository.findAll();
-    }
-
-    public Cliente findById(UUID id) {
-        return clienteRepository.findById(id).orElse(null);
-    }
-
-    public List<Contenedor> getContenedoresByClienteId(UUID clienteId) {
-        Cliente cliente = clienteRepository.findById(clienteId).orElse(null);
-        if (cliente != null) {
-            return cliente.getContenedores();
+        if (dto.getTelefono() != null && !dto.getTelefono().trim().isEmpty()) {
+            cliente.setTelefono(dto.getTelefono().trim());
         }
-        return null;
-    }
 
-    public Cliente save(Cliente cliente) {
-        // Este save es para CREAR (viene de ClienteCreacionDTO)
-        return clienteRepository.save(cliente);
-    }
-
-    public Cliente update(UUID id, ClienteActualizacionDTO dto) {
-        Cliente cliente = clienteRepository.findById(id).orElse(null);
-        if (cliente != null) {
-            // Mapeamos los campos del DTO a la entidad
-            cliente.setNombre(dto.getNombre());
-            cliente.setApellido(dto.getApellido());
-            cliente.setRazonSocial(dto.getRazonSocial());
-            cliente.setTelefono(dto.getTelefono());
-            return clienteRepository.save(cliente);
+        if (dto.getEmail() != null && !dto.getEmail().trim().isEmpty()) {
+            validateEmail(dto.getEmail());
+            cliente.setEmail(dto.getEmail().trim());
         }
-        return null; // El controller manejará el 404
-    }
 
-    public Cliente partialUpdate(UUID id, ClienteActualizacionDTO dto) {
-        Cliente cliente = clienteRepository.findById(id).orElse(null);
-        if (cliente != null) {
-            // Mapeo parcial (solo si el campo no es nulo en el DTO)
-            if (dto.getNombre() != null) {
-                cliente.setNombre(dto.getNombre());
-            }
-            if (dto.getApellido() != null) {
-                cliente.setApellido(dto.getApellido());
-            }
-            if (dto.getRazonSocial() != null) {
-                cliente.setRazonSocial(dto.getRazonSocial());
-            }
-            if (dto.getTelefono() != null) {
-                cliente.setTelefono(dto.getTelefono());
-            }
-            return clienteRepository.save(cliente);
-        }
-        return null; // El controller manejará el 404
+        Cliente saved = clienteRepository.save(cliente);
+        return ClienteMapper.INSTANCE.clienteToClienteDTO(saved);
     }
 
     public void deleteById(UUID id) {
         clienteRepository.deleteById(id);
     }
 
-    public List<Solicitud> getSolicitudesByClienteId(UUID id) {
-        Cliente cliente = clienteRepository.findById(id).orElse(null);
-        if (cliente != null) {
-            return cliente.getSolicitudes();
+    public List<ContenedorResumenDTO> getContenedoresByClienteIdDTO(UUID clienteId) {
+        Cliente cliente = clienteRepository.findById(clienteId)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con ID: " + clienteId));
+
+        return ContenedorMapper.INSTANCE.contenedorToResumenDTO(cliente.getContenedores());
+    }
+
+    public List<SolicitudResumenDTO> getSolicitudesByClienteIdDTO(UUID id) {
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con ID: " + id));
+
+        return SolicitudMapper.INSTANCE.solicitudToSolicitudResumenDTO(cliente.getSolicitudes());
+    }
+
+    private void validateEmail(String email) {
+
+        boolean exists = clienteRepository.existsByEmail(email);
+
+        if (exists) {
+            throw new IllegalArgumentException("El email proporcionado ya está asociado a otro cliente.");
         }
-        return null;
+    }
+
+    private void validateKeycloak(UUID keycloakId) {
+
+        boolean exists = clienteRepository.existsByKeycloakId(keycloakId);
+
+        if (exists) {
+            throw new IllegalArgumentException("El keycloakId proporcionado ya está asociado a otro cliente.");
+        }
     }
 }

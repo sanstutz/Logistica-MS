@@ -110,4 +110,13 @@ public class KeycloakController {
         keycloakService.logout(request.getRefresh_token());
         return ResponseEntity.ok(Map.of("message", "Sesión cerrada correctamente"));
     }
+
+
+    @GetMapping("/keycloak-id/validate/{keycloakId}")
+    public ResponseEntity<Map<String, Boolean>> validateKeycloakId(
+            @PathVariable String keycloakId
+    ) {
+        return ResponseEntity.ok(keycloakService.validateKeycloakId(keycloakId));
+    }
+
 }
