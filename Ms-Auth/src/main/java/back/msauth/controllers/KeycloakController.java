@@ -7,8 +7,6 @@ import back.msauth.services.KeycloakUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -45,7 +43,7 @@ public class KeycloakController {
         }
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(keycloakService.registerUser(request, token));
+                .body(keycloakService.registerClient(request, token));
     }
 
     @PostMapping("/register/carrier")
@@ -61,7 +59,25 @@ public class KeycloakController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(keycloakService.registerUser(request, token));
+                .body(keycloakService.registerCarrier(request, token));
+    }
+
+    @PostMapping("/carriers")
+    public ResponseEntity<Map<String, Object>> getAllCarriers(
+            @RequestBody RegisterUserRequest request
+    ) {
+        return ResponseEntity.ok(
+                keycloakService.createCarrier(request)
+        );
+    }
+
+    @PostMapping("/clients")
+    public ResponseEntity<Map<String, Object>> getAllClients(
+            @RequestBody RegisterUserRequest request
+    ) {
+        return ResponseEntity.ok(
+                keycloakService.createClient(request)
+        );
     }
 
     @PostMapping("/users/{username}/roles/{roleName}")

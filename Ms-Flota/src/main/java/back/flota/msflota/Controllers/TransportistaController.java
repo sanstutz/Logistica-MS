@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/trasnportistas")
+@RequestMapping("/api/transportistas")
 public class TransportistaController {
 
     @Autowired

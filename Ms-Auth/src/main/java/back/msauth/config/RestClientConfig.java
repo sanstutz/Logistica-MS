@@ -16,14 +16,14 @@ public class RestClientConfig {
     }
 
     @Bean
-    public RestClient solicitudesRestClient(@Value("${solicitudes.service-url") String baseUrl){
+    public RestClient solicitudesRestClient(@Value("${solicitudes.server-url}") String baseUrl){
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .build();
     }
 
     @Bean
-    public RestClient flotaRestClient(@Value("${flota.service-url") String baseUrl){
+    public RestClient flotaRestClient(@Value("${flota.server-url}") String baseUrl){
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .build();

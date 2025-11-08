@@ -174,6 +174,29 @@ public class KeycloakUserService {
 
     }
 
+    public Map<String, Object> createCarrier(RegisterUserRequest request) {
+        try {
+            Map<String, Object> carrierBody = new HashMap<>();
+            carrierBody.put("dni", request.getDni());
+            carrierBody.put("nombre", request.getNombre());
+            carrierBody.put("apellido", request.getApellido());
+            carrierBody.put("email", request.getEmail());
+            carrierBody.put("telefono", request.getTelefono());
+            carrierBody.put("keycloakId", "37e54080-19fc-47be-9c0d-3b519c0c8445");
+
+            Map<String, Object> response = flotaRestClient.post()
+                    .uri("/api/trasnportistas")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(carrierBody)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+            return response;
+        } catch (RestClientException e) {
+            return null;
+
+        }
+    }
+
     private Map<String, Object> createCarrierInFlotaService(RegisterUserRequest request, String keycloakId) {
         try {
             Map<String, Object> carrierBody = new HashMap<>();
@@ -188,6 +211,31 @@ public class KeycloakUserService {
                     .uri("/api/transportistas")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(carrierBody)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+            return response;
+        } catch (RestClientException e) {
+            return null;
+
+        }
+    }
+
+
+
+    public Map<String, Object> createClient(RegisterUserRequest request) {
+        try {
+            Map<String, Object> clienteBody = new HashMap<>();
+            clienteBody.put("nombre", request.getNombre());
+            clienteBody.put("apellido", request.getApellido());
+            clienteBody.put("email", request.getEmail());
+            clienteBody.put("telefono", request.getTelefono());
+            clienteBody.put("razonSocial", request.getRazonSocial());
+            clienteBody.put("keycloakId", "47ad2525-e584-4125-9311-533d6f8659c5");
+
+            Map<String, Object> response = solicitudesRestClient.post()
+                    .uri("/api/clientes")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(clienteBody)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
             return response;
