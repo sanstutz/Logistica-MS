@@ -142,7 +142,7 @@ public class SolicitudService {
         return null;
     }
 
-    public Solicitud updateState(UUID id, String estadoUpdate) {
+    public SolicitudDTO updateState(UUID id, String estadoUpdate) {
         Solicitud solicitud = solicitudRepository.findById(id).orElse(null);
         if (solicitud != null) {
             try {
@@ -156,12 +156,12 @@ public class SolicitudService {
         return null;
     }
 
-    public Solicitud updateRuta(UUID id, UUID rutaUpdate) {
+    public SolicitudDTO updateRuta(UUID id, UUID rutaUpdate) {
         // Implementación pendiente
         return null;
     }
 
-    public Solicitud updateCostosFinales(UUID id, Map<String, Object> costosFinalesUpdate) {
+    public SolicitudDTO updateCostosFinales(UUID id, Map<String, Object> costosFinalesUpdate) {
         // Implementación pendiente
         return null;
     }
