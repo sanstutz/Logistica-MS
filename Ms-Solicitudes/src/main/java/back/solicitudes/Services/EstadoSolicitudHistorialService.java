@@ -1,15 +1,17 @@
 package back.solicitudes.Services;
 
+import back.solicitudes.DTOs.solicitud.EstadoSolicitudHistorialCreacionDTO;
 import back.solicitudes.Models.EstadoSolicitudHistorial;
 import back.solicitudes.Repositories.EstadoSolicitudHistorialRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 @Service
-public class EstasdoSolicitudHistorialService {
+public class EstadoSolicitudHistorialService {
     @Autowired
     private EstadoSolicitudHistorialRepository estadoSolicitudHistorialRepository;
 
@@ -21,7 +23,11 @@ public class EstasdoSolicitudHistorialService {
         return estadoSolicitudHistorialRepository.findById(id).orElse(null);
     }
 
-    public EstadoSolicitudHistorial save(EstadoSolicitudHistorial estadoSolicitudHistorial) {
+    public EstadoSolicitudHistorial save(EstadoSolicitudHistorialCreacionDTO historial) {
+        EstadoSolicitudHistorial estadoSolicitudHistorial = new EstadoSolicitudHistorial();
+        estadoSolicitudHistorial.setSolicitud(historial.getSolicitud());
+        estadoSolicitudHistorial.setEstado(historial.getEstado());
+        estadoSolicitudHistorial.setFechaInicio(LocalDateTime.now());
         return estadoSolicitudHistorialRepository.save(estadoSolicitudHistorial);
     }
 

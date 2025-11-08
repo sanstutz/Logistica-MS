@@ -34,7 +34,8 @@ public class ClienteController {
     }
 
     @PostMapping
-    public ResponseEntity<ClienteDTO> save(@Valid @RequestBody ClienteCreacionDTO clienteDTO) {
+    public ResponseEntity<ClienteDTO> save(
+            @Valid @RequestBody ClienteCreacionDTO clienteDTO) {
         return ResponseEntity.status(HttpStatus.CREATED).body(clienteService.createCliente(clienteDTO));
     }
 

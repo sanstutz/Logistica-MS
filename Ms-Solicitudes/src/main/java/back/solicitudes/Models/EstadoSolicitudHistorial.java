@@ -24,9 +24,9 @@ public class EstadoSolicitudHistorial {
     @JoinColumn(name = "solicitud_id")
     private Solicitud solicitud;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "estado_id")
-    private EstadoSolicitud estado;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado")
+    private EstadoSolicitudEnum estado;
 
     private LocalDateTime fechaInicio;
     private LocalDateTime fechaFin;

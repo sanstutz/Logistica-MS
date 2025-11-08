@@ -3,6 +3,8 @@ package back.solicitudes.DTOs.solicitud;
 // Importa los DTOs de resumen de sus paquetes correctos
 import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
 import back.solicitudes.DTOs.cliente.ClienteDTO;
+import back.solicitudes.Models.EstadoSolicitud;
+import back.solicitudes.Models.EstadoSolicitudEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -34,6 +36,6 @@ public class SolicitudDetalleDTO {
     private Integer tiempoEstimadoMin;
     private Double costoFinal;
     private Integer tiempoRealMin;
-    private String estadoNombre;
+    private EstadoSolicitudEnum estado;
     private UUID rutaId;
 }

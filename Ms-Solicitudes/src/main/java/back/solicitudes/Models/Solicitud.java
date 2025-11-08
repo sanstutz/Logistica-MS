@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -21,7 +22,7 @@ public class Solicitud {
     private UUID id;
 
     @Column(nullable = false, unique = true)
-    private String numeroSerial;
+    private UUID numeroSerial;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "cliente_id")
@@ -46,9 +47,12 @@ public class Solicitud {
     private Double costoFinal;
     private Integer tiempoRealMin;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "estado_id")
-    private EstadoSolicitud estado;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado")
+    private EstadoSolicitudEnum estado;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "solicitud", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<EstadoSolicitudHistorial> historialEstados;
 
     private UUID rutaId; // relación lógica hacia otro microservicio
 }

@@ -44,4 +44,9 @@ public class ContenedorController {
         contenedorService.delete(id);
     }
 
+    @PatchMapping("/{id}/estado")
+    public Contenedor updateEstado(@PathVariable UUID id, @RequestBody String estadoUpdate) {
+        return contenedorService.updateEstado(id, estadoUpdate);
+    }
+
 }

@@ -20,7 +20,7 @@ public class Contenedor {
     private UUID id;
 
     @Column(nullable = false, unique = true)
-    private String identificadorUnico;
+    private UUID identificadorUnico;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "cliente_id")
@@ -32,7 +32,7 @@ public class Contenedor {
     private Double peso;
     private Double volumen;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "estado_id", referencedColumnName = "id")
-    private EstadoContenedor estado;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado")
+    private EstadoContenedorEnum estado;
 }

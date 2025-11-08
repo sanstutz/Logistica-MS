@@ -1,9 +1,11 @@
 package back.solicitudes.Controllers;
 
-import back.solicitudes.Models.Contenedor;
+import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
+import back.solicitudes.DTOs.solicitud.*;
 import back.solicitudes.Models.EstadoSolicitudHistorial;
 import back.solicitudes.Models.Solicitud;
 import back.solicitudes.Services.SolicitudService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,14 +20,15 @@ public class SolicitudController {
     private SolicitudService solicitudService;
 
     @GetMapping
-    public List<Solicitud> getSolicitudes(){
+    public List<SolicitudDTO> getSolicitudes(){
         return solicitudService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Solicitud getSolicitudById(@PathVariable UUID id){
+    public SolicitudDetalleDTO getSolicitudById(@PathVariable UUID id){
         return solicitudService.findById(id);
     }
+
 
     @GetMapping("/{id}/seguimiento")
     public String[] getSeguimientoBySolicitudId(@PathVariable UUID id){
@@ -33,7 +36,7 @@ public class SolicitudController {
     }
 
     @GetMapping("/{id}/contenedores")
-    public Contenedor getContenedoresBySolicitudId(@PathVariable UUID id){
+    public ContenedorDetalleDTO getContenedoresBySolicitudId(@PathVariable UUID id){
         return solicitudService.getContenedoresBySolicitudId(id);
     }
 
@@ -53,17 +56,20 @@ public class SolicitudController {
     }
 
     @PostMapping
-    public Solicitud create(@RequestBody Solicitud solicitud){
-        return solicitudService.save(solicitud);
+    public SolicitudDTO create(
+            @Valid @RequestBody SolicitudCreacionDTO solicitud){
+        return solicitudService.createSolicitud(solicitud);
     }
 
     @PutMapping("/{id}")
-    public Solicitud update(@PathVariable UUID id, @RequestBody Solicitud solicitudDetails) {
+    public SolicitudDTO update(@PathVariable UUID id,
+                            @Valid @RequestBody SolicitudActualizacionDTO solicitudDetails) {
         return solicitudService.update(id, solicitudDetails);
     }
 
     @PatchMapping("/{id}")
-    public Solicitud partialUpdate(@PathVariable UUID id, @RequestBody Solicitud solicitudDetails) {
+    public SolicitudDTO partialUpdate(@PathVariable UUID id,
+                                   @Valid @RequestBody SolicitudActualizacionParcialDTO solicitudDetails) {
         return solicitudService.partialUpdate(id, solicitudDetails);
     }
 

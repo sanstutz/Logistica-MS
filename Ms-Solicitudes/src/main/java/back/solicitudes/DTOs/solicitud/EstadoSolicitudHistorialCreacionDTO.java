@@ -1,22 +1,19 @@
 package back.solicitudes.DTOs.solicitud;
 
+import back.solicitudes.Models.EstadoSolicitudEnum;
+import back.solicitudes.Models.Solicitud;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.UUID;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class EstadoSolicitudHistorialCreacionDTO {
-
     @NotNull(message = "El ID de la solicitud es obligatorio")
-    private UUID solicitudId;
+    private Solicitud solicitud;
 
-    @NotNull(message = "El ID del estado es obligatorio")
-    private Long estadoId;
-
-    // Las fechas (inicio y fin) se manejan 100% en el servicio
+    @NotNull(message = "El estado es obligatorio")
+    private EstadoSolicitudEnum estado;
 }

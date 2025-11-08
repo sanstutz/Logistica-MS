@@ -112,6 +112,11 @@ public class ClienteService {
         return SolicitudMapper.INSTANCE.solicitudToSolicitudResumenDTO(cliente.getSolicitudes());
     }
 
+    public Cliente findClienteById(UUID id) {
+        return clienteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con ID: " + id));
+    }
+
     private void validateEmail(String email) {
 
         boolean exists = clienteRepository.existsByEmail(email);

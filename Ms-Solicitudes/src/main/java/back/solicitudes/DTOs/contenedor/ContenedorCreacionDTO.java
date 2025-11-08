@@ -1,5 +1,8 @@
 package back.solicitudes.DTOs.contenedor;
 
+import back.solicitudes.Models.Cliente;
+import back.solicitudes.Models.EstadoContenedorEnum;
+import back.solicitudes.Models.Solicitud;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -14,20 +17,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class ContenedorCreacionDTO {
 
-    @NotBlank(message = "El identificador único es obligatorio")
-    private String identificadorUnico;
-
-    @NotNull(message = "El ID del cliente es obligatorio")
-    private UUID clienteId;
-
-    @NotNull(message = "El ID del estado es obligatorio")
-    private Long estadoId;
-
-    @NotNull
-    @Positive(message = "El peso debe ser positivo")
+    private Solicitud solicitud;
     private Double peso;
-
-    @NotNull
-    @Positive(message = "El volumen debe ser positivo")
     private Double volumen;
 }

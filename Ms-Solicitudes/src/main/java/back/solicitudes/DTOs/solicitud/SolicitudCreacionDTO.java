@@ -16,22 +16,27 @@ public class SolicitudCreacionDTO {
     @NotNull(message = "El ID del cliente es obligatorio")
     private UUID clienteId;
 
-    // Puede ser nulo si se asigna después
-    private UUID contenedorId;
-
     @NotBlank(message = "La dirección de origen es obligatoria")
     private String origenDireccion;
+
     @NotNull(message = "La latitud de origen es obligatoria")
     private Double origenLat;
+
     @NotNull(message = "La longitud de origen es obligatoria")
     private Double origenLng;
 
     @NotBlank(message = "La dirección de destino es obligatoria")
     private String destinoDireccion;
+
     @NotNull(message = "La latitud de destino es obligatoria")
     private Double destinoLat;
+
     @NotNull(message = "La longitud de destino es obligatoria")
     private Double destinoLng;
 
-    private UUID rutaId;
+    @NotNull(message = "El volumen de la carga es obligatorio")
+    private Double volumenContenedor;
+
+    @NotNull(message = "El peso de la carga es obligatorio")
+    private Double pesoContenedor;
 }

@@ -19,8 +19,7 @@ public interface EstadoSolicitudHistorialMapper {
      * Las fechas DEBEN asignarse en el servicio.
      */
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "solicitud.id", source = "solicitudId")
-    @Mapping(target = "estado.id", source = "estadoId")
+    @Mapping(target = "estado", source = "estado")
     @Mapping(target = "fechaInicio", ignore = true)
     @Mapping(target = "fechaFin", ignore = true)
     EstadoSolicitudHistorial toEntity(EstadoSolicitudHistorialCreacionDTO dto);
@@ -29,7 +28,7 @@ public interface EstadoSolicitudHistorialMapper {
      * Convierte una Entidad a un DTO de lectura.
      */
     @Mapping(target = "solicitudId", source = "solicitud.id")
-    @Mapping(target = "estadoNombre", expression = "java(historial.getEstado() != null ? historial.getEstado().getNombre() : \"Estado desconocido\")")
+    @Mapping(target = "estadoNombre", expression = "java(historial.getEstado() != null ? historial.getEstado().getDisplayName() : \"Estado desconocido\")")
     EstadoSolicitudHistorialDTO toDTO(EstadoSolicitudHistorial historial);
 
     /**

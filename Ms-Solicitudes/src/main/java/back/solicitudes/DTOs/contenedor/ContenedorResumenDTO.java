@@ -1,5 +1,6 @@
 package back.solicitudes.DTOs.contenedor;
 
+import back.solicitudes.Models.EstadoContenedorEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,10 +13,9 @@ import java.util.UUID;
 public class ContenedorResumenDTO {
 
     private UUID id;
-    private String identificadorUnico;
+    private UUID identificadorUnico;
 
-    // Estado legible del contenedor (sin incluir toda la entidad)
-    private String estadoNombre;
+    private EstadoContenedorEnum estado;
 
     private Double peso;
     private Double volumen;

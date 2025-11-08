@@ -4,7 +4,10 @@ import back.solicitudes.DTOs.contenedor.ContenedorCreacionDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
 import back.solicitudes.Mappers.ContenedorMapper;
+import back.solicitudes.Models.Cliente;
 import back.solicitudes.Models.Contenedor;
+import back.solicitudes.Models.EstadoContenedorEnum;
+import back.solicitudes.Models.Solicitud;
 import back.solicitudes.Repositories.ContenedorRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,6 +20,8 @@ public class ContenedorService {
 
     @Autowired
     private ContenedorRepository contenedorRepository;
+    @Autowired
+    private ClienteService clienteService;
 
     // Métodos que retornan DTOs
     public List<ContenedorResumenDTO> findAllDTO() {
@@ -32,10 +37,17 @@ public class ContenedorService {
         return ContenedorMapper.INSTANCE.toDetalleDTO(contenedor);
     }
 
-    public ContenedorResumenDTO createContenedor(ContenedorCreacionDTO dto) {
-        Contenedor contenedor = ContenedorMapper.INSTANCE.toEntity(dto);
-        Contenedor saved = contenedorRepository.save(contenedor);
-        return ContenedorMapper.INSTANCE.contenedorToContenedorResumenDTO(saved);
+    public Contenedor createContenedor(ContenedorCreacionDTO dto) {
+
+        Contenedor contenedor = new Contenedor();
+        contenedor.setVolumen(dto.getVolumen());
+        contenedor.setPeso(dto.getPeso());
+        contenedor.setIdentificadorUnico(UUID.randomUUID());
+        contenedor.setCliente(dto.getSolicitud().getCliente());
+        contenedor.setSolicitud(dto.getSolicitud());
+        contenedor.setEstado(EstadoContenedorEnum.EN_ORIGEN);
+        return contenedorRepository.save(contenedor);
+
     }
 
     // Métodos legacy que retornan entidades
@@ -85,6 +97,20 @@ public class ContenedorService {
 
     public void delete(UUID id) {
         contenedorRepository.deleteById(id);
+    }
+
+    public Contenedor updateEstado(UUID id, String estadoUpdate) {
+        Contenedor contenedor = contenedorRepository.findById(id).orElse(null);
+        if (contenedor != null) {
+            try {
+                EstadoContenedorEnum nuevoEstado = EstadoContenedorEnum.valueOf(estadoUpdate.toUpperCase());
+                contenedor.setEstado(nuevoEstado);
+                return contenedorRepository.save(contenedor);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Estado no válido: " + estadoUpdate);
+            }
+        }
+        return null;
     }
 
 }
