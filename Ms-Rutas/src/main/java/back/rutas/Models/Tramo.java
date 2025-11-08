@@ -123,7 +123,7 @@ public class Tramo {
     }
 
     public void iniciarTramo(Date fechaInicio, EstadoTramo estado) throws IllegalTramoStateException {
-        if (!estado.esAsignado()) {
+        if (!this.estado.esAsignado()) {
             throw new IllegalTramoStateException("El tramo debe tener un camion asignado para iniciar");
         }
         this.fechaRealInicio = fechaInicio;
@@ -131,7 +131,7 @@ public class Tramo {
     }
 
     public void finalizarTramo(Date fechaFin, EstadoTramo estado) throws IllegalTramoStateException {
-        if (!estado.esEnCurso()) {
+        if (!this.estado.esEnCurso()) {
             throw new IllegalTramoStateException("El tramo debe estar en curso para finalizar");
         }
         this.fechaRealFin = fechaFin;

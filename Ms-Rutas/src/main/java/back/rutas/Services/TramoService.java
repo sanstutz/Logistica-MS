@@ -13,7 +13,6 @@ import back.rutas.DTOs.DistanciaDTO;
 import back.rutas.Events.TramoFinalizadoEvent;
 import back.rutas.Events.TramoIniciadoEvent;
 import back.rutas.Exceptions.IllegalTramoStateException;
-import back.rutas.Models.EstadoRuta;
 import back.rutas.Models.EstadoTramo;
 import back.rutas.Models.Ruta;
 import back.rutas.Models.TipoTramo;

@@ -36,23 +36,23 @@ Content-Type: application/json
 }
 
 ### actualizar el estado de una ruta
-PATCH http://localhost:8082/api/rutas/ae03fd51-55c5-4fd4-b1b6-9ce25fc10de7/estado
+PATCH http://localhost:8082/api/rutas/3b749859-e30d-4e7b-9c95-c0b938627961/estado
 Content-Type: application/json
 
 {
-    "idNuevoEstado": 2
+    "id": 2
 }
 
 ### borrar ruta
 DELETE http://localhost:8082/api/rutas/ae03fd51-55c5-4fd4-b1b6-9ce25fc10de7
 
 ### agregar tramo a ruta
-POST http://localhost:8082/api/rutas/ae03fd51-55c5-4fd4-b1b6-9ce25fc10de7/tramos
+POST http://localhost:8082/api/rutas/3b749859-e30d-4e7b-9c95-c0b938627961/tramos
 Content-Type: application/json
 
 {
     "orden": 1,
-    "tipoId": 1,
+    "tipoId": 4,
     "latitudOrigen": -31.37325,
     "longitudOrigen": -64.27772,
     "latitudDestino": -31.44247,
@@ -73,7 +73,7 @@ Content-Type: application/json
 }
 
 ### asignar camion a un tramo
-PATCH http://localhost:8082/api/tramos/dae2d1a6-db93-4656-ba02-874016cce5fc/camion
+PATCH http://localhost:8082/api/tramos/e218ddd2-243b-4efc-8e73-2ec97c5d3c2a/camion
 Content-Type: application/json
 
 {
@@ -81,10 +81,10 @@ Content-Type: application/json
 }
 
 ### iniciar un tramo
-PATCH http://localhost:8082/api/tramos/dae2d1a6-db93-4656-ba02-874016cce5fc/inicio
+PATCH http://localhost:8082/api/tramos/e218ddd2-243b-4efc-8e73-2ec97c5d3c2a/inicio
 
 ### finalizar un tramo
-PATCH http://localhost:8082/api/tramos/dae2d1a6-db93-4656-ba02-874016cce5fc/fin
+PATCH http://localhost:8082/api/tramos/e218ddd2-243b-4efc-8e73-2ec97c5d3c2a/fin
 
 ### eliminar un tramo
-DELETE http://localhost:8082/api/tramos/dae2d1a6-db93-4656-ba02-874016cce5fc
+DELETE http://localhost:8082/api/tramos/e218ddd2-243b-4efc-8e73-2ec97c5d3c2a
