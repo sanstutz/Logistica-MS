@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +18,31 @@ public class GeoService {
     private String apiKey;
 
     private final RestClient.Builder builder;
+
+    public double[] getCoordenadas(String direccion) throws Exception {
+        RestClient client = builder.baseUrl("https://maps.googleapis.com/maps/api").build();
+
+        // Normalizar a NFC (evita descomposición que cambia bytes)
+        String normalizada = direccion == null ? "" : java.text.Normalizer.normalize(direccion, java.text.Normalizer.Form.NFC);
+
+        // Usar UriComponentsBuilder para evitar errores de encoding parcial
+        String url = UriComponentsBuilder
+                .fromPath("/geocode/json")
+                .queryParam("address", normalizada)
+                .queryParam("key", apiKey)
+                .build()
+                .toUriString();
+
+        ResponseEntity<String> response = client.get().uri(url).retrieve().toEntity(String.class);
+
+        JsonNode root = new ObjectMapper().readTree(response.getBody());
+        if (!root.path("status").asText().equals("OK")) {
+            throw new Exception("Error en la respuesta de Google Maps API: " + root.path("status").asText());
+        }
+        JsonNode results = root.get("results");
+        JsonNode location = results.get(0).get("geometry").get("location");
+        return new double[] { location.get("lat").asDouble(), location.get("lng").asDouble() };
+    }
 
     public DistanciaDTO calcularDistancia(String origen, String destino) throws Exception {
 

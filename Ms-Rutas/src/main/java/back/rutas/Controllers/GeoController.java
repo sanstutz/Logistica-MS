@@ -3,6 +3,11 @@ package back.rutas.Controllers;
 import back.rutas.DTOs.DistanciaDTO;
 import back.rutas.Services.GeoService;
 import lombok.RequiredArgsConstructor;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,6 +29,17 @@ public class GeoController {
         }
         catch (Exception e) {
             throw new Exception(e.getMessage());
+        }
+    }
+
+    @GetMapping("/coordenadas")
+    public ResponseEntity<?> obtenerCoordenadas(@RequestParam String direccion) throws Exception {
+        try {
+            double[] coordenadas = geoService.getCoordenadas(direccion);
+            return ResponseEntity.ok(coordenadas);
+        }
+        catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 }
