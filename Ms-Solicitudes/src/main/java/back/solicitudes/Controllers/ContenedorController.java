@@ -1,8 +1,10 @@
 package back.solicitudes.Controllers;
 
-import back.solicitudes.Models.Contenedor;
+import back.solicitudes.DTOs.contenedor.*;
 import back.solicitudes.Services.ContenedorService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -11,42 +13,44 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/contenedores")
 public class ContenedorController {
+
     @Autowired
     private ContenedorService contenedorService;
 
     @GetMapping
-    public List<Contenedor> findAll() {
-        return contenedorService.findAll();
+    public ResponseEntity<List<ContenedorDTO>> findAll() {
+        return ResponseEntity.ok(contenedorService.findAllDTO());
     }
 
     @GetMapping("/{id}")
-    public Contenedor findById(@PathVariable UUID id) {
-        return contenedorService.findById(id);
-    }
-
-    @PostMapping
-    public Contenedor add(@RequestBody Contenedor contenedor) {
-        return contenedorService.save(contenedor);
+    public ResponseEntity<ContenedorDetalleDTO> findById(@PathVariable UUID id) {
+        ContenedorDetalleDTO dto = contenedorService.findByIdDTO(id);
+        return ResponseEntity.ok(dto);
     }
 
     @PutMapping("/{id}")
-    public Contenedor update(@PathVariable UUID id, @RequestBody Contenedor contenedorDetails) {
-        return contenedorService.update(id, contenedorDetails);
+    public ResponseEntity<ContenedorDTO> update(@PathVariable UUID id,
+                                                       @Valid @RequestBody ContenedorActualizacionDTO dto) {
+        ContenedorDTO actualizado = contenedorService.update(id, dto);
+        return ResponseEntity.ok(actualizado);
     }
 
     @PatchMapping("/{id}")
-    public Contenedor partialUpdate(@PathVariable UUID id, @RequestBody Contenedor contenedorDetails) {
-        return contenedorService.partialUpdate(id, contenedorDetails);
+    public ResponseEntity<ContenedorDTO> partialUpdate(@PathVariable UUID id,
+                                                              @Valid @RequestBody ContenedorActualizacionParcialDTO dto) {
+        ContenedorDTO actualizado = contenedorService.partialUpdate(id, dto);
+        return ResponseEntity.ok(actualizado);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable UUID id) {
+    public ResponseEntity<Object> delete(@PathVariable UUID id) {
         contenedorService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/estado")
-    public Contenedor updateEstado(@PathVariable UUID id, @RequestBody String estadoUpdate) {
-        return contenedorService.updateEstado(id, estadoUpdate);
+    public ResponseEntity<ContenedorDetalleDTO> updateEstado(@PathVariable UUID id, @RequestBody String estadoUpdate) {
+        ContenedorDetalleDTO actualizado = contenedorService.updateEstado(id, estadoUpdate);
+        return ResponseEntity.ok(actualizado);
     }
-
 }

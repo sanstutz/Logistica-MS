@@ -4,7 +4,8 @@ import back.solicitudes.DTOs.cliente.ClienteActualizacionDTO;
 import back.solicitudes.DTOs.cliente.ClienteCreacionDTO;
 import back.solicitudes.DTOs.cliente.ClienteDTO;
 import back.solicitudes.DTOs.cliente.ClienteDetalleDTO;
-import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
 import back.solicitudes.DTOs.solicitud.SolicitudResumenDTO;
 import back.solicitudes.Mappers.ClienteMapper;
 import back.solicitudes.Mappers.ContenedorMapper;
@@ -12,6 +13,7 @@ import back.solicitudes.Mappers.SolicitudMapper;
 import back.solicitudes.Models.Cliente;
 import back.solicitudes.Repositories.ClienteRepository;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -35,8 +37,8 @@ public class ClienteService {
         return ClienteMapper.INSTANCE.clienteToClienteDetalleDTO(cliente);
     }
 
+    @Transactional
     public ClienteDTO createCliente(ClienteCreacionDTO dto) {
-
         validateEmail(dto.getEmail());
         validateKeycloak(dto.getKeycloakId());
 
@@ -95,14 +97,15 @@ public class ClienteService {
     }
 
     public void deleteById(UUID id) {
-        clienteRepository.deleteById(id);
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con ID: " + id));
+        clienteRepository.delete(cliente);
     }
 
-    public List<ContenedorResumenDTO> getContenedoresByClienteIdDTO(UUID clienteId) {
+    public List<ContenedorDTO> getContenedoresByClienteIdDTO(UUID clienteId) {
         Cliente cliente = clienteRepository.findById(clienteId)
                 .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con ID: " + clienteId));
-
-        return ContenedorMapper.INSTANCE.contenedorToResumenDTO(cliente.getContenedores());
+        return ContenedorMapper.INSTANCE.toContenedorDTO(cliente.getContenedores());
     }
 
     public List<SolicitudResumenDTO> getSolicitudesByClienteIdDTO(UUID id) {

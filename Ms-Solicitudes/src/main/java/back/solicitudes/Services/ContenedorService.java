@@ -1,14 +1,12 @@
 package back.solicitudes.Services;
 
-import back.solicitudes.DTOs.contenedor.ContenedorCreacionDTO;
-import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
-import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
+import back.solicitudes.DTOs.contenedor.*;
 import back.solicitudes.Mappers.ContenedorMapper;
-import back.solicitudes.Models.Cliente;
 import back.solicitudes.Models.Contenedor;
 import back.solicitudes.Models.EstadoContenedorEnum;
-import back.solicitudes.Models.Solicitud;
 import back.solicitudes.Repositories.ContenedorRepository;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,97 +18,76 @@ public class ContenedorService {
 
     @Autowired
     private ContenedorRepository contenedorRepository;
-    @Autowired
-    private ClienteService clienteService;
 
-    // Métodos que retornan DTOs
-    public List<ContenedorResumenDTO> findAllDTO() {
+    // El Mapper para las traducciones
+    private final ContenedorMapper mapper = ContenedorMapper.INSTANCE;
+
+    public List<ContenedorDTO> findAllDTO() {
         List<Contenedor> contenedores = contenedorRepository.findAll();
-        return ContenedorMapper.INSTANCE.contenedorToResumenDTO(contenedores);
+        return mapper.toContenedorDTO(contenedores);
     }
 
     public ContenedorDetalleDTO findByIdDTO(UUID id) {
-        Contenedor contenedor = contenedorRepository.findById(id).orElse(null);
-        if (contenedor == null) {
-            return null;
-        }
-        return ContenedorMapper.INSTANCE.toDetalleDTO(contenedor);
+        Contenedor contenedor = contenedorRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado con id: " + id));
+        return mapper.toDetalleDTO(contenedor);
     }
 
-    public Contenedor createContenedor(ContenedorCreacionDTO dto) {
-
+    @Transactional
+    public Contenedor createContenedor(ContenedorCreacionDTO contenedorCreacionDTO) {
         Contenedor contenedor = new Contenedor();
-        contenedor.setVolumen(dto.getVolumen());
-        contenedor.setPeso(dto.getPeso());
+        contenedor.setVolumen(contenedorCreacionDTO.getVolumen());
+        contenedor.setPeso(contenedorCreacionDTO.getPeso());
         contenedor.setIdentificadorUnico(UUID.randomUUID());
-        contenedor.setCliente(dto.getSolicitud().getCliente());
-        contenedor.setSolicitud(dto.getSolicitud());
+        contenedor.setCliente(contenedorCreacionDTO.getSolicitud().getCliente());
+        contenedor.setSolicitud(contenedorCreacionDTO.getSolicitud());
         contenedor.setEstado(EstadoContenedorEnum.EN_ORIGEN);
         return contenedorRepository.save(contenedor);
-
     }
+    @Transactional
+    public ContenedorDTO update(UUID id, ContenedorActualizacionDTO dto) {
+        Contenedor contenedor = contenedorRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado con id: " + id));
 
-    // Métodos legacy que retornan entidades
-    public List<Contenedor> findAll() {
-        return contenedorRepository.findAll();
+        contenedor.setPeso(dto.getPeso());
+        contenedor.setVolumen(dto.getVolumen());
+
+        Contenedor updated = contenedorRepository.save(contenedor);
+        return mapper.toContenedorDTO(updated);
     }
+    @Transactional
+    public ContenedorDTO partialUpdate(UUID id, ContenedorActualizacionParcialDTO dto) {
+        Contenedor contenedor = contenedorRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado con id: " + id));
 
-    public Contenedor findById(UUID id) {
-        return contenedorRepository.findById(id).orElse(null);
-    }
-
-    public Contenedor save(Contenedor contenedor) {
-        return contenedorRepository.save(contenedor);
-    }
-
-    public Contenedor update(UUID id, Contenedor contenedorDetails) {
-        Contenedor contenedor = contenedorRepository.findById(id).orElse(null);
-        if (contenedor != null) {
-            contenedor.setIdentificadorUnico(contenedorDetails.getIdentificadorUnico());
-            contenedor.setPeso(contenedorDetails.getPeso());
-            contenedor.setVolumen(contenedorDetails.getVolumen());
-            contenedor.setEstado(contenedorDetails.getEstado());
-            return contenedorRepository.save(contenedor);
+        if (dto.getPeso() != null) {
+            contenedor.setPeso(dto.getPeso());
         }
-        return null;
-    }
-
-    public Contenedor partialUpdate(UUID id, Contenedor contenedorDetails) {
-        Contenedor contenedor = contenedorRepository.findById(id).orElse(null);
-        if (contenedor != null) {
-            if (contenedorDetails.getIdentificadorUnico() != null) {
-                contenedor.setIdentificadorUnico(contenedorDetails.getIdentificadorUnico());
-            }
-            if (contenedorDetails.getPeso() != null) {
-                contenedor.setPeso(contenedorDetails.getPeso());
-            }
-            if (contenedorDetails.getVolumen() != null) {
-                contenedor.setVolumen(contenedorDetails.getVolumen());
-            }
-            if (contenedorDetails.getEstado() != null) {
-                contenedor.setEstado(contenedorDetails.getEstado());
-            }
-            return contenedorRepository.save(contenedor);
+        if (dto.getVolumen() != null) {
+            contenedor.setVolumen(dto.getVolumen());
         }
-        return null;
+
+        Contenedor updated = contenedorRepository.save(contenedor);
+        return mapper.toContenedorDTO(updated);
     }
 
+    public ContenedorDetalleDTO updateEstado(UUID id, String estadoUpdate) {
+        Contenedor contenedor = contenedorRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado con id: " + id));
+        try {
+            EstadoContenedorEnum nuevoEstado = EstadoContenedorEnum.valueOf(estadoUpdate.toUpperCase());
+            contenedor.setEstado(nuevoEstado);
+            Contenedor updated = contenedorRepository.save(contenedor);
+            return mapper.toDetalleDTO(updated);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Estado no válido: " + estadoUpdate);
+        }
+    }
+
+    @Transactional
     public void delete(UUID id) {
-        contenedorRepository.deleteById(id);
+        Contenedor contenedor = contenedorRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado con id: " + id));
+        contenedorRepository.delete(contenedor);
     }
-
-    public Contenedor updateEstado(UUID id, String estadoUpdate) {
-        Contenedor contenedor = contenedorRepository.findById(id).orElse(null);
-        if (contenedor != null) {
-            try {
-                EstadoContenedorEnum nuevoEstado = EstadoContenedorEnum.valueOf(estadoUpdate.toUpperCase());
-                contenedor.setEstado(nuevoEstado);
-                return contenedorRepository.save(contenedor);
-            } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Estado no válido: " + estadoUpdate);
-            }
-        }
-        return null;
-    }
-
 }

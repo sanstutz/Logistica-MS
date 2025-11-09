@@ -1,8 +1,8 @@
 package back.solicitudes.Controllers;
 
+import back.solicitudes.DTOs.contenedor.ContenedorDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
 import back.solicitudes.DTOs.solicitud.*;
-import back.solicitudes.Models.EstadoSolicitudHistorial;
 import back.solicitudes.Services.SolicitudService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,8 +38,8 @@ public class SolicitudController {
     }
 
 
-    @GetMapping("/{id}/contenedores")
-    public ResponseEntity<ContenedorDetalleDTO> getContenedoresBySolicitudId(@PathVariable UUID id){
+    @GetMapping("/{id}/contenedor")
+    public ResponseEntity<ContenedorDTO> getContenedoresBySolicitudId(@PathVariable UUID id){
         return ResponseEntity.ok(solicitudService.getContenedoresBySolicitudId(id));
     }
 
@@ -56,7 +56,7 @@ public class SolicitudController {
     }
 
     @GetMapping("/{id}/historial")
-    public ResponseEntity<List<EstadoSolicitudHistorial>> getHistorialBySolicitudId(@PathVariable UUID id){
+    public ResponseEntity<List<EstadoSolicitudHistorialDTO>> getHistorialBySolicitudId(@PathVariable UUID id){
         return ResponseEntity.ok(solicitudService.getHistorialBySolicitudId(id));
     }
 
@@ -99,6 +99,4 @@ public class SolicitudController {
         solicitudService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
-
-
 }

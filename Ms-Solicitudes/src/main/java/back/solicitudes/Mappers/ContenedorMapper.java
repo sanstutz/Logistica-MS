@@ -1,6 +1,6 @@
 package back.solicitudes.Mappers;
 
-import back.solicitudes.DTOs.contenedor.ContenedorCreacionDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
 import back.solicitudes.Models.Contenedor;
@@ -14,11 +14,21 @@ import java.util.List;
 public interface ContenedorMapper {
 
     ContenedorMapper INSTANCE = Mappers.getMapper(ContenedorMapper.class);
-    ContenedorResumenDTO contenedorToContenedorResumenDTO(Contenedor contenedor);
 
-    List<ContenedorResumenDTO> contenedorToResumenDTO(List<Contenedor> contenedores);
+    ContenedorResumenDTO toResumenDTO(Contenedor contenedor);
 
-    @Mapping(target = "clienteId", source = "cliente.id")
-    @Mapping(target = "solicitudId", source = "solicitud.id")
+    List<ContenedorResumenDTO> toResumenDTO(List<Contenedor> contenedores);
+
     ContenedorDetalleDTO toDetalleDTO(Contenedor contenedor);
+    List<ContenedorDetalleDTO> toDetalleDTO(List<Contenedor> contenedores);
+
+    @Mapping(target = "solicitudId", source = "solicitud.id")
+    @Mapping(target = "clienteId", source = "cliente.id")
+    ContenedorDTO toContenedorDTO(Contenedor contenedor);
+
+    @Mapping(target = "solicitudId", source = "solicitud.id")
+    @Mapping(target = "clienteId", source = "cliente.id")
+    List<ContenedorDTO> toContenedorDTO(List<Contenedor> contenedores);
+
+
 }

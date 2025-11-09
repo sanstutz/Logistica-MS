@@ -1,6 +1,7 @@
 package back.solicitudes.DTOs.solicitud;
 
 // Importa los DTOs de resumen de sus paquetes correctos
+import back.solicitudes.DTOs.cliente.ClienteResumenDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
 import back.solicitudes.DTOs.cliente.ClienteDTO;
 import back.solicitudes.Models.EstadoSolicitud;
@@ -20,8 +21,7 @@ public class SolicitudDetalleDTO {
     private UUID id;
     private String numeroSerial;
 
-    // DTOs anidados (no entidades)
-    private ClienteDTO cliente;
+    private ClienteResumenDTO cliente;
     private ContenedorResumenDTO contenedor;
 
     private String origenDireccion;

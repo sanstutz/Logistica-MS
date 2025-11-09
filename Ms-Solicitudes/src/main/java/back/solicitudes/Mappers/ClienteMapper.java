@@ -3,6 +3,7 @@ package back.solicitudes.Mappers;
 import back.solicitudes.DTOs.cliente.ClienteCreacionDTO;
 import back.solicitudes.DTOs.cliente.ClienteDTO;
 import back.solicitudes.DTOs.cliente.ClienteDetalleDTO;
+import back.solicitudes.DTOs.cliente.ClienteResumenDTO;
 import back.solicitudes.Models.Cliente;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -26,4 +27,8 @@ public interface ClienteMapper {
 
     ClienteDTO clienteToClienteDTO(Cliente cliente);
     List<ClienteDTO> clienteToClienteDTO(List<Cliente> clientes);
+
+    ClienteResumenDTO clienteToClienteResumenDTO(Cliente cliente);
+
+
 }

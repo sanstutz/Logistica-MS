@@ -54,5 +54,5 @@ public class Solicitud {
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "solicitud", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EstadoSolicitudHistorial> historialEstados;
 
-    private UUID rutaId; // relación lógica hacia otro microservicio
+    private UUID rutaId;
 }

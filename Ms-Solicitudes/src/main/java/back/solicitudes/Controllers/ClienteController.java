@@ -1,6 +1,7 @@
 package back.solicitudes.Controllers;
 
-import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
 import back.solicitudes.DTOs.solicitud.SolicitudResumenDTO;
 import back.solicitudes.DTOs.cliente.ClienteActualizacionDTO;
 import back.solicitudes.DTOs.cliente.ClienteCreacionDTO;
@@ -40,7 +41,7 @@ public class ClienteController {
     }
 
     @GetMapping("/{id}/contenedores")
-    public ResponseEntity<List<ContenedorResumenDTO>> getContenedoresByClienteId(@PathVariable UUID id) {
+    public ResponseEntity<List<ContenedorDTO>> getContenedoresByClienteId(@PathVariable UUID id) {
         return ResponseEntity.ok(clienteService.getContenedoresByClienteIdDTO(id));
     }
 
@@ -62,7 +63,7 @@ public class ClienteController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteById(@PathVariable UUID id) {
+    public ResponseEntity<Object> deleteById(@PathVariable UUID id) {
         clienteService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

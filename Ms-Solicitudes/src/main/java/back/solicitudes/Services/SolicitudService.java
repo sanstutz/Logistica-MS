@@ -1,13 +1,18 @@
 package back.solicitudes.Services;
 
 import back.solicitudes.DTOs.contenedor.ContenedorCreacionDTO;
+import back.solicitudes.DTOs.contenedor.ContenedorDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
 import back.solicitudes.DTOs.solicitud.*;
 import back.solicitudes.Mappers.ContenedorMapper;
+import back.solicitudes.Mappers.EstadoSolicitudHistorialMapper;
 import back.solicitudes.Mappers.SolicitudMapper;
 import back.solicitudes.Models.*;
 import back.solicitudes.Repositories.SolicitudRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.hibernate.query.NativeQuery;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +26,7 @@ import java.util.UUID;
 @Service
 public class SolicitudService {
 
+    private static final Logger log = LoggerFactory.getLogger(SolicitudService.class);
     @Autowired
     private SolicitudRepository solicitudRepository;
 
@@ -40,7 +46,7 @@ public class SolicitudService {
 
     public SolicitudDetalleDTO findById(UUID id) {
         Solicitud solicitud = solicitudRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada con id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
         return SolicitudMapper.INSTANCE.toDetalleDTO(solicitud);
     }
 
@@ -71,7 +77,7 @@ public class SolicitudService {
         saved.setHistorialEstados(new ArrayList<>(List.of(historial)));
 
         Solicitud finalSaved = solicitudRepository.save(saved);
-        return SolicitudMapper.INSTANCE.toSolicitudDTO(saved);
+        return SolicitudMapper.INSTANCE.toSolicitudDTO(finalSaved);
     }
 
     @Transactional
@@ -127,33 +133,41 @@ public class SolicitudService {
 
 
     public String[] getSeguimientoBySolicitudId(UUID id) {
+        Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
+        );
+        log.warn(solicitud.toString());
         return null;
     }
 
-    public ContenedorDetalleDTO getContenedoresBySolicitudId(UUID id) {
+    public ContenedorDTO getContenedoresBySolicitudId(UUID id) {
         Solicitud solicitud = solicitudRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
-        return ContenedorMapper.INSTANCE.toDetalleDTO(solicitud.getContenedor());
+        return ContenedorMapper.INSTANCE.toContenedorDTO(solicitud.getContenedor());
     }
 
     public Map<String, Object> getRutasBySolicitudId(UUID id) {
-
+        Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
+        );
+        log.warn("Implementar este endpoint" + solicitud.toString());
         // Implementación pendienteq
         return null;
     }
 
     public SolicitudDTO updateState(UUID id, String estadoUpdate) {
-        Solicitud solicitud = solicitudRepository.findById(id).orElse(null);
-        if (solicitud != null) {
-            try {
-                EstadoSolicitudEnum nuevoEstado = EstadoSolicitudEnum.valueOf(estadoUpdate.toUpperCase());
-                solicitud.setEstado(nuevoEstado);
-                return solicitudRepository.save(solicitud);
-            } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Estado no válido: " + estadoUpdate);
-            }
+        Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
+        );
+
+        try {
+            EstadoSolicitudEnum nuevoEstado = EstadoSolicitudEnum.valueOf(estadoUpdate.toUpperCase());
+            solicitud.setEstado(nuevoEstado);
+            return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitudRepository.save(solicitud));
+
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Estado no válido: " + estadoUpdate);
         }
-        return null;
     }
 
     public SolicitudDTO updateRuta(UUID id, UUID rutaUpdate) {
@@ -167,18 +181,16 @@ public class SolicitudService {
     }
 
     public Map<String, Object> getRutasTentativasBySolicitudId(UUID id) {
+
         // Implementación pendiente
         return null;
     }
 
-    public List<EstadoSolicitudHistorial> getHistorialBySolicitudId(UUID id) {
-        // Implementación pendiente
-        return null;
-    }
-
-    public Solicitud findSolicitudById(UUID id) {
-        return solicitudRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
+    public List<EstadoSolicitudHistorialDTO> getHistorialBySolicitudId(UUID id) {
+        Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
+        );
+        return EstadoSolicitudHistorialMapper.INSTANCE.toDTOList(solicitud.getHistorialEstados());
     }
 
     private Cliente validateClienteExists(UUID clienteId) {
