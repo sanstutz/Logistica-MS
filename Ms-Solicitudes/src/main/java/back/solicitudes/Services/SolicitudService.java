@@ -128,6 +128,9 @@ public class SolicitudService {
 
     @Transactional
     public void deleteById(UUID id) {
+        if (!solicitudRepository.existsById(id)) {
+            throw new EntityNotFoundException("Solicitud no encontrada con id: " + id);
+        }
         solicitudRepository.deleteById(id);
     }
 
