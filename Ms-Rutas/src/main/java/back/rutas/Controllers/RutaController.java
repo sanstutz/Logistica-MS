@@ -7,12 +7,13 @@ import back.rutas.DTOs.Ruta.RutaPostDTO;
 import back.rutas.DTOs.Tramo.TramoGetDTO;
 import back.rutas.DTOs.Tramo.TramoPostDTO;
 import back.rutas.Exceptions.DuplicateTramoException;
-import back.rutas.Exceptions.InexistentEntityException;
 import back.rutas.Mappers.Ruta.RutaMapper;
 import back.rutas.Mappers.Tramo.TramoMapper;
 import back.rutas.Models.Ruta;
 import back.rutas.Models.Tramo;
 import back.rutas.Services.RutaService;
+import jakarta.persistence.EntityNotFoundException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -53,7 +54,7 @@ public class RutaController {
             return ResponseEntity.ok(dto);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (InexistentEntityException e) {
+        } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
@@ -89,7 +90,7 @@ public class RutaController {
             return ResponseEntity.ok(rutaMapper.toGetDTO(ruta));
         } catch (IllegalArgumentException | NullPointerException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (InexistentEntityException e) {
+        } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
@@ -105,7 +106,7 @@ public class RutaController {
             return ResponseEntity.ok(rutaMapper.toGetDTO(ruta));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (InexistentEntityException e) {
+        } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
@@ -118,7 +119,7 @@ public class RutaController {
             return ResponseEntity.ok(rutaMapper.toGetDTO(ruta));
         } catch (IllegalArgumentException | NullPointerException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (InexistentEntityException e) {
+        } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
@@ -130,7 +131,7 @@ public class RutaController {
             rutaService.deleteById(uuid);
             return ResponseEntity.ok().build();
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
@@ -145,7 +146,7 @@ public class RutaController {
             return ResponseEntity.ok(tramos);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (InexistentEntityException e) {
+        } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
@@ -160,7 +161,7 @@ public class RutaController {
             return ResponseEntity.status(HttpStatus.CREATED).body(tramoMapper.toDTO(tramo));
         } catch (IllegalArgumentException | DuplicateTramoException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (InexistentEntityException e) {
+        } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
@@ -176,7 +177,7 @@ public class RutaController {
             return ResponseEntity.ok().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (InexistentEntityException e) {
+        } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }

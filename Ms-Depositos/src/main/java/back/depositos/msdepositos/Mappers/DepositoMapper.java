@@ -4,9 +4,7 @@ import back.depositos.msdepositos.DTOs.request.DepositoRequestDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoResponseDTO;
 import back.depositos.msdepositos.Models.Deposito;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
-import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.util.List;
 
@@ -14,8 +12,7 @@ import java.util.List;
  * Mapper para convertir entre Deposito y sus DTOs
  */
 @Mapper(
-    componentModel = "spring",
-    nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+    componentModel = "spring"
 )
 public interface DepositoMapper {
 
@@ -24,7 +21,6 @@ public interface DepositoMapper {
      * @param depositoRequestDTO DTO de entrada
      * @return Entidad Deposito
      */
-    @Mapping(target = "id", ignore = true)
     Deposito toEntity(DepositoRequestDTO depositoRequestDTO);
 
     /**
@@ -46,7 +42,5 @@ public interface DepositoMapper {
      * @param depositoRequestDTO DTO con los nuevos datos
      * @param deposito Entidad a actualizar
      */
-    @Mapping(target = "id", ignore = true)
     void updateEntityFromDTO(DepositoRequestDTO depositoRequestDTO, @MappingTarget Deposito deposito);
 }
-

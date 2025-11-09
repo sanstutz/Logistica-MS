@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.UUID;
 
+import back.rutas.Exceptions.IllegalTramoStateException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -93,7 +94,7 @@ public class Tramo {
     private UUID depositoDestinoId;
 
     public Tramo(Ruta ruta, int orden, TipoTramo tipo, EstadoTramo estado, double latitudOrigen, double longitudOrigen, double latitudDestino, double longitudDestino,
-                String descripcionOrigen, String descripcionDestino, UUID depositoOrigenId, UUID depositoDestinoId) {
+                String descripcionOrigen, String descripcionDestino, int duracion, UUID depositoOrigenId, UUID depositoDestinoId) {
         this.ruta = ruta;
         this.orden = orden;
         this.tipo = tipo;
@@ -107,13 +108,36 @@ public class Tramo {
         this.depositoOrigenId = depositoOrigenId;
         this.depositoDestinoId = depositoDestinoId;
         // calcular con google maps
-        this.tiempoEstimado = 0;
+        this.tiempoEstimado = duracion;
         this.tiempoReal = 0;
         this.costoAproximado = new BigDecimal(0);
         this.costoReal = new BigDecimal(0);
         this.fechaEstimadaInicio = new Date();
         this.fechaEstimadaFin = new Date();
         // fechas reales = null => todavia no inicio/finalizo
+    }
+
+    public void asignarCamion(UUID camionId, EstadoTramo estado) {
+        this.camionId = camionId;
+        this.estado = estado;
+    }
+
+    public void iniciarTramo(Date fechaInicio, EstadoTramo estado) throws IllegalTramoStateException {
+        if (!this.estado.esAsignado()) {
+            throw new IllegalTramoStateException("El tramo debe tener un camion asignado para iniciar");
+        }
+        this.fechaRealInicio = fechaInicio;
+        this.estado = estado;
+    }
+
+    public void finalizarTramo(Date fechaFin, EstadoTramo estado) throws IllegalTramoStateException {
+        if (!this.estado.esEnCurso()) {
+            throw new IllegalTramoStateException("El tramo debe estar en curso para finalizar");
+        }
+        this.fechaRealFin = fechaFin;
+        this.estado = estado;
+        this.tiempoReal = (int) ((fechaFin.getTime() - this.fechaRealInicio.getTime()) / (1000 * 60)); // en minutos
+        // this.costoReal = this.tiempoReal * COSTO_POR_MINUTO; // calcular costo real segun tiempo real y alguna tarifa
     }
 
     public int getCantidadDepositos() {

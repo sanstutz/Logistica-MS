@@ -2,45 +2,64 @@ package back.depositos.msdepositos.Services;
 
 import back.depositos.msdepositos.DTOs.request.DepositoRequestDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoResponseDTO;
+import back.depositos.msdepositos.Exceptions.DepositoNotFoundException;
 import back.depositos.msdepositos.Mappers.DepositoMapper;
 import back.depositos.msdepositos.Models.Deposito;
 import back.depositos.msdepositos.Repositories.DepositoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class DepositoService {
-    @Autowired
-    private DepositoRepository depositoRepository;
 
-    @Autowired
-    private DepositoMapper depositoMapper;
+    private final DepositoRepository depositoRepository;
+    private final DepositoMapper depositoMapper;
 
-    public List<DepositoResponseDTO> obtenerTodos(String nombre){
-
+    @Transactional(readOnly = true)
+    public List<DepositoResponseDTO> obtenerTodos(String nombre) {
+        List<Deposito> depositos;
         if (nombre != null && !nombre.isEmpty()) {
-            Deposito deposito = depositoRepository.findByNombre(nombre);
-            return deposito != null ? List.of(depositoMapper.toResponseDTO(deposito)) : List.of();
+            depositos = depositoRepository.findByNombreContainingIgnoreCase(nombre);
+        } else {
+            depositos = depositoRepository.findAll();
         }
-        List<Deposito> depositos = depositoRepository.findAll();
         return depositoMapper.toResponseDTOList(depositos);
     }
 
-    public DepositoResponseDTO guardarDeposito(DepositoRequestDTO depositoRequestDTO){
+    @Transactional(readOnly = true)
+    public DepositoResponseDTO findById(Long id) {
+        Deposito deposito = depositoRepository.findById(id)
+                .orElseThrow(() -> new DepositoNotFoundException(id));
+        return depositoMapper.toResponseDTO(deposito);
+    }
+
+    @Transactional
+    public DepositoResponseDTO guardarDeposito(DepositoRequestDTO depositoRequestDTO) {
         Deposito deposito = depositoMapper.toEntity(depositoRequestDTO);
         Deposito depositoGuardado = depositoRepository.save(deposito);
         return depositoMapper.toResponseDTO(depositoGuardado);
     }
 
-    public void borrarDeposito(Long id){
+    @Transactional
+    public DepositoResponseDTO updateDeposito(Long id, DepositoRequestDTO depositoRequestDTO) {
+        Deposito deposito = depositoRepository.findById(id)
+                .orElseThrow(() -> new DepositoNotFoundException(id));
+
+        depositoMapper.updateEntityFromDTO(depositoRequestDTO, deposito);
+        Deposito depositoActualizado = depositoRepository.save(deposito);
+        return depositoMapper.toResponseDTO(depositoActualizado);
+    }
+
+    @Transactional
+    public void borrarDeposito(Long id) {
+        if (!depositoRepository.existsById(id)) {
+            throw new DepositoNotFoundException(id);
+        }
         depositoRepository.deleteById(id);
     }
-
-    public DepositoResponseDTO findById(Long id){
-        Deposito deposito = depositoRepository.findById(id).orElse(null);
-        return deposito != null ? depositoMapper.toResponseDTO(deposito) : null;
-    }
-
 }
+

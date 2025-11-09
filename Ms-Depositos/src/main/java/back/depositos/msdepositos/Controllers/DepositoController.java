@@ -2,9 +2,17 @@ package back.depositos.msdepositos.Controllers;
 
 import back.depositos.msdepositos.DTOs.request.DepositoRequestDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoResponseDTO;
+import back.depositos.msdepositos.Exceptions.ErrorResponse;
 import back.depositos.msdepositos.Services.DepositoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,36 +21,79 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/depositos")
-// /api/depositos
+@RequiredArgsConstructor
+@Tag(name = "Depósitos", description = "API para la gestión de depósitos")
 public class DepositoController {
 
-    @Autowired
-    private DepositoService depositoService;
+    private final DepositoService depositoService;
 
+    @Operation(summary = "Obtener todos los depósitos", description = "Retorna una lista de todos los depósitos registrados")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Lista de depósitos obtenida exitosamente")
+    })
     @GetMapping
-    public ResponseEntity<List<DepositoResponseDTO>> obtenerTodos(@RequestParam(required = false) String nombre){
+    public ResponseEntity<List<DepositoResponseDTO>> obtenerTodos(
+            @Parameter(description = "Nombre del depósito para filtrar")
+            @RequestParam(required = false) String nombre) {
         List<DepositoResponseDTO> depositos = depositoService.obtenerTodos(nombre);
         return ResponseEntity.ok(depositos);
     }
 
+    @Operation(summary = "Obtener un depósito por ID", description = "Retorna un depósito específico según su ID")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Depósito encontrado",
+                    content = @Content(schema = @Schema(implementation = DepositoResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "Depósito no encontrado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
     @GetMapping("/{id}")
-    public ResponseEntity<DepositoResponseDTO> obtenerPorId(@PathVariable Long id){
+    public ResponseEntity<DepositoResponseDTO> obtenerPorId(
+            @Parameter(description = "ID del depósito") @PathVariable Long id) {
         DepositoResponseDTO deposito = depositoService.findById(id);
-        if (deposito == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(deposito);
     }
 
+    @Operation(summary = "Crear un nuevo depósito", description = "Crea un nuevo depósito en el sistema")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Depósito creado exitosamente",
+                    content = @Content(schema = @Schema(implementation = DepositoResponseDTO.class))),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
     @PostMapping
-    public ResponseEntity<DepositoResponseDTO> guardarDeposito(@Valid @RequestBody DepositoRequestDTO depositoRequestDTO){
+    public ResponseEntity<DepositoResponseDTO> guardarDeposito(
+            @Valid @RequestBody DepositoRequestDTO depositoRequestDTO) {
         DepositoResponseDTO depositoGuardado = depositoService.guardarDeposito(depositoRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(depositoGuardado);
     }
 
+    @Operation(summary = "Actualizar un depósito", description = "Actualiza los datos de un depósito existente")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Depósito actualizado exitosamente",
+                    content = @Content(schema = @Schema(implementation = DepositoResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "Depósito no encontrado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    @PutMapping("/{id}")
+    public ResponseEntity<DepositoResponseDTO> updateDeposito(
+            @Parameter(description = "ID del depósito") @PathVariable Long id,
+            @Valid @RequestBody DepositoRequestDTO depositoRequestDTO) {
+        return ResponseEntity.ok(depositoService.updateDeposito(id, depositoRequestDTO));
+    }
+
+    @Operation(summary = "Eliminar un depósito", description = "Elimina un depósito del sistema")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Depósito eliminado exitosamente"),
+            @ApiResponse(responseCode = "404", description = "Depósito no encontrado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> borrarDeposito(@PathVariable Long id) {
+    public ResponseEntity<Void> borrarDeposito(
+            @Parameter(description = "ID del depósito") @PathVariable Long id) {
         depositoService.borrarDeposito(id);
         return ResponseEntity.noContent().build();
     }
 }
+
