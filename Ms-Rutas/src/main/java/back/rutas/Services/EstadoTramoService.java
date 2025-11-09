@@ -8,18 +8,35 @@ import org.springframework.stereotype.Service;
 
 import back.rutas.Models.EstadoTramo;
 import back.rutas.Repositories.EstadoTramoRepository;
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class EstadoTramoService {
-    @Autowired
-    private EstadoTramoRepository estadoTramoRepository;
+    private final EstadoTramoRepository estadoTramoRepository;
 
-    public EstadoTramo findById(int id) {
-        return estadoTramoRepository.findById(id).orElseThrow(() -> new IllegalStateException("No existe un estado de tramo con ese id"));
+    @Autowired
+    public EstadoTramoService(EstadoTramoRepository estadoTramoRepository) {
+        this.estadoTramoRepository = estadoTramoRepository;
+        inicializarEstadosDeTramo();
     }
 
-    public EstadoTramo findByNombre(@NonNull String nombre) {
-        return estadoTramoRepository.findByNombreIgnoreCase(nombre).orElseThrow(() -> new IllegalStateException("No existe un estado de tramo con ese nombre"));
+    void inicializarEstadosDeTramo() {
+        String[] estados = { "PLANIFICADO", "ASIGNADO", "EN_CURSO", "FINALIZADO" };
+        for (String estado : estados) {
+            if (estadoTramoRepository.findByNombreIgnoreCase(estado).isEmpty()) {
+                EstadoTramo nuevoEstado = new EstadoTramo();
+                nuevoEstado.setNombre(estado);
+                estadoTramoRepository.save(nuevoEstado);
+            }
+        }
+    }
+
+    public EstadoTramo findById(int id) throws EntityNotFoundException {
+        return estadoTramoRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No existe un estado de tramo con ese id"));
+    }
+
+    public EstadoTramo findByNombre(@NonNull String nombre) throws EntityNotFoundException {
+        return estadoTramoRepository.findByNombreIgnoreCase(nombre).orElseThrow(() -> new EntityNotFoundException("No existe un estado de tramo con ese nombre"));
     }
 
     public List<EstadoTramo> findAll() {

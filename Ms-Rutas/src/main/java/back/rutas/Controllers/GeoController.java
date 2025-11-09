@@ -19,7 +19,11 @@ public class GeoController {
     public DistanciaDTO obtenerDistancia(
             @RequestParam String origen,
             @RequestParam String destino) throws Exception {
-
-        return geoService.calcularDistancia(origen, destino);
+        try {
+            return geoService.calcularDistancia(origen, destino);
+        }
+        catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
     }
 }

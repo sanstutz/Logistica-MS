@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.UUID;
 
 import back.rutas.Exceptions.DuplicateTramoException;
-import back.rutas.Exceptions.InexistentEntityException;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -102,10 +101,13 @@ public class Ruta {
         tiempoReal += tramo.getTiempoReal();
     }
 
-    public void removeTramo(Tramo tramo) {
+    public void removeTramo(Tramo tramo) throws EntityNotFoundException, IllegalStateException {
+        if (estado.esEnCurso()) {
+            throw new IllegalStateException("No se pueden eliminar tramos de una ruta en curso");
+        }
         boolean estaba = tramos.remove(tramo);
         if (!estaba) {
-            throw new InexistentEntityException("La ruta no contenia ese tramo");
+            throw new EntityNotFoundException("La ruta no contenia ese tramo");
         }
         cantidadTramos = tramos.size();
         cantidadDepositos -= tramo.getCantidadDepositos();
@@ -115,12 +117,28 @@ public class Ruta {
         tiempoReal -= tramo.getTiempoReal();
     }
 
+    public boolean esPrimerTramo(Tramo tramo) {
+        return tramo.getOrden() == 1;
+    }
+
+    public boolean esUltimoTramo(Tramo tramo) {
+        return tramos.stream().allMatch(t -> t.getOrden() <= tramo.getOrden()); // los evalua por orden
+    }
+
+    public void finalizarRuta(EstadoRuta finalizado) {
+        this.estado = finalizado;
+        for (Tramo tramo : tramos) {
+            tiempoReal += tramo.getTiempoReal();
+            costoReal = costoReal.add(tramo.getCostoReal());
+        }
+    }
+
     // no se pueden agregar dos tramos que incluyan origen o destino
     public Boolean validarTramo(Tramo tramo) {
-        return !tramos.stream().anyMatch(t -> tramo.getOrden() == t.getOrden()) && // se repite orden
-        !(tramo.esOrigenDestino() && tengoTramoOrigenDestino()) && // dos origenes y destinos
-        !(tramo.esOrigenDeposito() && tengoTramoOrigenDeposito()) && // dos origenes
-        !(tramo.esDepositoDestino() && tengoTramoDepositoDestino()); // dos destinos
+        return !tramos.stream().anyMatch(t ->tramo.getOrden() == t.getOrden()) && // se repite orden
+        !(tramo.esOrigenDestino() && (tramos.size() > 0 || tramo.getOrden() != 1)) && // es origen-destino y ya hay tramos
+        !(tramo.esOrigenDeposito() && (tramo.getOrden() != 1 || tengoTramoOrigenDeposito())) && // dos origenes o es el origen y no es el primero
+        !(tramo.esDepositoDestino() && (tengoTramoDepositoDestino() || esUltimoTramo(tramo))); // dos destinos o es destino y no es el ultimo
     }
 
     public Boolean tengoTramoOrigenDestino() {

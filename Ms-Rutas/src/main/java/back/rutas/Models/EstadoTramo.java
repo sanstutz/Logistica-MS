@@ -22,4 +22,12 @@ public class EstadoTramo {
 
     @Column(nullable = false)
     private String nombre;
+
+    public boolean esAsignado() {
+        return this.nombre.equalsIgnoreCase("ASIGNADO");
+    }
+
+    public boolean esEnCurso() {
+        return this.nombre.equalsIgnoreCase("EN_CURSO");
+    }
 }
