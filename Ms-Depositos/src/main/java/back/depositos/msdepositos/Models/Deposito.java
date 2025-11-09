@@ -11,9 +11,25 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Deposito {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
+    @Column(nullable = false)
     private String nombre;
+
+    @Column(nullable = false)
+    private String direccion;
+
+    private String ciudad;
+
+    private String provincia;
+
+    @Column(name = "codigo_postal")
+    private String codigoPostal;
+
+    private Double capacidad;
+
+    private Boolean activo = true;
 }
