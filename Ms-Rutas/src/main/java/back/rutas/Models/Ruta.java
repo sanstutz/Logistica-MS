@@ -92,7 +92,7 @@ public class Ruta {
         if (!validarTramo(tramo)) {
             throw new DuplicateTramoException("No se puede agregar ese tipo de tramo a la ruta");
         }
-        tramos.add(tramo.getOrden() - 1 < tramos.size() ? tramo.getOrden() - 1 : tramos.size(), tramo); // lo añade en su posicion de ser posible, sino al final
+        tramos.add(Math.min(tramo.getOrden() - 1, tramos.size()), tramo); // lo añade en su posicion de ser posible, sino al final
         cantidadTramos = tramos.size();
         cantidadDepositos += tramo.getCantidadDepositos();
         costoEstimado.add(tramo.getCostoAproximado());
@@ -136,20 +136,17 @@ public class Ruta {
     // no se pueden agregar dos tramos que incluyan origen o destino
     public Boolean validarTramo(Tramo tramo) {
         return !tramos.stream().anyMatch(t ->tramo.getOrden() == t.getOrden()) && // se repite orden
-        !(tramo.esOrigenDestino() && (tramos.size() > 0 || tramo.getOrden() != 1)) && // es origen-destino y ya hay tramos
-        !(tramo.esOrigenDeposito() && (tramo.getOrden() != 1 || tengoTramoOrigenDeposito())) && // dos origenes o es el origen y no es el primero
-        !(tramo.esDepositoDestino() && (tengoTramoDepositoDestino() || esUltimoTramo(tramo))); // dos destinos o es destino y no es el ultimo
+        !(tengoTramoFinal() && esUltimoTramo(tramo)) && // ya hay tramo final y se quiere agregar otro posterior
+        !(tramo.esOrigenDestino() && (tramos.size() > 0 || tramo.getOrden() != 1)) && // es origen-destino y ya hay tramos o no es el primero
+        !(tramo.esOrigenDeposito() && (tramo.getOrden() != 1 || tengoTramoInicial())) && // dos origenes o es el origen y no es el primero
+        !(tramo.esDepositoDestino() && (tengoTramoFinal() || !esUltimoTramo(tramo))); // dos destinos o es destino y no es el ultimo
     }
 
-    public Boolean tengoTramoOrigenDestino() {
-        return tramos.stream().anyMatch(tramo -> tramo.esOrigenDestino());
+    public boolean tengoTramoInicial() {
+        return tramos.stream().anyMatch(tramo -> tramo.esOrigenDeposito() || tramo.esOrigenDestino());
     }
 
-    public Boolean tengoTramoOrigenDeposito() {
-        return tramos.stream().anyMatch(tramo -> tramo.esOrigenDeposito());
-    }
-
-    public Boolean tengoTramoDepositoDestino() {
-        return tramos.stream().anyMatch(tramo -> tramo.esDepositoDestino());
+    public boolean tengoTramoFinal() {
+        return tramos.stream().anyMatch(tramo -> tramo.esDepositoDestino() || tramo.esOrigenDestino());
     }
 }
