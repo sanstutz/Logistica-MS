@@ -14,16 +14,13 @@ import java.util.List;
 @Mapper(componentModel = "default")
 public interface SolicitudMapper {
 
+
     SolicitudMapper INSTANCE = Mappers.getMapper(SolicitudMapper.class);
 
-    // ---- LISTADO RESUMEN ----
-    @Mapping(target = "estadoNombre",
-            expression = "java(solicitud.getEstado() != null ? solicitud.getEstado().getDisplayName() : \"Sin estado\")")
     SolicitudResumenDTO solicitudToSolicitudResumenDTO(Solicitud solicitud);
 
     List<SolicitudResumenDTO> solicitudToSolicitudResumenDTO(List<Solicitud> solicitudes);
 
-    // ---- CREACIÓN DE ENTIDAD ----
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "cliente", ignore = true) // se setea manualmente luego
     @Mapping(target = "contenedor", ignore = true) // se crea luego
@@ -34,13 +31,12 @@ public interface SolicitudMapper {
     @Mapping(target = "tiempoEstimadoMin", ignore = true)
     @Mapping(target = "costoFinal", ignore = true)
     @Mapping(target = "tiempoRealMin", ignore = true)
-    @Mapping(target = "rutaId", ignore = true) // no existe en el DTO, se ignora
+    @Mapping(target = "rutaId", ignore = true)
+    @Mapping(target = "historialEstados", ignore = true)
     Solicitud toEntity(SolicitudCreacionDTO dto);
 
-    // ---- DETALLE COMPLETO ----
     SolicitudDetalleDTO toDetalleDTO(Solicitud solicitud);
 
-    // ---- CONVERSIÓN A DTO SIMPLE ----
     @Mapping(target = "contenedorId", source = "contenedor.id")
     @Mapping(target = "clienteId", source = "cliente.id")
     SolicitudDTO toSolicitudDTO(Solicitud solicitud);

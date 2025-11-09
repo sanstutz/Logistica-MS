@@ -14,25 +14,6 @@ public interface EstadoSolicitudHistorialMapper {
 
     EstadoSolicitudHistorialMapper INSTANCE = Mappers.getMapper(EstadoSolicitudHistorialMapper.class);
 
-    /**
-     * Convierte un DTO de creación a una Entidad.
-     * Las fechas DEBEN asignarse en el servicio.
-     */
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estado", source = "estado")
-    @Mapping(target = "fechaInicio", ignore = true)
-    @Mapping(target = "fechaFin", ignore = true)
-    EstadoSolicitudHistorial toEntity(EstadoSolicitudHistorialCreacionDTO dto);
-
-    /**
-     * Convierte una Entidad a un DTO de lectura.
-     */
-    @Mapping(target = "solicitudId", source = "solicitud.id")
-    @Mapping(target = "estadoNombre", expression = "java(historial.getEstado() != null ? historial.getEstado().getDisplayName() : \"Estado desconocido\")")
     EstadoSolicitudHistorialDTO toDTO(EstadoSolicitudHistorial historial);
-
-    /**
-     * Convierte una lista de Entidades a una lista de DTOs.
-     */
     List<EstadoSolicitudHistorialDTO> toDTOList(List<EstadoSolicitudHistorial> historiales);
 }

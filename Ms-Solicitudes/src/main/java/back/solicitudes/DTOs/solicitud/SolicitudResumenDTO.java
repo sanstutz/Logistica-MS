@@ -1,5 +1,6 @@
 package back.solicitudes.DTOs.solicitud;
 
+import back.solicitudes.Models.EstadoSolicitudEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,14 +16,11 @@ public class SolicitudResumenDTO {
     private UUID id;
     private String numeroSerial;
 
-    // Para mostrar información básica del estado sin traer la entidad entera
-    private String estadoNombre;
+    private EstadoSolicitudEnum estado;
 
-    // Origen y destino en texto
     private String origenDireccion;
     private String destinoDireccion;
 
-    // Costos y tiempos básicos
     private Double costoEstimado;
     private Double costoFinal;
 

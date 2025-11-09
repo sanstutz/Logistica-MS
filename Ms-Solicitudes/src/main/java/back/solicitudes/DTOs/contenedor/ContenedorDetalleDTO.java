@@ -1,5 +1,7 @@
 package back.solicitudes.DTOs.contenedor;
 
+import back.solicitudes.DTOs.cliente.ClienteResumenDTO;
+import back.solicitudes.DTOs.solicitud.SolicitudResumenDTO;
 import back.solicitudes.Models.EstadoContenedorEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,8 +17,8 @@ public class ContenedorDetalleDTO {
     private UUID id;
     private String identificadorUnico;
 
-    private UUID clienteId;
-    private UUID solicitudId;
+    private ClienteResumenDTO cliente;
+    private SolicitudResumenDTO solicitud;
 
     private Double peso;
     private Double volumen;

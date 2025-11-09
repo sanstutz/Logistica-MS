@@ -1,5 +1,6 @@
 package back.solicitudes.DTOs.solicitud;
 
+import back.solicitudes.Models.EstadoSolicitudEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,8 +14,7 @@ import java.util.UUID;
 public class EstadoSolicitudHistorialDTO {
 
     private UUID id;
-    private UUID solicitudId; // Aplanamos la solicitud
-    private String estadoNombre; // Aplanamos el estado
+    private EstadoSolicitudEnum estado;
     private LocalDateTime fechaInicio;
-    private LocalDateTime fechaFin; // Puede ser null si es el estado actual
+    private LocalDateTime fechaFin;
 }
