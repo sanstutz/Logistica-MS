@@ -1,8 +1,10 @@
 package back.depositos.msdepositos.Exceptions;
 
+import java.util.UUID;
+
 public class DepositoNotFoundException extends RuntimeException {
 
-    public DepositoNotFoundException(Long id) {
+    public DepositoNotFoundException(UUID id) {
         super("Depósito no encontrado con id: " + id);
     }
 

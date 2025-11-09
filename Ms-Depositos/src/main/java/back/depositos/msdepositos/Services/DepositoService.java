@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,7 +32,7 @@ public class DepositoService {
     }
 
     @Transactional(readOnly = true)
-    public DepositoResponseDTO findById(Long id) {
+    public DepositoResponseDTO findById(UUID id) {
         Deposito deposito = depositoRepository.findById(id)
                 .orElseThrow(() -> new DepositoNotFoundException(id));
         return depositoMapper.toResponseDTO(deposito);
@@ -45,7 +46,7 @@ public class DepositoService {
     }
 
     @Transactional
-    public DepositoResponseDTO updateDeposito(Long id, DepositoRequestDTO depositoRequestDTO) {
+    public DepositoResponseDTO updateDeposito(UUID id, DepositoRequestDTO depositoRequestDTO) {
         Deposito deposito = depositoRepository.findById(id)
                 .orElseThrow(() -> new DepositoNotFoundException(id));
 
@@ -55,7 +56,7 @@ public class DepositoService {
     }
 
     @Transactional
-    public void borrarDeposito(Long id) {
+    public void borrarDeposito(UUID id) {
         if (!depositoRepository.existsById(id)) {
             throw new DepositoNotFoundException(id);
         }

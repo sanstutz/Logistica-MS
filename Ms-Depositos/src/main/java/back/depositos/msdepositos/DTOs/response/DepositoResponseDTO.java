@@ -1,5 +1,8 @@
 package back.depositos.msdepositos.DTOs.response;
 
+import java.util.UUID;
+
+import back.depositos.msdepositos.Models.EstadoDeposito;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,7 +18,7 @@ import lombok.NoArgsConstructor;
 public class DepositoResponseDTO {
 
     @Schema(description = "ID del depósito", example = "1")
-    private Long id;
+    private UUID id;
 
     @Schema(description = "Nombre del depósito", example = "Depósito Central")
     private String nombre;
@@ -23,18 +26,24 @@ public class DepositoResponseDTO {
     @Schema(description = "Dirección del depósito", example = "Av. Libertador 1234")
     private String direccion;
 
+    @Schema(description = "Latitud del depósito", example = "-34.6037")
+    private Double latitud;
+
+    @Schema(description = "Longitud del depósito", example = "-58.3816")
+    private Double longitud;
+
     @Schema(description = "Ciudad", example = "Buenos Aires")
-    private String ciudad;
-
-    @Schema(description = "Provincia", example = "Buenos Aires")
-    private String provincia;
-
-    @Schema(description = "Código postal", example = "1425")
-    private String codigoPostal;
+    private CiudadResponseDTO ciudad;
 
     @Schema(description = "Capacidad en metros cúbicos", example = "1000.0")
     private Double capacidad;
+    
+    @Schema(description = "Costo de estadía diaria", example = "1500.50")
+    private String costoEstadiaDiaria;
 
-    @Schema(description = "Estado activo", example = "true")
-    private Boolean activo;
+    @Schema(description = "Estado", example = "Activo")
+    private EstadoDeposito estado;
+
+    @Schema(description = "Observaciones adicionales", example = "Depósito con acceso restringido")
+    private String observaciones;
 }
