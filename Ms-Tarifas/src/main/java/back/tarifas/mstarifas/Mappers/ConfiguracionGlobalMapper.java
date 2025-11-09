@@ -13,6 +13,6 @@ public interface ConfiguracionGlobalMapper {
     ConfiguracionGlobalDTO toDTO(ConfiguracionGlobal config);
 
     ConfiguracionGlobal toEntity(ConfiguracionGlobalCreacionDTO dto);
-
+    
     List<ConfiguracionGlobalDTO> toDTOList(List<ConfiguracionGlobal> configs);
 }

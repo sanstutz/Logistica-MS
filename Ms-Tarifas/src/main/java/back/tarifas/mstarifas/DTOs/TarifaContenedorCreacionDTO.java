@@ -3,6 +3,8 @@ package back.tarifas.mstarifas.DTOs;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
@@ -24,7 +26,7 @@ public class TarifaContenedorCreacionDTO {
 
     @NotNull
     @PositiveOrZero
-    private Double costoKmBase;
+    private BigDecimal costoKmBase;
 
     @NotNull
     private LocalDate vigenteDesde;

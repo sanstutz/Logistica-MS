@@ -2,9 +2,12 @@ package back.tarifas.mstarifas.services;
 
 import back.tarifas.mstarifas.models.ConfiguracionGlobal;
 import back.tarifas.mstarifas.repositories.ConfiguracionGlobalRepository;
+import jakarta.persistence.EntityNotFoundException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,11 +23,17 @@ public class ConfiguracionGlobalService {
     }
 
     public ConfiguracionGlobal findById(UUID id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id).orElseThrow(() -> new EntityNotFoundException("ConfiguracionGlobal no encontrada"));
     }
 
-    public ConfiguracionGlobal findByClave(String clave) {
-        return repository.findByClave(clave).orElse(null);
+    public List<ConfiguracionGlobal> findByClave(String clave) {
+        return repository.findByClave(clave).orElseThrow(() -> new EntityNotFoundException("ConfiguracionGlobal no encontrada"));
+    }
+
+    public Double obtenerValorVigente(String clave) {
+        return repository.findVigentePorClave(clave, LocalDate.now())
+            .map(ConfiguracionGlobal::getValor)
+            .orElseThrow(() -> new IllegalStateException("Sin configuración vigente para clave: " + clave));
     }
 
     public ConfiguracionGlobal save(ConfiguracionGlobal config) {
@@ -32,7 +41,7 @@ public class ConfiguracionGlobalService {
     }
 
     public ConfiguracionGlobal update(UUID id, ConfiguracionGlobal datos) {
-        ConfiguracionGlobal configuracion = repository.findById(id).orElse(null);
+        ConfiguracionGlobal configuracion = repository.findById(id).orElseThrow(() -> new EntityNotFoundException("ConfiguracionGlobal no encontrada"));
         if (configuracion != null) {
             if (datos.getClave() != null) {
                 configuracion.setClave(datos.getClave());

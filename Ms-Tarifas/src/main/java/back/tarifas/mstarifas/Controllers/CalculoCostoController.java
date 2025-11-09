@@ -30,26 +30,14 @@ public class CalculoCostoController {
     // --- CORREGIDO: Acepta DTO, Devuelve DTO ---
     @PostMapping("/estimado")
     public ResponseEntity<CalculoCostoDTO> calcularEstimado(@Valid @RequestBody CalculoCostoCreacionDTO dto) {
-        // 1. Traducir DTO -> Entidad
-        CalculoCosto datos = mapper.toEntity(dto);
-        // 2. Lógica de negocio (como estaba)
-        datos.setTipoCalculo(TipoCalculo.ESTIMADO);
-        // 3. Guardar Entidad
-        CalculoCosto calculado = service.save(datos);
-        // 4. Traducir Entidad -> DTO para respuesta
+        CalculoCosto calculado = service.calculoEstimado(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(calculado));
     }
 
     // --- CORREGIDO: Acepta DTO, Devuelve DTO ---
     @PostMapping("/real")
     public ResponseEntity<CalculoCostoDTO> calcularReal(@Valid @RequestBody CalculoCostoCreacionDTO dto) {
-        // 1. Traducir DTO -> Entidad
-        CalculoCosto datos = mapper.toEntity(dto);
-        // 2. Lógica de negocio
-        datos.setTipoCalculo(TipoCalculo.TOTAL);
-        // 3. Guardar Entidad
-        CalculoCosto calculado = service.save(datos);
-        // 4. Traducir Entidad -> DTO para respuesta
+        CalculoCosto calculado = service.calculoTotal(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(calculado));
     }
 

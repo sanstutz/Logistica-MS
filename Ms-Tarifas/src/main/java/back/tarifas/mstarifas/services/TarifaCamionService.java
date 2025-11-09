@@ -2,9 +2,12 @@ package back.tarifas.mstarifas.services;
 
 import back.tarifas.mstarifas.models.TarifaCamion;
 import back.tarifas.mstarifas.repositories.TarifaCamionRepository;
+import jakarta.persistence.EntityNotFoundException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -50,6 +53,16 @@ public class TarifaCamionService {
             existingTarifaCamion.setCostoBaseKm(tarifaCamion.getCostoBaseKm());
         }
         return tarifaCamionRepository.save(existingTarifaCamion);
+    }
+
+    public TarifaCamion getVigenteById(UUID camionId) {
+        return tarifaCamionRepository.findVigentePorCamion(camionId, java.time.LocalDate.now()).orElseThrow(() ->
+            new EntityNotFoundException("Tarifa de camión vigente no encontrada"));
+    }
+
+    public BigDecimal getCostoPorKm(UUID camionId, Double volumen) {
+        TarifaCamion tarifaCamion = getVigenteById(camionId);
+        return tarifaCamion.getCostoBaseKm().multiply(BigDecimal.valueOf(volumen * tarifaCamion.getMultiplicadorCapacidad()));
     }
 
     public void deleteById(UUID id) {

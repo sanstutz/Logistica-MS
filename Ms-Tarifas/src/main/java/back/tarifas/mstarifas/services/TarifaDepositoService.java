@@ -2,10 +2,13 @@ package back.tarifas.mstarifas.services;
 
 import back.tarifas.mstarifas.models.TarifaDeposito;
 import back.tarifas.mstarifas.repositories.TarifaDepositoRepository;
-import lombok.RequiredArgsConstructor;
+import jakarta.persistence.EntityNotFoundException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,6 +30,16 @@ public class TarifaDepositoService {
             if (datos.getFechaVigenciaHasta() != null) t.setFechaVigenciaHasta(datos.getFechaVigenciaHasta());
             return repository.save(t);
         }).orElse(null);
+    }
+
+    public TarifaDeposito findVigenteById(UUID depositoId) {
+        Optional<TarifaDeposito> tarifa = repository.findVigentePorDeposito(depositoId, LocalDate.now());
+        return tarifa.orElseThrow(() -> new EntityNotFoundException("Tarifa de depósito vigente no encontrada"));
+    }
+
+    public BigDecimal getCostoEstadiaDiaria(UUID depositoId) {
+        TarifaDeposito tarifa = findVigenteById(depositoId);
+        return tarifa.getCostoEstadiaDiaria();
     }
 
     public void delete(UUID id) { repository.deleteById(id); }

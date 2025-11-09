@@ -22,7 +22,7 @@ public class TarifaDeposito {
     private UUID depositoId;
 
     @Column(name = "costo_estadia_diaria", nullable = false)
-    private Double costoEstadiaDiaria;
+    private BigDecimal costoEstadiaDiaria;
 
     @Column(name = "fecha_vigencia_desde")
     private LocalDate fechaVigenciaDesde;

@@ -1,6 +1,8 @@
 package back.tarifas.mstarifas.DTOs;
 
 import lombok.Data;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -8,7 +10,7 @@ import java.util.UUID;
 public class TarifaDepositoDTO {
     private UUID id;
     private UUID depositoId;
-    private Double costoEstadiaDiaria;
+    private BigDecimal costoEstadiaDiaria;
     private LocalDate fechaVigenciaDesde;
     private LocalDate fechaVigenciaHasta;
 }

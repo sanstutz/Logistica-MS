@@ -36,14 +36,9 @@ public class ConfiguracionGlobalController {
 
     // --- CORREGIDO: Devuelve DTO ---
     @GetMapping("/{clave}")
-    public ResponseEntity<ConfiguracionGlobalDTO> findByClave(@PathVariable String clave) {
-        ConfiguracionGlobal config = service.findByClave(clave);
-        if (config != null) {
-            // Traducir Entidad -> DTO
-            return ResponseEntity.ok(mapper.toDTO(config));
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<List<ConfiguracionGlobalDTO>> findByClave(@PathVariable String clave) {
+        List<ConfiguracionGlobal> config = service.findByClave(clave);
+        return ResponseEntity.ok(mapper.toDTOList(config));
     }
 
     // --- CORREGIDO: Acepta DTO, Devuelve DTO ---

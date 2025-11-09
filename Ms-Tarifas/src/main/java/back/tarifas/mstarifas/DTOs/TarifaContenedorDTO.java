@@ -1,6 +1,8 @@
 package back.tarifas.mstarifas.DTOs;
 
 import lombok.Data;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -12,7 +14,7 @@ public class TarifaContenedorDTO {
     private Double rangoVolumenMax;
     private Double rangoPesoMin;
     private Double rangoPesoMax;
-    private Double costoKmBase;
+    private BigDecimal costoKmBase;
     private LocalDate vigenteDesde;
     private LocalDate vigenteHasta;
 }
