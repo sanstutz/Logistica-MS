@@ -1,8 +1,11 @@
 package back.solicitudes.Services;
 
+import back.solicitudes.DTOs.rutas.RutaGetDTO;
+import back.solicitudes.DTOs.rutas.RutaPostDTO;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.client.RestClient;
 import back.solicitudes.DTOs.contenedor.ContenedorCreacionDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorDTO;
-import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
 import back.solicitudes.DTOs.solicitud.*;
 import back.solicitudes.Mappers.ContenedorMapper;
 import back.solicitudes.Mappers.EstadoSolicitudHistorialMapper;
@@ -29,31 +32,34 @@ public class SolicitudService {
     private static final Logger log = LoggerFactory.getLogger(SolicitudService.class);
     @Autowired
     private SolicitudRepository solicitudRepository;
-
     @Autowired
     private ClienteService clienteService;
-
     @Autowired
     private ContenedorService contenedorService;
-
     @Autowired
     private EstadoSolicitudHistorialService estadoSolicitudHistorialService;
 
-    // Métodos que retornan DTOs
+    private final RestClient restClient;
+
+    @Autowired
+    public SolicitudService(RestClient.Builder restClientBuilder,
+                            @Value("${rutas-service.url}") String rutasServiceUrl) {
+        this.restClient = restClientBuilder.baseUrl(rutasServiceUrl).build();
+    }
+
     public List<SolicitudDTO> findAll() {
         return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitudRepository.findAll());
     }
 
     public SolicitudDetalleDTO findById(UUID id) {
         Solicitud solicitud = solicitudRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
+                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada con id: " + id));
         return SolicitudMapper.INSTANCE.toDetalleDTO(solicitud);
     }
 
     @Transactional
     public SolicitudDTO createSolicitud(SolicitudCreacionDTO dto) {
         Cliente cliente = validateClienteExists(dto.getClienteId());
-
         Solicitud solicitud = SolicitudMapper.INSTANCE.toEntity(dto);
 
         solicitud.setCliente(cliente);
@@ -62,8 +68,43 @@ public class SolicitudService {
         solicitud.setNumeroSerial(UUID.randomUUID());
         Solicitud saved = solicitudRepository.save(solicitud);
 
+        RutaPostDTO rutaPost = new RutaPostDTO(
+                saved.getId().toString(),
+                dto.getOrigenDireccion(),
+                dto.getDestinoDireccion(),
+                dto.getOrigenLat(),
+                dto.getOrigenLng(),
+                dto.getDestinoLat(),
+                dto.getDestinoLng()
+        );
+
+        try {
+            // Llamamos a POST /api/rutas (del RutaController)
+            log.info("Llamando a Ms-Rutas POST /api/rutas para solicitud: " + saved.getId());
+            RutaGetDTO rutaRespuesta = restClient.post()
+                    .uri("/api/rutas")
+                    .body(rutaPost)
+                    .retrieve()
+                    .body(RutaGetDTO.class);
+
+            // Guardamos los datos de la respuesta en nuestra Solicitud
+            if (rutaRespuesta != null) {
+                log.info("Ruta creada en Ms-Rutas con ID: " + rutaRespuesta.getId());
+                saved.setRutaId(rutaRespuesta.getId());
+                if (rutaRespuesta.getCostoEstimado() != null) {
+                    saved.setCostoEstimado(rutaRespuesta.getCostoEstimado().doubleValue());
+                }
+                saved.setTiempoEstimadoMin(rutaRespuesta.getTiempoEstimado());
+            }
+
+        } catch (Exception e) {
+            log.error("Error al crear la ruta tentativa en Ms-Rutas: " + e.getMessage());
+            // Manejar el error, ¿quizás devolver null o lanzar una excepción?
+            // Por ahora, continuamos sin la ruta.
+        }
+
         Contenedor contenedor = contenedorService.createContenedor(new ContenedorCreacionDTO(
-                solicitud,
+                saved,
                 dto.getPesoContenedor(),
                 dto.getVolumenContenedor()));
         saved.setContenedor(contenedor);
@@ -150,15 +191,31 @@ public class SolicitudService {
     }
 
     public Map<String, Object> getRutasBySolicitudId(UUID id) {
-        Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
-        );
-        log.warn("Implementar este endpoint" + solicitud.toString());
-        // Implementación pendienteq
-        return null;
+        Solicitud solicitud = findSolicitudById(id);
+        if (solicitud.getRutaId() == null) {
+            log.warn("Esta solicitud aún no tiene una ruta asignada.");
+            return null;
+        }
+
+        try {
+            log.info("Llamando a Ms-Rutas GET /api/rutas/" + solicitud.getRutaId());
+            // Llamamos a GET /api/rutas/{id} (del RutaController)
+            // Usamos Map.class para una respuesta genérica, ya que RutaDetalleGetDTO es muy complejo
+            Map<String, Object> rutaRespuesta = restClient.get()
+                    .uri("/api/rutas/" + solicitud.getRutaId().toString())
+                    .retrieve()
+                    .body(Map.class);
+
+            return rutaRespuesta;
+
+        } catch (Exception e) {
+            log.error("Error al obtener la ruta " + solicitud.getRutaId() + " de Ms-Rutas: " + e.getMessage());
+            throw new RuntimeException("Error al comunicarse con el servicio de Rutas");
+        }
     }
 
     public SolicitudDTO updateState(UUID id, String estadoUpdate) {
+        // (Tu lógica existente aquí... sin cambios)
         Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
         );
@@ -174,8 +231,14 @@ public class SolicitudService {
     }
 
     public SolicitudDTO updateRuta(UUID id, UUID rutaUpdate) {
-        // Implementación pendiente
-        return null;
+        Solicitud solicitud = findSolicitudById(id);
+        solicitud.setRutaId(rutaUpdate);
+
+        // (Lógica opcional: podrías llamar a GET /api/rutas/{rutaUpdate}
+        // para obtener el costo y tiempo y actualizarlos también)
+
+        Solicitud saved = solicitudRepository.save(solicitud);
+        return SolicitudMapper.INSTANCE.toSolicitudDTO(saved);
     }
 
     public SolicitudDTO updateCostosFinales(UUID id, Map<String, Object> costosFinalesUpdate) {
@@ -183,10 +246,10 @@ public class SolicitudService {
         return null;
     }
 
+    // Nota de Emanuel: Devuelve lo mismo que rutas, que deberia devolver exactamente ruta tentativa?
     public Map<String, Object> getRutasTentativasBySolicitudId(UUID id) {
-
-        // Implementación pendiente
-        return null;
+        log.warn("La ruta tentativa se crea ahora durante la creación de la solicitud. Obteniendo ruta existente...");
+        return getRutasBySolicitudId(id);
     }
 
     public List<EstadoSolicitudHistorialDTO> getHistorialBySolicitudId(UUID id) {
@@ -194,6 +257,11 @@ public class SolicitudService {
                 () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
         );
         return EstadoSolicitudHistorialMapper.INSTANCE.toDTOList(solicitud.getHistorialEstados());
+    }
+
+    public Solicitud findSolicitudById(UUID id) {
+        return solicitudRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
     }
 
     private Cliente validateClienteExists(UUID clienteId) {

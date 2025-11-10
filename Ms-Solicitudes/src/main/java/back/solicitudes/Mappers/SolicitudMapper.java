@@ -14,9 +14,10 @@ import java.util.List;
 @Mapper(componentModel = "default")
 public interface SolicitudMapper {
 
-
     SolicitudMapper INSTANCE = Mappers.getMapper(SolicitudMapper.class);
 
+    @Mapping(target = "estadoNombre",
+            expression = "java(solicitud.getEstado() != null ? solicitud.getEstado().getDisplayName() : \"Sin estado\")")
     SolicitudResumenDTO solicitudToSolicitudResumenDTO(Solicitud solicitud);
 
     List<SolicitudResumenDTO> solicitudToSolicitudResumenDTO(List<Solicitud> solicitudes);
@@ -39,9 +40,11 @@ public interface SolicitudMapper {
 
     @Mapping(target = "contenedorId", source = "contenedor.id")
     @Mapping(target = "clienteId", source = "cliente.id")
+    @Mapping(target = "rutaId", source = "rutaId")
     SolicitudDTO toSolicitudDTO(Solicitud solicitud);
 
     @Mapping(target = "contenedorId", source = "contenedor.id")
     @Mapping(target = "clienteId", source = "cliente.id")
+    @Mapping(target = "rutaId", source = "rutaId")
     List<SolicitudDTO> toSolicitudDTO(List<Solicitud> solicitudes);
 }

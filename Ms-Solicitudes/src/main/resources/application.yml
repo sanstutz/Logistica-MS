@@ -46,3 +46,6 @@ springdoc:
 
 auth-service:
   server-url: http://auth-service:8087
+
+rutas-service:
+  url: http://rutas-service:8082
