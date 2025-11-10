@@ -3,8 +3,6 @@ package back.solicitudes.DTOs.solicitud;
 // Importa los DTOs de resumen de sus paquetes correctos
 import back.solicitudes.DTOs.cliente.ClienteResumenDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorResumenDTO;
-import back.solicitudes.DTOs.cliente.ClienteDTO;
-import back.solicitudes.Models.EstadoSolicitud;
 import back.solicitudes.Models.EstadoSolicitudEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -1,18 +1,16 @@
 package back.flota.msflota.services;
 
-import back.flota.msflota.DTOs.camion.CamionCreateDTO;
-import back.flota.msflota.DTOs.camion.CamionDTO;
-import back.flota.msflota.DTOs.camion.CamionDetalleDTO;
+import back.flota.msflota.DTOs.camion.*;
 import back.flota.msflota.Mappers.CamionMapper;
 import back.flota.msflota.models.Camion;
 import back.flota.msflota.models.EstadoCamion;
 import back.flota.msflota.models.Transportista;
 import back.flota.msflota.repositories.CamionRepository;
-import back.flota.msflota.repositories.EstadoCamionRepository;
-import back.flota.msflota.repositories.TransportistaRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,88 +20,115 @@ public class CamionService {
     private CamionRepository camionRepository;
 
     @Autowired
-    private EstadoCamionRepository estadoCamionRepository;
+    private TransportistaService transportistaService;
 
-    @Autowired
-    private TransportistaRepository transportistaRepository;
 
-    private final CamionMapper camionMapper = CamionMapper.INSTANCE;
 
     public List<CamionDTO> findAll() {
         List<Camion> camiones = camionRepository.findAll();
-        return camionMapper.camionToCamionDTO(camiones);
+        return CamionMapper.INSTANCE.camionToCamionDTO(camiones);
     }
 
     public CamionDetalleDTO findById(UUID id) {
-        Camion camion = camionRepository.findById(id).orElse(null);
-        if (camion != null) {
-            return camionMapper.camionToCamionDetalleDTO(camion);
-        }
-        return null;
+        Camion camion = camionRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el camion con el Id: " + id)
+        );
+        return CamionMapper.INSTANCE.camionToCamionDetalleDTO(camion);
     }
 
     public CamionDTO save(CamionCreateDTO dto) {
-        Camion camion = camionMapper.camionCreacionDTOToCamion(dto);
+        Camion camion = CamionMapper.INSTANCE.camionCreacionDTOToCamion(dto);
 
-        // Asignar estado y transportista
-        if (dto.getEstadoId() != null) {
-            EstadoCamion estado = estadoCamionRepository.findById(dto.getEstadoId()).orElse(null);
-            camion.setEstado(estado);
+        if (camion.getAnio() >= LocalDate.now().getYear()) {
+            throw new IllegalArgumentException("El año del camion no puede ser mayor o igual al año actual.");
         }
 
-        if (dto.getTransportistaId() != null) {
-            Transportista transportista = transportistaRepository.findById(dto.getTransportistaId()).orElse(null);
+        Transportista transportista = transportistaService.findTransportistaById(dto.getTransportistaId());
+        camion.setTransportista(transportista);
+
+        camion.setEstado(EstadoCamion.DISPONIBLE);
+
+        Camion savedCamion = camionRepository.save(camion);
+        return CamionMapper.INSTANCE.camionToCamionDTO(savedCamion);
+    }
+
+    public CamionDTO update(UUID id, CamionCreateDTO camionDetails) {
+        Camion camion = camionRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el camion con el Id: " + id)
+        );
+
+        Transportista transportista = transportistaService.findTransportistaById(camionDetails.getTransportistaId());
+        camion.setTransportista(transportista);
+        camion.setDominio(camionDetails.getDominio());
+        camion.setMarca(camionDetails.getMarca());
+        camion.setModelo(camionDetails.getModelo());
+        camion.setCapacidadPeso(camionDetails.getCapacidadPeso());
+        camion.setCapacidadVolumen(camionDetails.getCapacidadVolumen());
+        camion.setAnio(camionDetails.getAnio());
+        camion.setCostoBaseKm(camionDetails.getCostoBaseKm());
+        camion.setConsumoPromedioLitro(camionDetails.getConsumoPromedioLitro());
+
+        Camion updatedCamion = camionRepository.save(camion);
+        return CamionMapper.INSTANCE.camionToCamionDTO(updatedCamion);
+    }
+
+    public CamionDTO partialUpdate(UUID id, CamionPartialUpdateDTO camionDetails) {
+        Camion camion = camionRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el camion con el Id: " + id)
+        );
+
+        if (camionDetails.getTransportistaId() != null) {
+            Transportista transportista = transportistaService.findTransportistaById(camionDetails.getTransportistaId());
             camion.setTransportista(transportista);
         }
 
-        Camion savedCamion = camionRepository.save(camion);
-        return camionMapper.camionToCamionDTO(savedCamion);
-    }
-
-    public CamionDTO update(UUID id, Camion camionDetails) {
-        Camion camion = camionRepository.findById(id).orElse(null);
-        if (camion != null) {
-            if (camionDetails.getDominio() != null) {
-                camion.setDominio(camionDetails.getDominio());
-            }
-            if (camionDetails.getMarca() != null) {
-                camion.setMarca(camionDetails.getMarca());
-            }
-            if (camionDetails.getModelo() != null) {
-                camion.setModelo(camionDetails.getModelo());
-            }
-            if (camionDetails.getCapacidadPeso() != null) {
-                camion.setCapacidadPeso(camionDetails.getCapacidadPeso());
-            }
-            if (camionDetails.getCapacidadVolumen() != null) {
-                camion.setCapacidadVolumen(camionDetails.getCapacidadVolumen());
-            }
-            if (camionDetails.getEstado() != null) {
-                camion.setEstado(camionDetails.getEstado());
-            }
-            if (camionDetails.getTransportista() != null) {
-                camion.setTransportista(camionDetails.getTransportista());
-            }
-            Camion updatedCamion = camionRepository.save(camion);
-            return camionMapper.camionToCamionDTO(updatedCamion);
+        if (camionDetails.getDominio() != null) {
+            camion.setDominio(camionDetails.getDominio());
         }
-        return null;
+        if (camionDetails.getMarca() != null) {
+            camion.setMarca(camionDetails.getMarca());
+        }
+        if (camionDetails.getModelo() != null) {
+            camion.setModelo(camionDetails.getModelo());
+        }
+        if (camionDetails.getCapacidadPeso() != null) {
+            camion.setCapacidadPeso(camionDetails.getCapacidadPeso());
+        }
+        if (camionDetails.getCapacidadVolumen() != null) {
+            camion.setCapacidadVolumen(camionDetails.getCapacidadVolumen());
+        }
+        if (camionDetails.getAnio() != null) {
+            camion.setAnio(camionDetails.getAnio());
+        }
+        if (camionDetails.getConsumoPromedioLitro() != null) {
+            camion.setConsumoPromedioLitro(camionDetails.getConsumoPromedioLitro());
+        }
+        if (camionDetails.getCostoBaseKm() != null) {
+            camion.setCostoBaseKm(camionDetails.getCostoBaseKm());
+        }
+
+        Camion updatedCamion = camionRepository.save(camion);
+        return CamionMapper.INSTANCE.camionToCamionDTO(updatedCamion);
     }
 
     public void deleteById(UUID id) {
-        camionRepository.deleteById(id);
+        Camion camion = camionRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el camion con el Id: " + id)
+        );
+        camionRepository.delete(camion);
     }
 
-    public CamionDTO updateEstado(UUID id, Long estadoId) {
-        Camion camion = camionRepository.findById(id).orElse(null);
-        if (camion != null && estadoId != null) {
-            EstadoCamion estado = estadoCamionRepository.findById(estadoId).orElse(null);
-            if (estado != null) {
-                camion.setEstado(estado);
-                Camion updatedCamion = camionRepository.save(camion);
-                return camionMapper.camionToCamionDTO(updatedCamion);
-            }
+    public CamionDTO updateEstado(UUID id, EstadoCamionUpdateDTO estado) {
+        Camion camion = camionRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el camion con el Id: " + id)
+        );
+        try {
+            EstadoCamion nuevoEstado = EstadoCamion.valueOf(estado.getEstado().toUpperCase());
+            camion.setEstado(nuevoEstado);
+            Camion updatedCamion = camionRepository.save(camion);
+            return CamionMapper.INSTANCE.camionToCamionDTO(updatedCamion);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Estado de camion invalido: " + estado.getEstado());
         }
-        return null;
     }
 }

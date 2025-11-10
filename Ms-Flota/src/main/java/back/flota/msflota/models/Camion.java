@@ -39,8 +39,8 @@ public class Camion {
     @Column(name = "costo_base_km", nullable = false)
     private Double costoBaseKm;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "estado", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado")
     private EstadoCamion estado;
 
     @ManyToOne(fetch = FetchType.LAZY)
