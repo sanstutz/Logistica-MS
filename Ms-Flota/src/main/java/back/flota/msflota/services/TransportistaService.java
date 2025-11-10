@@ -1,14 +1,12 @@
 package back.flota.msflota.services;
 
 import back.flota.msflota.DTOs.camion.CamionSimpleDTO;
-import back.flota.msflota.DTOs.transportista.TransportistaCreateDTO;
-import back.flota.msflota.DTOs.transportista.TransportistaDTO;
-import back.flota.msflota.DTOs.transportista.TransportistaDetalleDTO;
+import back.flota.msflota.DTOs.transportista.*;
 import back.flota.msflota.Mappers.CamionMapper;
 import back.flota.msflota.Mappers.TransportistaMapper;
-import back.flota.msflota.models.Camion;
 import back.flota.msflota.models.Transportista;
 import back.flota.msflota.repositories.TransportistaRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,62 +19,69 @@ public class TransportistaService {
     @Autowired
     private TransportistaRepository transportistaRepository;
 
-    private final TransportistaMapper transportistaMapper = TransportistaMapper.INSTANCE;
-    private final CamionMapper camionMapper = CamionMapper.INSTANCE;
-
     public List<TransportistaDTO> findAll() {
         List<Transportista> transportistas = transportistaRepository.findAll();
-        return transportistaMapper.transportistaToTransportistaDTO(transportistas);
+        return TransportistaMapper.INSTANCE.transportistaToTransportistaDTO(transportistas);
     }
 
     public TransportistaDetalleDTO findById(UUID id) {
-        Transportista transportista = transportistaRepository.findById(id).orElse(null);
-        if (transportista != null) {
-            return transportistaMapper.transportistaToTransportistaDetalleDTO(transportista);
-        }
-        return null;
+        Transportista transportista = transportistaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el transportista con el Id: " + id)
+        );
+        return TransportistaMapper.INSTANCE.transportistaToTransportistaDetalleDTO(transportista);
     }
 
     public TransportistaDTO save(TransportistaCreateDTO dto) {
-        Transportista transportista = transportistaMapper.transportistaCreacionDTOToTransportista(dto);
+        Transportista transportista = TransportistaMapper.INSTANCE.transportistaCreacionDTOToTransportista(dto);
         Transportista savedTransportista = transportistaRepository.save(transportista);
-        return transportistaMapper.transportistaToTransportistaDTO(savedTransportista);
+        return TransportistaMapper.INSTANCE.transportistaToTransportistaDTO(savedTransportista);
     }
 
-    public TransportistaDTO update(UUID id, Transportista transportistaDetails) {
-        Transportista transportista = transportistaRepository.findById(id).orElse(null);
-        if (transportista != null) {
-            if (transportistaDetails.getNombre() != null) {
-                transportista.setNombre(transportistaDetails.getNombre());
-            }
-            if (transportistaDetails.getApellido() != null) {
-                transportista.setApellido(transportistaDetails.getApellido());
-            }
-            if (transportistaDetails.getDni() != null) {
-                transportista.setDni(transportistaDetails.getDni());
-            }
-            if (transportistaDetails.getKeycloakId() != null) {
-                transportista.setKeycloakId(transportistaDetails.getKeycloakId());
-            }
-            if (transportistaDetails.getTelefono() != null) {
-                transportista.setTelefono(transportistaDetails.getTelefono());
-            }
-            if (transportistaDetails.getEmail() != null) {
-                transportista.setEmail(transportistaDetails.getEmail());
-            }
-            Transportista updatedTransportista = transportistaRepository.save(transportista);
-            return transportistaMapper.transportistaToTransportistaDTO(updatedTransportista);
+    public TransportistaDTO partialUpdate(UUID id, TransportistaParcialUpdateDTO transportistaDetails) {
+        Transportista transportista = transportistaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el transportista con el Id: " + id)
+        );
+        if (transportistaDetails.getNombre() != null) {
+            transportista.setNombre(transportistaDetails.getNombre());
         }
-        return null;
+        if (transportistaDetails.getApellido() != null) {
+            transportista.setApellido(transportistaDetails.getApellido());
+        }
+        if (transportistaDetails.getDni() != null) {
+            transportista.setDni(transportistaDetails.getDni());
+        }
+        if (transportistaDetails.getTelefono() != null) {
+            transportista.setTelefono(transportistaDetails.getTelefono());
+        }
+        if (transportistaDetails.getEmail() != null) {
+            transportista.setEmail(transportistaDetails.getEmail());
+        }
+        Transportista updatedTransportista = transportistaRepository.save(transportista);
+        return TransportistaMapper.INSTANCE.transportistaToTransportistaDTO(updatedTransportista);
+    }
+
+    public TransportistaDTO update(UUID id, TransportistaUpdateDTO transportistaDetails) {
+        Transportista transportista = transportistaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el transportista con el Id: " + id)
+        );
+        transportista.setNombre(transportistaDetails.getNombre());
+        transportista.setApellido(transportistaDetails.getApellido());
+        transportista.setDni(transportistaDetails.getDni());
+        transportista.setTelefono(transportistaDetails.getTelefono());
+        transportista.setEmail(transportistaDetails.getEmail());
+        Transportista updatedTransportista = transportistaRepository.save(transportista);
+        return TransportistaMapper.INSTANCE.transportistaToTransportistaDTO(updatedTransportista);
     }
 
     public List<CamionSimpleDTO> getCamionesByTransportistaId(UUID transportistaId) {
-        Transportista transportista = transportistaRepository.findById(transportistaId).orElse(null);
-        if (transportista != null) {
-            return camionMapper.camionToCamionSimpleDTO(transportista.getCamiones());
-        }
-        return null;
+        Transportista transportista = transportistaRepository.findById(transportistaId).
+        orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el transportista con el Id: " + transportistaId)
+        );
+
+        return CamionMapper.INSTANCE.camionToCamionSimpleDTO(transportista.getCamiones());
     }
+
 
     public List<Map<String, Object>> getTramosByTransportista(UUID id) {
         // Implementacion de estadisticas segun requerimientos
@@ -93,6 +98,15 @@ public class TransportistaService {
 
 
     public void deleteById(UUID id) {
-        transportistaRepository.deleteById(id);
+        Transportista transportista = transportistaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el transportista con el Id: " + id)
+        );
+        transportistaRepository.delete(transportista);
+    }
+
+    public Transportista findTransportistaById(UUID id) {
+        return transportistaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el transportista con el Id: " + id)
+        );
     }
 }

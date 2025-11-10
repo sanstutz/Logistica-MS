@@ -8,7 +8,7 @@ import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
-@Mapper(uses = {EstadoCamionMapper.class, TransportistaMapper.class})
+@Mapper(uses = {TransportistaMapper.class})
 public interface CamionMapper {
 
     CamionMapper INSTANCE = Mappers.getMapper(CamionMapper.class);
@@ -22,8 +22,10 @@ public interface CamionMapper {
     @Mapping(target = "transportista", source = "transportista")
     CamionDetalleDTO camionToCamionDetalleDTO(Camion camion);
 
+    @Mapping(target = "transportistaId", source = "transportista.id")
     CamionDTO camionToCamionDTO(Camion camion);
 
+    @Mapping(target = "transportistaId", source = "transportista.id")
     List<CamionDTO> camionToCamionDTO(List<Camion> camiones);
 
     CamionSimpleDTO camionToCamionSimpleDTO(Camion camion);

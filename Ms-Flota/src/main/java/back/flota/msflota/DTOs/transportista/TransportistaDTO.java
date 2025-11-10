@@ -21,6 +21,5 @@ public class TransportistaDTO {
     private String dni;
     private String telefono;
     private String email;
-    private List<UUID> camionesIds;
 }
 

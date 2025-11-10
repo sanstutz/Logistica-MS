@@ -1,14 +1,15 @@
 package back.flota.msflota.Controllers;
 
-import back.flota.msflota.DTOs.camion.CamionCreateDTO;
-import back.flota.msflota.DTOs.camion.CamionDTO;
-import back.flota.msflota.DTOs.camion.CamionDetalleDTO;
-import back.flota.msflota.models.Camion;
+import back.flota.msflota.DTOs.camion.*;
 import back.flota.msflota.services.CamionService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @RestController
@@ -18,37 +19,46 @@ public class CamionController {
     private CamionService camionService;
 
     @GetMapping
-    public List<CamionDTO> findAll() {
-        return camionService.findAll();
+    public ResponseEntity<List<CamionDTO>> findAll() {
+
+        return ResponseEntity.ok(camionService.findAll());
     }
 
     @GetMapping("/{id}")
-    public CamionDetalleDTO findById(@PathVariable UUID id) {
-        return camionService.findById(id);
+    public ResponseEntity<CamionDetalleDTO> findById(@PathVariable UUID id) {
+
+        return ResponseEntity.ok(camionService.findById(id));
     }
 
     @PostMapping
-    public CamionDTO save(@RequestBody CamionCreateDTO camion) {
-        return camionService.save(camion);
+    public ResponseEntity<CamionDTO> save(
+            @Valid @RequestBody CamionCreateDTO camion) {
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(camionService.save(camion));
     }
 
     @PutMapping("/{id}")
-    public CamionDTO update(@PathVariable UUID id, @RequestBody Camion camionDetails) {
-        return camionService.update(id, camionDetails);
+    public ResponseEntity<CamionDTO> update(@PathVariable UUID id,
+                            @Valid @RequestBody CamionCreateDTO camionDetails) {
+        return ResponseEntity.ok(camionService.update(id, camionDetails));
     }
 
     @PatchMapping("/{id}")
-    public CamionDTO partialUpdate(@PathVariable UUID id, @RequestBody Camion camionDetails) {
-        return camionService.update(id, camionDetails);
+    public ResponseEntity<CamionDTO> partialUpdate(@PathVariable UUID id,
+                                                   @Valid @RequestBody CamionPartialUpdateDTO camionDetails) {
+        return ResponseEntity.ok(camionService.partialUpdate(id, camionDetails));
     }
 
     @PatchMapping("/{id}/estado")
-    public CamionDTO updateEstado(@PathVariable UUID id, @RequestBody Long estadoId) {
-        return camionService.updateEstado(id, estadoId);
+    public ResponseEntity<CamionDTO> updateEstado(@PathVariable UUID id,
+                                                  @Valid @RequestBody EstadoCamionUpdateDTO estado) {
+        return ResponseEntity.ok(camionService.updateEstado(id, estado));
     }
 
     @DeleteMapping("/{id}")
-    public void deleteById(@PathVariable UUID id) {
+    public ResponseEntity<Objects> deleteById(@PathVariable UUID id) {
+
         camionService.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

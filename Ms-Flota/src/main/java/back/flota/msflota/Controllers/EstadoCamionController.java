@@ -1,12 +1,13 @@
 package back.flota.msflota.Controllers;
 
 
-import back.flota.msflota.DTOs.estadoCamion.EstadoCamionDTO;
 import back.flota.msflota.services.EstadoCamionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/estados-camion")
@@ -15,22 +16,8 @@ public class EstadoCamionController {
     private EstadoCamionService estadoCamionService;
 
     @GetMapping
-    public List<EstadoCamionDTO> getEstadosCamion(){
-        return estadoCamionService.findAll();
+    public ResponseEntity<List<Map<String, Object>>> getEstadosCamion(){
+        return ResponseEntity.ok(estadoCamionService.findAll());
     }
 
-    @GetMapping("/{id}")
-    public EstadoCamionDTO getEstadoCamionById(@PathVariable Long id){
-        return estadoCamionService.findById(id);
-    }
-
-    @PostMapping
-    public EstadoCamionDTO createEstadoCamion(@RequestBody EstadoCamionDTO estadoCamion){
-        return estadoCamionService.save(estadoCamion);
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteEstadoCamion(@PathVariable Long id) {
-        estadoCamionService.delete(id);
-    }
 }

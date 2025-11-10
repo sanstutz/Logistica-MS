@@ -31,7 +31,7 @@ public class Transportista {
     private String apellido;
 
     @Column(nullable = false, length = 20, unique = true)
-    private String dni;
+    private Integer dni;
 
     @Column(nullable = false, length = 50)
     private String telefono;

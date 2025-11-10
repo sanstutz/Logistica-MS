@@ -1,7 +1,7 @@
 package back.flota.msflota.DTOs.camion;
 
-import back.flota.msflota.DTOs.estadoCamion.EstadoCamionDTO;
 import back.flota.msflota.DTOs.transportista.TransportistaSimpleDTO;
+import back.flota.msflota.models.EstadoCamion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -24,7 +24,7 @@ public class CamionDetalleDTO {
     private Double capacidadVolumen;
     private Double consumoPromedioLitro;
     private Double costoBaseKm;
-    private EstadoCamionDTO estado;
+    private EstadoCamion estado;
     private TransportistaSimpleDTO transportista;
 }
 
