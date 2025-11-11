@@ -26,3 +26,6 @@ google:
   maps:
     url: "https://maps.googleapis.com/maps/api"
     apikey: AIzaSyB9EmzJqD9e8k44M2O265j4JBVhGAKZG_k
+
+depositos:
+  url: "http://depositos-services:8083/api/depositos"
