@@ -35,9 +35,13 @@ public class CalculoCostoService {
     @Autowired
     private ConfiguracionGlobalService configuracionService;
 
-    public CalculoCosto save(CalculoCosto calculo) { return repository.save(calculo); }
+    public CalculoCosto save(CalculoCosto calculo) {
+        return repository.save(calculo);
+    }
 
-    public CalculoCosto findById(UUID id) { return repository.findById(id).orElse(null); }
+    public CalculoCosto findById(UUID id) {
+        return repository.findById(id).orElse(null);
+    }
 
     public List<CalculoCosto> findBySolicitud(UUID solicitudId) {
         return repository.findBySolicitudId(solicitudId);
@@ -48,54 +52,56 @@ public class CalculoCostoService {
     }
 
     public CalculoCosto calculoEstimado(CalculoCostoCreacionDTO dto) {
-        BigDecimal costoKmBase = tarifaContenedorService.getCostoPorKmBase(dto.getVolumenContenedorM3(), dto.getPesoContenedorKg());
-        BigDecimal valorLitroCombustible = BigDecimal.valueOf(configuracionService.obtenerValorVigente("valor_litro_combustible"));
-        BigDecimal costoEstadiaTotal = BigDecimal.ZERO;
-        for (EstadiaDepositoDTO estadia : dto.getEstadiasDepositos()) {
-            BigDecimal tarifaDiaria = tarifaDepositoService.getCostoEstadiaDiaria(estadia.getDepositoId());
-            costoEstadiaTotal = costoEstadiaTotal.add(tarifaDiaria.multiply(BigDecimal.valueOf(estadia.getDiasEstadia())));
-        }
+        BigDecimal costoKmBase = tarifaContenedorService.getCostoPorKmBase(dto.getVolumenContenedorM3(),
+                dto.getPesoContenedorKg());
+        BigDecimal valorLitroCombustible = BigDecimal.valueOf(configuracionService.obtenerPrecioCombustible());
+        BigDecimal costoEstadiaTotal = calcularCostoEstadia(dto.getEstadiasDepositos());
         CalculoCosto calculo = new CalculoCosto(
-            dto.getSolicitudId(),
-            dto.getRutaId(),
-            TipoCalculo.ESTIMADO,
-            dto.getDistanciaTotalKm(),
-            dto.getPesoContenedorKg(),
-            dto.getVolumenContenedorM3(),
-            costoKmBase,
-            BigDecimal.ZERO,
-            dto.getConsumoPromedioLitro() * dto.getDistanciaTotalKm(),
-            valorLitroCombustible,
-            costoEstadiaTotal,
-            dto.getDetalle(),
-            LocalDateTime.now()
-        );
+                dto.getSolicitudId(),
+                dto.getRutaId(),
+                TipoCalculo.ESTIMADO,
+                dto.getDistanciaTotalKm(),
+                dto.getPesoContenedorKg(),
+                dto.getVolumenContenedorM3(),
+                costoKmBase,
+                BigDecimal.ZERO, // costo del camion no aplica en estimado
+                configuracionService.obtenerConsumoPromedio() * dto.getDistanciaTotalKm(),
+                valorLitroCombustible,
+                costoEstadiaTotal,
+                dto.getDetalle(),
+                LocalDateTime.now());
         return save(calculo);
     }
 
     public CalculoCosto calculoTotal(CalculoCostoCreacionDTO dto) {
-        BigDecimal costoKmBasePorCamion = tarifaCamionService.getCostoPorKm(dto.getCamionId(), dto.getVolumenContenedorM3());
-        BigDecimal valorLitroCombustible = BigDecimal.valueOf(configuracionService.obtenerValorVigente("valor_litro_combustible"));
-        BigDecimal costoEstadiaTotal = BigDecimal.ZERO;
-        for (EstadiaDepositoDTO estadia : dto.getEstadiasDepositos()) {
-            BigDecimal tarifaDiaria = tarifaDepositoService.getCostoEstadiaDiaria(estadia.getDepositoId());
-            costoEstadiaTotal = costoEstadiaTotal.add(tarifaDiaria.multiply(BigDecimal.valueOf(estadia.getDiasEstadia())));
-        }
+        BigDecimal costoKmBasePorCamion = tarifaCamionService.getCostoPorKm(dto.getCamionId(),
+                dto.getVolumenContenedorM3());
+        BigDecimal valorLitroCombustible = BigDecimal.valueOf(configuracionService.obtenerPrecioCombustible());
+        BigDecimal costoEstadiaTotal = calcularCostoEstadia(dto.getEstadiasDepositos());
         CalculoCosto calculo = new CalculoCosto(
-            dto.getSolicitudId(),
-            dto.getRutaId(),
-            TipoCalculo.TOTAL,
-            dto.getDistanciaTotalKm(),
-            dto.getPesoContenedorKg(),
-            dto.getVolumenContenedorM3(),
-            BigDecimal.ZERO,
-            costoKmBasePorCamion,
-            dto.getConsumoPromedioLitro() * dto.getDistanciaTotalKm(),
-            valorLitroCombustible,
-            costoEstadiaTotal,
-            dto.getDetalle(),
-            LocalDateTime.now()
-        );
+                dto.getSolicitudId(),
+                dto.getRutaId(),
+                TipoCalculo.TOTAL,
+                dto.getDistanciaTotalKm(),
+                dto.getPesoContenedorKg(),
+                dto.getVolumenContenedorM3(),
+                BigDecimal.ZERO, // costo base generico no aplica en calculo real
+                costoKmBasePorCamion,
+                dto.getConsumoPromedioLitro() * dto.getDistanciaTotalKm(),
+                valorLitroCombustible,
+                costoEstadiaTotal,
+                dto.getDetalle(),
+                LocalDateTime.now());
         return save(calculo);
+    }
+
+    BigDecimal calcularCostoEstadia(Iterable<EstadiaDepositoDTO> estadias) {
+        BigDecimal costoEstadiaTotal = BigDecimal.ZERO;
+        for (EstadiaDepositoDTO estadia : estadias) {
+            BigDecimal tarifaDiaria = tarifaDepositoService.getCostoEstadiaDiaria(estadia.getDepositoId());
+            costoEstadiaTotal = costoEstadiaTotal
+                    .add(tarifaDiaria.multiply(BigDecimal.valueOf(estadia.getDiasEstadia())));
+        }
+        return costoEstadiaTotal;
     }
 }

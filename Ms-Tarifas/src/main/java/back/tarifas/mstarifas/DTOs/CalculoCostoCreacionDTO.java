@@ -15,12 +15,12 @@ public class CalculoCostoCreacionDTO {
     @NotNull
     private UUID rutaId;
 
-    private UUID camionId;
+    private UUID camionId; // vacio si es calculo estimado
 
     private double distanciaTotalKm;
     private double volumenContenedorM3;
     private double pesoContenedorKg;
-    private double consumoPromedioLitro;
+    private double consumoPromedioLitro; // vacio si es estimado, del camion si es real
     private List<EstadiaDepositoDTO> estadiasDepositos;
     private String detalle;
 }
