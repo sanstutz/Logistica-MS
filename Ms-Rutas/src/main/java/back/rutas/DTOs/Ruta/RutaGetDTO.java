@@ -1,9 +1,8 @@
 package back.rutas.DTOs.Ruta;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
-import back.rutas.DTOs.EstadoRuta.EstadoRutaDTO;
+import back.rutas.Models.EstadoRuta;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,9 +13,9 @@ import lombok.NoArgsConstructor;
 public class RutaGetDTO {
     private UUID id;
     private UUID solicitudId;
-    private int cantidadTramos;
-    private int cantidadDepositos;
-    private EstadoRutaDTO estado;
+    private Integer cantidadTramos;
+    private Integer cantidadDepositos;
+    private EstadoRuta estado;
     private String direccionOrigen;
     private Double latitudOrigen;
     private Double longitudOrigen;
@@ -24,8 +23,7 @@ public class RutaGetDTO {
     private Double latitudDestino;
     private Double longitudDestino;
     private Integer tiempoEstimado;
-    private BigDecimal costoEstimado;
+    private Double costoEstimado;
     private Integer tiempoReal;
-    private BigDecimal costoReal;
+    private Double costoReal;
 }
-

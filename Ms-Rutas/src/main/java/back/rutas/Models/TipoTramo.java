@@ -1,41 +1,16 @@
 package back.rutas.Models;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-@Entity
-@Table(name = "tipo_tramo")
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-public class TipoTramo {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
-
-    @Column(nullable = false)
-    private String nombre;
-
-    public Boolean esOrigenDestino() {
-        return nombre.equals("ORIGEN-DESTINO");
+public enum TipoTramo {
+    ORIGEN_DESTINO("ORIGEN-DESTINO"),
+    ORIGEN_DEPOSITO("ORIGEN-DEPOSITO"),
+    DEPOSITO_DEPOSITO("DEPOSITO-DESTINO"),
+    DEPOSITO_DESTINO("DEPOSITO-DESTINO");
+    private final String displayName;
+    TipoTramo(String displayName) {
+        this.displayName = displayName;
     }
-
-    public Boolean esOrigenDeposito() {
-        return nombre.equals("ORIGEN-DEPOSITO");
-    }
-
-    public Boolean esDepositoDeposito() {
-        return nombre.equals("DEPOSITO-DEPOSITO");
-    }
-
-    public Boolean esDepositoDestino() {
-        return nombre.equals("DEPOSITO-DESTINO");
+    public String getDisplayName() {
+        return displayName;
     }
 }
+

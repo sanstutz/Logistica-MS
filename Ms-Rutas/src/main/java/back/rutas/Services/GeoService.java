@@ -1,9 +1,11 @@
 package back.rutas.Services;
 
 import back.rutas.DTOs.DistanciaDTO;
+import back.rutas.DTOs.DistanciaGetDTO;
+import back.rutas.DTOs.GetCoordenadasDTO;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -11,73 +13,119 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
-@RequiredArgsConstructor
 public class GeoService {
 
     @Value("${google.maps.apikey}")
     private String apiKey;
 
-    private final RestClient.Builder builder;
+    @Autowired
+    private RestClient restClientMaps;
 
-    public double[] getCoordenadas(String direccion) throws Exception {
-        RestClient client = builder.baseUrl("https://maps.googleapis.com/maps/api").build();
 
-        // Normalizar a NFC (evita descomposición que cambia bytes)
-        String normalizada = direccion == null ? "" : java.text.Normalizer.normalize(direccion, java.text.Normalizer.Form.NFC);
+    public double[] getCoordenadas(GetCoordenadasDTO direccion) {
+        try {
+            if (direccion.getDireccion() == null) {
+                throw new IllegalArgumentException("La dirección no puede estar vacía");
+            }
 
-        // Usar UriComponentsBuilder para evitar errores de encoding parcial
-        String url = UriComponentsBuilder
-                .fromPath("/geocode/json")
-                .queryParam("address", normalizada)
-                .queryParam("key", apiKey)
-                .build()
-                .toUriString();
+            // Normalizar texto (para evitar problemas con tildes)
+            String normalizada = java.text.Normalizer.normalize(
+                    direccion.getDireccion(),
+                    java.text.Normalizer.Form.NFC
+            );
 
-        ResponseEntity<String> response = client.get().uri(url).retrieve().toEntity(String.class);
+            String url = UriComponentsBuilder
+                    .fromPath("/geocode/json")
+                    .queryParam("address", normalizada)
+                    .queryParam("key", apiKey)
+                    .toUriString();
 
-        JsonNode root = new ObjectMapper().readTree(response.getBody());
-        if (!root.path("status").asText().equals("OK")) {
-            throw new Exception("Error en la respuesta de Google Maps API: " + root.path("status").asText());
+            ResponseEntity<String> response = restClientMaps.get()
+                    .uri(url)
+                    .retrieve()
+                    .toEntity(String.class);
+
+            JsonNode root = new ObjectMapper().readTree(response.getBody());
+            if (!"OK".equals(root.path("status").asText())) {
+                throw new RuntimeException("Error en Google Maps API: " + root.path("status").asText());
+            }
+
+            JsonNode results = root.path("results");
+            if (results.isEmpty()) {
+                throw new RuntimeException("No se encontraron resultados para la dirección: " + direccion);
+            }
+
+            JsonNode location = results.get(0).path("geometry").path("location");
+            return new double[]{
+                    location.path("lat").asDouble(),
+                    location.path("lng").asDouble()
+            };
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error al obtener coordenadas: " + e.getMessage(), e);
         }
-        JsonNode results = root.get("results");
-        JsonNode location = results.get(0).get("geometry").get("location");
-        return new double[] { location.get("lat").asDouble(), location.get("lng").asDouble() };
     }
 
-    public DistanciaDTO calcularDistancia(String origen, String destino) throws Exception {
+    public DistanciaDTO calcularDistancia(DistanciaGetDTO dto) {
+        try {
+            // 1. Convertir coordenadas a formato "lat,lon"
+            String origen = buildCoordinateString(dto.getOrigenLat(), dto.getOrigenLon());
+            String destino = buildCoordinateString(dto.getDestinoLat(), dto.getDestinoLon());
 
-        // 1. Construir el cliente RestClient (novedad de Spring 3)
-        RestClient client = builder.baseUrl("https://maps.googleapis.com/maps/api").build();
+            // 2. Construir URL segura
+            String url = UriComponentsBuilder
+                    .fromPath("/distancematrix/json")
+                    .queryParam("origins", origen)
+                    .queryParam("destinations", destino)
+                    .queryParam("units", "metric")
+                    .queryParam("mode", "driving")
+                    .queryParam("key", apiKey)
+                    .toUriString();
 
-        // 2. Construir la URL con los parámetros
-        String url = "/distancematrix/json?origins=" + origen +
-                "&destinations=" + destino +
-                "&units=metric&key=" + apiKey;
+            // 3. Llamar a la API
+            ResponseEntity<String> response = restClientMaps.get()
+                    .uri(url)
+                    .retrieve()
+                    .toEntity(String.class);
 
-        // 3. Hacer la llamada GET
-        ResponseEntity<String> response = client.get()
-                .uri(url)
-                .retrieve()
-                .toEntity(String.class);
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(response.getBody());
 
-        // 4. Parsear la respuesta JSON manualmente
-        ObjectMapper mapper = new ObjectMapper();
-        JsonNode root = mapper.readTree(response.getBody());
+            // 4. Validar respuesta
+            String apiStatus = root.path("status").asText();
+            if (!"OK".equals(apiStatus)) {
+                throw new RuntimeException("Error en Google Maps API: " + apiStatus);
+            }
 
-        if (!root.path("status").asText().equals("OK")) {
-            throw new Exception("Error en la respuesta de Google Maps API: " + root.path("status").asText());
+            JsonNode element = root.path("rows").get(0).path("elements").get(0);
+            String elementStatus = element.path("status").asText();
+            if (!"OK".equals(elementStatus)) {
+                throw new RuntimeException("Error al calcular distancia (element.status): " + elementStatus);
+            }
+
+            // 5. Crear y devolver DTO
+            DistanciaDTO distancia = new DistanciaDTO();
+            distancia.setOrigen(origen);
+            distancia.setDestino(destino);
+            distancia.setKilometros(element.path("distance").path("value").asDouble() / 1000.0);
+            int duracionMin = (int) Math.ceil(element.path("duration").path("value").asDouble() / 60.0);
+            distancia.setDuracion(duracionMin);
+
+            return distancia;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error al calcular distancia con Google Maps API: " + e.getMessage(), e);
         }
-
-        JsonNode leg = root.path("rows").get(0).path("elements").get(0);
-
-        // 5. Crear y devolver nuestro DTO
-        DistanciaDTO dto = new DistanciaDTO();
-        dto.setOrigen(origen);
-        dto.setDestino(destino);
-        dto.setKilometros(leg.path("distance").path("value").asDouble() / 1000); // Convertir metros a km
-        dto.setDuracion(leg.path("duration").path("value").asInt());
-        dto.setDuracionTexto(leg.path("duration").path("text").asText());
-
-        return dto;
     }
+
+    private String buildCoordinateString(double lat, double lon) {
+        if (lat < -90 || lat > 90) {
+            throw new IllegalArgumentException("Latitud fuera de rango (-90 a 90): " + lat);
+        }
+        if (lon < -180 || lon > 180) {
+            throw new IllegalArgumentException("Longitud fuera de rango (-180 a 180): " + lon);
+        }
+        return lat + "," + lon;
+    }
+
 }

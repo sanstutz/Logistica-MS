@@ -1,16 +1,22 @@
 package back.rutas.Mappers.Tramo;
 
+import back.rutas.DTOs.Tramo.TramoDetalleDTO;
 import back.rutas.DTOs.Tramo.TramoGetDTO;
-import back.rutas.Mappers.EstadoTramo.EstadoTramoMapper;
-import back.rutas.Mappers.TipoTramo.TipoTramoMapper;
 import back.rutas.Models.Tramo;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
-@Mapper(componentModel = "spring", uses = {EstadoTramoMapper.class, TipoTramoMapper.class})
+import java.util.List;
+
+@Mapper(componentModel = "spring")
 public interface TramoMapper {
+    TramoMapper INSTANCE = Mappers.getMapper(TramoMapper.class);
 
-    @Mapping(target = "tipo", source = "tipo")
-    @Mapping(target = "estado", source = "estado")
+
     TramoGetDTO toDTO(Tramo tramo);
+    List<TramoGetDTO> toDTO(List<Tramo> tramos);
+
+    @Mapping(target = "ruta", ignore = true)
+    TramoDetalleDTO toDetalleDTO(Tramo tramo);
 }

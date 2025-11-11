@@ -24,4 +24,5 @@ springdoc:
 
 google:
   maps:
+    url: "https://maps.googleapis.com/maps/api"
     apikey: AIzaSyB9EmzJqD9e8k44M2O265j4JBVhGAKZG_k

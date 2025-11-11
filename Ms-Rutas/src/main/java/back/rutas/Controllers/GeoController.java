@@ -1,39 +1,30 @@
 package back.rutas.Controllers;
 
 import back.rutas.DTOs.DistanciaDTO;
+import back.rutas.DTOs.DistanciaGetDTO;
+import back.rutas.DTOs.GetCoordenadasDTO;
 import back.rutas.Services.GeoService;
-import lombok.RequiredArgsConstructor;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/distancia")
-@RequiredArgsConstructor
 public class GeoController {
 
-    private final GeoService geoService;
+    @Autowired
+    private GeoService geoService;
 
     @GetMapping
     public DistanciaDTO obtenerDistancia(
-            @RequestParam String origen,
-            @RequestParam String destino) throws Exception {
-        try {
-            return geoService.calcularDistancia(origen, destino);
-        }
-        catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
+            @RequestBody DistanciaGetDTO dto) {
+        return geoService.calcularDistancia(dto);
+
     }
 
     @GetMapping("/coordenadas")
-    public ResponseEntity<?> obtenerCoordenadas(@RequestParam String direccion) throws Exception {
+    public ResponseEntity<?> obtenerCoordenadas(@RequestBody GetCoordenadasDTO direccion) {
         try {
             double[] coordenadas = geoService.getCoordenadas(direccion);
             return ResponseEntity.ok(coordenadas);

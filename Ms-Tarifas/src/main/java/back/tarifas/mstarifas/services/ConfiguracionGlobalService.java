@@ -36,6 +36,14 @@ public class ConfiguracionGlobalService {
             .orElseThrow(() -> new IllegalStateException("Sin configuración vigente para clave: " + clave));
     }
 
+    public Double obtenerPrecioCombustible() {
+        return obtenerValorVigente("valor_litro_combustible");
+    }
+
+    public Double obtenerConsumoPromedio() {
+        return obtenerValorVigente("consumo_promedio_litro_km");
+    }
+
     public ConfiguracionGlobal save(ConfiguracionGlobal config) {
         return repository.save(config);
     }

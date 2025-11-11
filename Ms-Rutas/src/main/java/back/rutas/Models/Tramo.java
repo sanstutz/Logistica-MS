@@ -1,19 +1,12 @@
 package back.rutas.Models;
 
-import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
-import back.rutas.Exceptions.IllegalTramoStateException;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -22,6 +15,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class Tramo {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -32,27 +26,27 @@ public class Tramo {
     private Ruta ruta;
 
     @Column(nullable = false)
-    private int orden;
+    private Integer orden;
 
-    @ManyToOne
-    @JoinColumn(name = "tipo_id", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo", nullable = false)
     private TipoTramo tipo;
 
-    @ManyToOne
-    @JoinColumn(name = "estado_id", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado", nullable = false)
     private EstadoTramo estado;
 
     @Column(name = "origen_lat")
-    private double latitudOrigen;
+    private Double latitudOrigen;
 
     @Column(name = "origen_lng")
-    private double longitudOrigen;
+    private Double longitudOrigen;
 
     @Column(name = "destino_lat")
-    private double latitudDestino;
+    private Double latitudDestino;
 
     @Column(name = "destino_lng")
-    private double longitudDestino;
+    private Double longitudDestino;
 
     @Column(name = "origen_descripcion")
     private String descripcionOrigen;
@@ -61,28 +55,30 @@ public class Tramo {
     private String descripcionDestino;
 
     @Column(name = "tiempo_estimado_min")
-    private int tiempoEstimado;
+    private Integer tiempoEstimado;
 
     @Column(name = "tiempo_real_min")
-    private int tiempoReal;
+    private Integer tiempoReal;
+
+    private Double distancia;
 
     @Column(name = "costo_aproximado")
-    private BigDecimal costoAproximado;
+    private Double costoAproximado;
 
     @Column(name = "costo_real")
-    private BigDecimal costoReal;
+    private Double costoReal;
 
     @Column(name = "fecha_estimada_inicio")
-    private Date fechaEstimadaInicio;
+    private LocalDate fechaEstimadaInicio;
 
     @Column(name = "fecha_estimada_fin")
-    private Date fechaEstimadaFin;
+    private LocalDate fechaEstimadaFin;
 
     @Column(name = "fecha_real_inicio")
-    private Date fechaRealInicio;
+    private LocalDate fechaRealInicio;
 
     @Column(name = "fecha_real_fin")
-    private Date fechaRealFin;
+    private LocalDate fechaRealFin;
 
     @Column(name = "camion_id")
     private UUID camionId;
@@ -93,50 +89,26 @@ public class Tramo {
     @Column(name = "deposito_destino_id")
     private UUID depositoDestinoId;
 
-    public Tramo(Ruta ruta, int orden, TipoTramo tipo, EstadoTramo estado, double latitudOrigen, double longitudOrigen, double latitudDestino, double longitudDestino,
-                String descripcionOrigen, String descripcionDestino, int duracion, UUID depositoOrigenId, UUID depositoDestinoId) {
-        this.ruta = ruta;
-        this.orden = orden;
-        this.tipo = tipo;
-        this.estado = estado;
-        this.latitudOrigen = latitudOrigen;
-        this.latitudDestino = latitudDestino;
-        this.longitudOrigen = longitudOrigen;
-        this.longitudDestino = longitudDestino;
-        this.descripcionOrigen = descripcionOrigen;
-        this.descripcionDestino = descripcionDestino;
-        this.depositoOrigenId = depositoOrigenId;
-        this.depositoDestinoId = depositoDestinoId;
-        // calcular con google maps
-        this.tiempoEstimado = duracion;
-        this.tiempoReal = 0;
-        this.costoAproximado = new BigDecimal(0);
-        this.costoReal = new BigDecimal(0);
-        this.fechaEstimadaInicio = new Date();
-        this.fechaEstimadaFin = new Date();
-        // fechas reales = null => todavia no inicio/finalizo
-    }
-
     public void asignarCamion(UUID camionId, EstadoTramo estado) {
         this.camionId = camionId;
         this.estado = estado;
     }
 
-    public void iniciarTramo(Date fechaInicio, EstadoTramo estado) throws IllegalTramoStateException {
-        if (!this.estado.esAsignado()) {
+    public void iniciarTramo(LocalDate fechaInicio, EstadoTramo estado) throws IllegalTramoStateException {
+        if (this.estado != EstadoTramo.ASIGNADO) {
             throw new IllegalTramoStateException("El tramo debe tener un camion asignado para iniciar");
         }
         this.fechaRealInicio = fechaInicio;
         this.estado = estado;
     }
 
-    public void finalizarTramo(Date fechaFin, EstadoTramo estado) throws IllegalTramoStateException {
-        if (!this.estado.esEnCurso()) {
+    public void finalizarTramo(LocalDate fechaFin, EstadoTramo estado) throws IllegalTramoStateException {
+        if (this.estado != EstadoTramo.INICIADO) {
             throw new IllegalTramoStateException("El tramo debe estar en curso para finalizar");
         }
         this.fechaRealFin = fechaFin;
         this.estado = estado;
-        this.tiempoReal = (int) ((fechaFin.getTime() - this.fechaRealInicio.getTime()) / (1000 * 60)); // en minutos
+        this.tiempoReal = (int) ChronoUnit.MINUTES.between(this.fechaRealInicio.atStartOfDay(), fechaFin.atStartOfDay());
         // this.costoReal = this.tiempoReal * COSTO_POR_MINUTO; // calcular costo real segun tiempo real y alguna tarifa
     }
 
@@ -147,18 +119,25 @@ public class Tramo {
     }
 
     public Boolean esOrigenDestino() {
-        return tipo.esOrigenDestino();
+        return tipo == TipoTramo.ORIGEN_DESTINO;
     }
 
     public Boolean esOrigenDeposito() {
-        return tipo.esOrigenDeposito();
+        return tipo == TipoTramo.ORIGEN_DEPOSITO;
     }
 
     public Boolean esDepositoDeposito() {
-        return tipo.esDepositoDeposito();
+        return tipo == TipoTramo.DEPOSITO_DEPOSITO;
     }
 
     public Boolean esDepositoDestino() {
-        return tipo.esDepositoDestino();
+        return tipo == TipoTramo.DEPOSITO_DESTINO;
+    }
+
+    // Excepción personalizada interna
+    public static class IllegalTramoStateException extends Exception {
+        public IllegalTramoStateException(String message) {
+            super(message);
+        }
     }
 }
