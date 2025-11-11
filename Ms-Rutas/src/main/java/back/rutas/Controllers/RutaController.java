@@ -1,9 +1,7 @@
 package back.rutas.Controllers;
 
-import back.rutas.DTOs.Ruta.RutaDetalleGetDTO;
-import back.rutas.DTOs.Ruta.RutaEstadoDTO;
-import back.rutas.DTOs.Ruta.RutaGetDTO;
-import back.rutas.DTOs.Ruta.RutaPostDTO;
+import back.rutas.DTOs.Ruta.*;
+import back.rutas.DTOs.RutaTentativaDTO;
 import back.rutas.DTOs.Tramo.TramoGetDTO;
 import back.rutas.Services.RutaService;
 
@@ -36,7 +34,7 @@ public class RutaController {
     @PostMapping
     public ResponseEntity<RutaGetDTO> save(
             @Valid @RequestBody RutaPostDTO data) {
-        return ResponseEntity.ok(rutaService.save(data));
+        return ResponseEntity.ok(rutaService.createRuta(data));
 
     }
 
@@ -70,5 +68,14 @@ public class RutaController {
     public ResponseEntity<List<TramoGetDTO>> findTramosInRutaById(@PathVariable UUID id) {
         return ResponseEntity.ok(rutaService.findTramosInRutaById(id));
     }
+
+    @GetMapping("/rutas-tentativas")
+    public ResponseEntity<List<RutaTentativaDTO>> findRutasTentativas(
+            @Valid @RequestBody GetRutasTentativasDTO data
+    ) {
+
+        return ResponseEntity.ok(rutaService.generarRutasTentativas(data));
+    }
+
 
 }

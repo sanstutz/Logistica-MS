@@ -6,12 +6,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.UUID;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class RutaPostDTO {
     @NotNull(message = "El ID de la solicitud es obligatorio")
-    private String solicitudId;
+    private UUID solicitudId;
     @NotBlank(message = "La dirección de origen es obligatoria")
     private String direccionOrigen;
     @NotBlank(message = "La dirección de destino es obligatoria")

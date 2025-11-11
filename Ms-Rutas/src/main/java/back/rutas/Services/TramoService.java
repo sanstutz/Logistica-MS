@@ -6,11 +6,13 @@ import java.util.Date;
 import java.util.UUID;
 
 import back.rutas.DTOs.DistanciaGetDTO;
+import back.rutas.DTOs.Punto;
 import back.rutas.DTOs.Tramo.TramoCamionPatchDTO;
 import back.rutas.DTOs.Tramo.TramoDetalleDTO;
 import back.rutas.DTOs.Tramo.TramoGetDTO;
 import back.rutas.DTOs.Tramo.TramoPostDTO;
 import back.rutas.Mappers.Tramo.TramoMapper;
+import back.rutas.Models.TipoTramo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.lang.NonNull;
@@ -28,12 +30,6 @@ public class TramoService {
     private TramoRepository tramoRepository;
 
     @Autowired
-    private EstadoTramoService estadoTramoService;
-
-    @Autowired
-    private ApplicationEventPublisher eventPublisher;
-
-    @Autowired
     private GeoService geoService;
 
 
@@ -48,6 +44,36 @@ public class TramoService {
         return tramoRepository.save(tramo);
     }
 
+    public Tramo crearTramo(Punto origen, Punto destino) {
+        DistanciaGetDTO distanciaGetDTO = new DistanciaGetDTO(
+                origen.getLatitud(), origen.getLongitud(),
+                destino.getLatitud(), destino.getLongitud()
+        );
+
+        DistanciaDTO distancia = geoService.calcularDistancia(distanciaGetDTO);
+
+        Tramo tramo = new Tramo();
+        tramo.setLatitudOrigen(origen.getLatitud());
+        tramo.setLongitudOrigen(origen.getLongitud());
+        tramo.setLatitudDestino(destino.getLatitud());
+        tramo.setLongitudDestino(destino.getLongitud());
+        tramo.setDistancia(distancia.getKilometros());  // km
+
+        LocalDateTime fechaInicioEstimada = LocalDateTime.now();
+        LocalDateTime fechaFinEstimada = fechaInicioEstimada.plusMinutes(distancia.getDuracion());
+        tramo.setFechaEstimadaInicio(fechaInicioEstimada.toLocalDate());
+        tramo.setFechaEstimadaFin(fechaFinEstimada.toLocalDate());
+
+        TipoTramo tipo = TipoTramo.DEPOSITO_DEPOSITO;
+        if (origen.getDescripcion().equalsIgnoreCase("Origen")) tipo = TipoTramo.ORIGEN_DEPOSITO;
+        else if (destino.getDescripcion().equalsIgnoreCase("Destino")) tipo = TipoTramo.DEPOSITO_DESTINO;
+        tramo.setTipo(tipo);
+
+
+        return tramo;
+    }
+
+
     public void deleteById(@NonNull UUID id) {
         Tramo tramo = tramoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se encontro tramo con ese id"));
@@ -56,7 +82,7 @@ public class TramoService {
 
     // no lo guarda porque los tramos cuando se crean se agregan a una ruta, y si no pasa la validacion se debe descartar sin persistir
     // lo guarda el rutaService luego de que pase las validaciones
-    public Tramo createTramo(TramoPostDTO dto) throws Exception {
+    public Tramo createTramo(TramoPostDTO dto) {
 
 
         DistanciaGetDTO distanciaGetDTO = new DistanciaGetDTO();
@@ -66,7 +92,6 @@ public class TramoService {
         distanciaGetDTO.setOrigenLon(dto.getLongitudOrigen());
 
 
-        // Calculo distancia y duración estimadas usando el servicio de geolocalización
         DistanciaDTO distancia = geoService.calcularDistancia(distanciaGetDTO);
 
         // Construyo el tramo usando los datos del DTO
