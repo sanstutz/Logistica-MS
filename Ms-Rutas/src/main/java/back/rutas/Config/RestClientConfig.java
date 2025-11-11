@@ -13,4 +13,11 @@ public class RestClientConfig {
                 .baseUrl(mapsUrl)
                 .build();
     }
+
+    @Bean
+    public RestClient restClientDepositos(@Value("${depositos.url}") String depositosUrl) {
+        return RestClient.builder()
+                .baseUrl(depositosUrl)
+                .build();
+    }
 }
