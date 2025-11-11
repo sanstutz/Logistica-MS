@@ -1,6 +1,7 @@
 package back.depositos.msdepositos.Controllers;
 
 import back.depositos.msdepositos.DTOs.request.DepositoRequestDTO;
+import back.depositos.msdepositos.DTOs.response.DepositoDisponibleDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoResponseDTO;
 import back.depositos.msdepositos.Exceptions.ErrorResponse;
 import back.depositos.msdepositos.Services.DepositoService;
@@ -13,6 +14,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,11 +24,11 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/depositos")
-@RequiredArgsConstructor
 @Tag(name = "Depósitos", description = "API para la gestión de depósitos")
 public class DepositoController {
 
-        private final DepositoService depositoService;
+        @Autowired
+        private DepositoService depositoService;
 
         @Operation(summary = "Obtener todos los depósitos", description = "Retorna una lista de todos los depósitos registrados")
         @ApiResponses(value = {
@@ -34,7 +36,8 @@ public class DepositoController {
         })
         @GetMapping
         public ResponseEntity<List<DepositoResponseDTO>> obtenerTodos(
-                        @Parameter(description = "Nombre del depósito para filtrar") @RequestParam(required = false) String nombre) {
+                        @Parameter(description = "Nombre del depósito para filtrar")
+                        @RequestParam(required = false) String nombre) {
                 List<DepositoResponseDTO> depositos = depositoService.obtenerTodos(nombre);
                 return ResponseEntity.ok(depositos);
         }
@@ -49,6 +52,12 @@ public class DepositoController {
                         @Parameter(description = "ID del depósito") @PathVariable String id) {
                 DepositoResponseDTO deposito = depositoService.findById(UUID.fromString(id));
                 return ResponseEntity.ok(deposito);
+        }
+
+        @GetMapping("/disponibles")
+        public ResponseEntity<List<DepositoDisponibleDTO>> obtenerDepositosDisponibles() {
+                List<DepositoDisponibleDTO> depositosDisponibles = depositoService.getDepositosDisponibles();
+                return ResponseEntity.ok(depositosDisponibles);
         }
 
         @Operation(summary = "Crear un nuevo depósito", description = "Crea un nuevo depósito en el sistema")

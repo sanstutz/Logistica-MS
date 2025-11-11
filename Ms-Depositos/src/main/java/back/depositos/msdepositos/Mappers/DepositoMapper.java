@@ -1,6 +1,7 @@
 package back.depositos.msdepositos.Mappers;
 
 import back.depositos.msdepositos.DTOs.request.DepositoRequestDTO;
+import back.depositos.msdepositos.DTOs.response.DepositoDisponibleDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoResponseDTO;
 import back.depositos.msdepositos.Models.Deposito;
 import org.mapstruct.*;
@@ -25,4 +26,6 @@ public interface DepositoMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "ciudad", ignore = true)
     void updateEntityFromDTO(DepositoRequestDTO dto, @MappingTarget Deposito entity);
+
+    List<DepositoDisponibleDTO> toDisponibleDTO(List<Deposito> entities);
 }

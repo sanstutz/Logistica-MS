@@ -3,6 +3,8 @@ package back.depositos.msdepositos.Controllers;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,22 +27,25 @@ public class CiudadController {
 
     @GetMapping
     public ResponseEntity<List<CiudadResponseDTO>> findAll() {
+
         return ResponseEntity.ok(ciudadService.findAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CiudadResponseDTO> findById(@PathVariable String id) {
-        return ResponseEntity.ok(ciudadService.findById(UUID.fromString(id)));
+    public ResponseEntity<CiudadResponseDTO> findById(@PathVariable UUID id) {
+        return ResponseEntity.ok(ciudadService.findById(id));
     }
 
     @PostMapping
-    public ResponseEntity<CiudadResponseDTO> create(@RequestBody CiudadRequestDTO ciudadRequest) {
-        return ResponseEntity.ok(ciudadService.save(ciudadRequest));
+    public ResponseEntity<CiudadResponseDTO> create(
+            @Valid @RequestBody CiudadRequestDTO ciudadRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ciudadService.save(ciudadRequest));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteById(@PathVariable String id) {
-        ciudadService.deleteById(UUID.fromString(id));
+    public ResponseEntity<Void> deleteById(@PathVariable UUID id) {
+        ciudadService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }

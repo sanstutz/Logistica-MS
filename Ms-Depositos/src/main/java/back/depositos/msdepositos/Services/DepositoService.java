@@ -1,10 +1,12 @@
 package back.depositos.msdepositos.Services;
 
 import back.depositos.msdepositos.DTOs.request.DepositoRequestDTO;
+import back.depositos.msdepositos.DTOs.response.DepositoDisponibleDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoResponseDTO;
 import back.depositos.msdepositos.Exceptions.DepositoNotFoundException;
 import back.depositos.msdepositos.Mappers.DepositoMapper;
 import back.depositos.msdepositos.Models.Deposito;
+import back.depositos.msdepositos.Models.EstadoDeposito;
 import back.depositos.msdepositos.Repositories.DepositoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,14 +26,14 @@ public class DepositoService {
     public List<DepositoResponseDTO> obtenerTodos(String nombre) {
         List<Deposito> depositos;
         if (nombre != null && !nombre.isEmpty()) {
-            depositos = depositoRepository.findByNombreContainingIgnoreCase(nombre);
-        } else {
-            depositos = depositoRepository.findAll();
+            return depositoMapper.toResponseDTOList(
+                    depositoRepository.findByNombreContainingIgnoreCase(nombre));
         }
+        depositos = depositoRepository.findAll();
         return depositoMapper.toResponseDTOList(depositos);
     }
 
-    @Transactional(readOnly = true)
+
     public DepositoResponseDTO findById(UUID id) {
         Deposito deposito = depositoRepository.findById(id)
                 .orElseThrow(() -> new DepositoNotFoundException(id));
@@ -61,6 +63,11 @@ public class DepositoService {
             throw new DepositoNotFoundException(id);
         }
         depositoRepository.deleteById(id);
+    }
+
+    public List<DepositoDisponibleDTO> getDepositosDisponibles(){
+        List<Deposito> depositos = depositoRepository.findByEstado(EstadoDeposito.ACTIVO);
+        return depositoMapper.toDisponibleDTO(depositos);
     }
 }
 
