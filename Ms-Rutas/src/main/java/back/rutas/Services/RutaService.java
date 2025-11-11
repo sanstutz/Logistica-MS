@@ -1,16 +1,16 @@
 package back.rutas.Services;
 
-import back.rutas.Events.TramoFinalizadoEvent;
-import back.rutas.Events.TramoIniciadoEvent;
-import back.rutas.Exceptions.DuplicateTramoException;
+import back.rutas.DTOs.Ruta.*;
+import back.rutas.DTOs.Tramo.TramoGetDTO;
+import back.rutas.Mappers.Ruta.RutaMapper;
+import back.rutas.Mappers.Tramo.TramoMapper;
 import back.rutas.Models.EstadoRuta;
 import back.rutas.Models.Ruta;
-import back.rutas.Models.Tramo;
 import back.rutas.Repositories.RutaRepository;
 import jakarta.persistence.EntityNotFoundException;
 
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.event.EventListener;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
@@ -22,135 +22,94 @@ public class RutaService {
     @Autowired
     private RutaRepository rutaRepository;
 
-    @Autowired
-    private EstadoRutaService estadoRutaService;
-
-    @Autowired
-    private TramoService tramoService;
-
-    public List<Ruta> findAll() {
-        return rutaRepository.findAll();
+    public List<RutaGetDTO> findAll() {
+        return RutaMapper.INSTANCE.toGetDTOList(rutaRepository.findAll());
     }
 
-    public Ruta findById(@NonNull UUID id) throws EntityNotFoundException {
-        return rutaRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No existe ruta con ese id"));
+    public RutaDetalleGetDTO findById(UUID id) throws EntityNotFoundException {
+        Ruta ruta = rutaRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No existe ruta con ese id"));
+
+        return RutaMapper.INSTANCE.toDetalleGetDTO(ruta);
     }
 
-    public Ruta save(@NonNull Ruta ruta) {
-        return rutaRepository.save(ruta);
+    @Transactional
+    public RutaGetDTO save(RutaPostDTO ruta) {
+        Ruta nuevaRuta = RutaMapper.INSTANCE.toEntity(ruta);
+
+        // validar que exista la solicitud a asociar
+
+
+        Ruta savedRuta = rutaRepository.save(nuevaRuta);
+
+        return RutaMapper.INSTANCE.toGetDTO(savedRuta);
     }
 
+    @Transactional
     public void deleteById(@NonNull UUID id) {
-        rutaRepository.deleteById(id);
+        Ruta ruta = rutaRepository.findById(id)
+            .orElseThrow(
+                    () -> new EntityNotFoundException("No existe ruta con el id: " + id)
+            );
+        rutaRepository.delete(ruta);
     }
 
-    public Ruta createRuta(@NonNull UUID solicitudId, String direccionOrigen, String direccionDestino,
-            double latitudOrigen, double longitudOrigen, double latitudDestino, double longitudDestino)
-            throws IllegalStateException {
-        try {
-            EstadoRuta estadoEstimado = estadoRutaService.findByNombre("PLANIFICADA");
-            Ruta ruta = new Ruta(solicitudId, estadoEstimado, direccionOrigen, direccionDestino, latitudOrigen,
-                    longitudOrigen, latitudDestino, longitudDestino);
-            return save(ruta);
-        }
-        catch (EntityNotFoundException e) {
-            throw new IllegalStateException("No se encontro el estado 'PLANIFICADA' para la ruta");
-        }
-    }
-
-    public Ruta update(@NonNull UUID id, UUID solicitudId, String direccionOrigen, String direccionDestino, double latitudOrigen,
-            double longitudOrigen, double latitudDestino, double longitudDestino) throws EntityNotFoundException {
-        Ruta ruta = findById(id);
-
-        ruta.setSolicitudId(solicitudId);
-        ruta.setDireccionOrigen(direccionOrigen);
-        ruta.setDireccionDestino(direccionDestino);
-        ruta.setLatitudOrigen(latitudOrigen);
-        ruta.setLongitudOrigen(longitudOrigen);
-        ruta.setLatitudDestino(latitudDestino);
-        ruta.setLongitudDestino(longitudDestino);
-        return save(ruta);
+    public RutaGetDTO update(@NonNull UUID id, RutaPostDTO dto) throws EntityNotFoundException {
+        Ruta ruta = rutaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No existe ruta con el id: " + id)
+        );
+        ruta.setDireccionOrigen(dto.getDireccionOrigen());
+        ruta.setDireccionDestino(dto.getDireccionDestino());
+        ruta.setLatitudOrigen(dto.getLatitudOrigen());
+        ruta.setLongitudOrigen(dto.getLongitudOrigen());
+        ruta.setLatitudDestino(dto.getLatitudDestino());
+        ruta.setLongitudDestino(dto.getLongitudDestino());
+        Ruta updatedRuta = rutaRepository.save(ruta);
+        return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
     }
 
     // IMPORTANTE: usar las clases wrapper en vez de los primitivos para permitir null y evitar NullPointerException
-    public Ruta updatePartial(@NonNull UUID id, UUID solicitudId, String direccionOrigen, String direccionDestino, Double latitudOrigen,
-            Double longitudOrigen, Double latitudDestino, Double longitudDestino) throws EntityNotFoundException {
-        Ruta ruta = findById(id);
-
-        if (solicitudId != null)
-            ruta.setSolicitudId(solicitudId);
-        if (direccionOrigen != null)
-            ruta.setDireccionOrigen(direccionOrigen);
-        if (direccionDestino != null)
-            ruta.setDireccionDestino(direccionDestino);
-        if (latitudOrigen != null)
-            ruta.setLatitudOrigen(latitudOrigen);
-        if (longitudOrigen != null)
-            ruta.setLongitudOrigen(longitudOrigen);
-        if (latitudDestino != null)
-            ruta.setLatitudDestino(latitudDestino);
-        if (longitudDestino != null)
-            ruta.setLongitudDestino(longitudDestino);
-        return save(ruta);
+    public RutaGetDTO partialUpdate(@NonNull UUID id, RutaPatchDTO dto) throws EntityNotFoundException {
+        Ruta ruta = rutaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No existe ruta con el id: " + id)
+        );
+        if (dto.getDireccionOrigen() != null) {
+            ruta.setDireccionOrigen(dto.getDireccionOrigen());
+        }
+        if (dto.getDireccionDestino() != null) {
+            ruta.setDireccionDestino(dto.getDireccionDestino());
+        }
+        if (dto.getLatitudOrigen() != null) {
+            ruta.setLatitudOrigen(dto.getLatitudOrigen());
+        }
+        if (dto.getLongitudOrigen() != null) {
+            ruta.setLongitudOrigen(dto.getLongitudOrigen());
+        }
+        if (dto.getLatitudDestino() != null) {
+            ruta.setLatitudDestino(dto.getLatitudDestino());
+        }
+        if (dto.getLongitudDestino() != null) {
+            ruta.setLongitudDestino(dto.getLongitudDestino());
+        }
+        Ruta updatedRuta = rutaRepository.save(ruta);
+        return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
     }
 
-    public Ruta setEstado(@NonNull UUID id, int estadoId) throws EntityNotFoundException {
-        Ruta ruta = findById(id);
-        EstadoRuta estado = estadoRutaService.findById(estadoId);
+    public RutaGetDTO setEstado(@NonNull UUID id, RutaEstadoDTO dto) throws EntityNotFoundException {
+        Ruta ruta = rutaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No existe ruta con el id: " + id)
+        );
+        EstadoRuta estado = EstadoRuta.valueOf(dto.getEstado().toUpperCase());
         ruta.setEstado(estado);
-        return save(ruta);
+        Ruta updatedRuta = rutaRepository.save(ruta);
+        return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
     }
 
-    public Tramo addTramo(@NonNull UUID id, int orden, int tipoId, double latitudOrigen, double longitudOrigen,
-            double latitudDestino, double longitudDestino, String descripcionOrigen, String descripcionDestino,
-            UUID depositoOrigenId, UUID depositoDestinoId)
-            throws DuplicateTramoException, EntityNotFoundException, IllegalStateException {
-        Ruta ruta = findById(id);
-        Tramo tramo = tramoService.createTramoNoSave(ruta, orden, tipoId, latitudOrigen, longitudOrigen,
-                latitudDestino, longitudDestino, descripcionOrigen, descripcionDestino, depositoOrigenId,
-                depositoDestinoId);
-
-        ruta.addTramo(tramo);
-        tramoService.save(tramo); // guardarlo despues de agregarlo para que pasen las validaciones
-        return tramo;
-    }
-
-    @EventListener
-    public void onTramoIniciado(TramoIniciadoEvent event) {
-        Tramo tramo = event.getTramo();
-        Ruta ruta = tramo.getRuta();
-        if (ruta.esPrimerTramo(tramo)) {
-            try {
-                EstadoRuta enCurso = estadoRutaService.findByNombre("EN_CURSO");
-                ruta.setEstado(enCurso);
-                save(ruta);
-            } catch (EntityNotFoundException e) {
-                // loguear el error
-                System.err.println("No se encontro el estado 'EN_CURSO' para la ruta");
-            }
-        }
-    }
-
-    @EventListener
-    public void onTramoFinalizado(TramoFinalizadoEvent event) {
-        Tramo tramo = event.getTramo();
-        Ruta ruta = tramo.getRuta();
-        if (ruta.esUltimoTramo(tramo)) {
-            try {
-                EstadoRuta finalizado = estadoRutaService.findByNombre("FINALIZADA");
-                ruta.finalizarRuta(finalizado);
-                save(ruta);
-            } catch (EntityNotFoundException e) {
-                // loguear el error
-                System.err.println("No se encontro el estado 'FINALIZADA' para la ruta");
-            }
-        }
-    }
-
-    public void removeTramo(UUID rutaId, UUID tramoId) throws EntityNotFoundException {
-        Ruta ruta = findById(rutaId);
-        Tramo tramo = tramoService.findById(tramoId);
-        ruta.removeTramo(tramo);
-        tramoService.deleteById(tramoId);
+    public List<TramoGetDTO> findTramosInRutaById(@NonNull UUID id) throws EntityNotFoundException {
+        Ruta ruta = rutaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No existe ruta con el id: " + id)
+        );
+        return TramoMapper.INSTANCE.toDTO(ruta.getTramos());
     }
 }
+

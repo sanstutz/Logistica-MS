@@ -38,14 +38,8 @@ public class SolicitudService {
     private ContenedorService contenedorService;
     @Autowired
     private EstadoSolicitudHistorialService estadoSolicitudHistorialService;
-
-    private final RestClient restClient;
-
     @Autowired
-    public SolicitudService(RestClient.Builder restClientBuilder,
-                            @Value("${rutas-service.url}") String rutasServiceUrl) {
-        this.restClient = restClientBuilder.baseUrl(rutasServiceUrl).build();
-    }
+    private RestClient restRutasService;
 
     public List<SolicitudDTO> findAll() {
         return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitudRepository.findAll());
@@ -67,41 +61,6 @@ public class SolicitudService {
         solicitud.setEstado(EstadoSolicitudEnum.BORRADOR);
         solicitud.setNumeroSerial(UUID.randomUUID());
         Solicitud saved = solicitudRepository.save(solicitud);
-
-        RutaPostDTO rutaPost = new RutaPostDTO(
-                saved.getId().toString(),
-                dto.getOrigenDireccion(),
-                dto.getDestinoDireccion(),
-                dto.getOrigenLat(),
-                dto.getOrigenLng(),
-                dto.getDestinoLat(),
-                dto.getDestinoLng()
-        );
-
-        try {
-            // Llamamos a POST /api/rutas (del RutaController)
-            log.info("Llamando a Ms-Rutas POST /api/rutas para solicitud: " + saved.getId());
-            RutaGetDTO rutaRespuesta = restClient.post()
-                    .uri("/api/rutas")
-                    .body(rutaPost)
-                    .retrieve()
-                    .body(RutaGetDTO.class);
-
-            // Guardamos los datos de la respuesta en nuestra Solicitud
-            if (rutaRespuesta != null) {
-                log.info("Ruta creada en Ms-Rutas con ID: " + rutaRespuesta.getId());
-                saved.setRutaId(rutaRespuesta.getId());
-                if (rutaRespuesta.getCostoEstimado() != null) {
-                    saved.setCostoEstimado(rutaRespuesta.getCostoEstimado().doubleValue());
-                }
-                saved.setTiempoEstimadoMin(rutaRespuesta.getTiempoEstimado());
-            }
-
-        } catch (Exception e) {
-            log.error("Error al crear la ruta tentativa en Ms-Rutas: " + e.getMessage());
-            // Manejar el error, ¿quizás devolver null o lanzar una excepción?
-            // Por ahora, continuamos sin la ruta.
-        }
 
         Contenedor contenedor = contenedorService.createContenedor(new ContenedorCreacionDTO(
                 saved,
@@ -201,7 +160,7 @@ public class SolicitudService {
             log.info("Llamando a Ms-Rutas GET /api/rutas/" + solicitud.getRutaId());
             // Llamamos a GET /api/rutas/{id} (del RutaController)
             // Usamos Map.class para una respuesta genérica, ya que RutaDetalleGetDTO es muy complejo
-            Map<String, Object> rutaRespuesta = restClient.get()
+            Map rutaRespuesta = restRutasService.get()
                     .uri("/api/rutas/" + solicitud.getRutaId().toString())
                     .retrieve()
                     .body(Map.class);

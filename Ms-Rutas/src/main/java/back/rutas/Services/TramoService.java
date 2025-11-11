@@ -1,21 +1,24 @@
 package back.rutas.Services;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
-import java.util.List;
 import java.util.UUID;
 
+import back.rutas.DTOs.DistanciaGetDTO;
+import back.rutas.DTOs.Tramo.TramoCamionPatchDTO;
+import back.rutas.DTOs.Tramo.TramoDetalleDTO;
+import back.rutas.DTOs.Tramo.TramoGetDTO;
+import back.rutas.DTOs.Tramo.TramoPostDTO;
+import back.rutas.Mappers.Tramo.TramoMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityNotFoundException;
 import back.rutas.DTOs.DistanciaDTO;
-import back.rutas.Events.TramoFinalizadoEvent;
-import back.rutas.Events.TramoIniciadoEvent;
-import back.rutas.Exceptions.IllegalTramoStateException;
 import back.rutas.Models.EstadoTramo;
 import back.rutas.Models.Ruta;
-import back.rutas.Models.TipoTramo;
 import back.rutas.Models.Tramo;
 import back.rutas.Repositories.TramoRepository;
 
@@ -23,9 +26,6 @@ import back.rutas.Repositories.TramoRepository;
 public class TramoService {
     @Autowired
     private TramoRepository tramoRepository;
-
-    @Autowired
-    private TipoTramoService tipoTramoService;
 
     @Autowired
     private EstadoTramoService estadoTramoService;
@@ -36,12 +36,12 @@ public class TramoService {
     @Autowired
     private GeoService geoService;
 
-    public List<Tramo> findAll() {
-        return tramoRepository.findAll();
-    }
 
-    public Tramo findById(@NonNull UUID id) throws EntityNotFoundException {
-        return tramoRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No se encontro tramo con ese id"));
+    public TramoDetalleDTO findById(@NonNull UUID id) throws EntityNotFoundException {
+        Tramo tramo = tramoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No se encontro tramo con ese id"));
+
+        return TramoMapper.INSTANCE.toDetalleDTO(tramo);
     }
 
     public Tramo save(@NonNull Tramo tramo) {
@@ -49,83 +49,83 @@ public class TramoService {
     }
 
     public void deleteById(@NonNull UUID id) {
-        tramoRepository.deleteById(id);
+        Tramo tramo = tramoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No se encontro tramo con ese id"));
+        tramoRepository.delete(tramo);
     }
 
     // no lo guarda porque los tramos cuando se crean se agregan a una ruta, y si no pasa la validacion se debe descartar sin persistir
     // lo guarda el rutaService luego de que pase las validaciones
-    public Tramo createTramoNoSave(Ruta ruta, int orden, int tipoId, double latitudOrigen, double longitudOrigen,
-            double latitudDestino, double longitudDestino, String descripcionOrigen, String descripcionDestino,
-            UUID depositoOrigenId, UUID depositoDestinoId) throws IllegalStateException, EntityNotFoundException {
-        TipoTramo tipo = tipoTramoService.findById(tipoId);
-        try {
-            EstadoTramo estado = estadoTramoService.findByNombre("PLANIFICADO");
-            
-            String origen = latitudOrigen + "," + longitudOrigen;
-            String destino = latitudDestino + "," + longitudDestino;
-            DistanciaDTO distancia = geoService.calcularDistancia(origen, destino);
+    public Tramo createTramo(TramoPostDTO dto) throws Exception {
 
-            Tramo tramo = new Tramo(ruta, orden, tipo, estado, latitudOrigen, longitudOrigen, latitudDestino,
-                    longitudDestino,
-                    descripcionOrigen, descripcionDestino, distancia.getDuracion(), depositoOrigenId, depositoDestinoId);
-            return tramo;
-        } catch (EntityNotFoundException e) {
-            throw new IllegalStateException("No se encontro el estado 'PLANIFICADO' para el tramo");
+
+        DistanciaGetDTO distanciaGetDTO = new DistanciaGetDTO();
+        distanciaGetDTO.setDestinoLat(dto.getLatitudDestino());
+        distanciaGetDTO.setDestinoLon(dto.getLongitudDestino());
+        distanciaGetDTO.setOrigenLat(dto.getLatitudOrigen());
+        distanciaGetDTO.setOrigenLon(dto.getLongitudOrigen());
+
+
+        // Calculo distancia y duración estimadas usando el servicio de geolocalización
+        DistanciaDTO distancia = geoService.calcularDistancia(distanciaGetDTO);
+
+        // Construyo el tramo usando los datos del DTO
+        Tramo tramo = new Tramo();
+        tramo.setRuta(dto.getRuta());
+        tramo.setOrden(dto.getOrden());
+        tramo.setTipo(dto.getTipo());
+        tramo.setLatitudOrigen(dto.getLatitudOrigen());
+        tramo.setLongitudOrigen(dto.getLongitudOrigen());
+        tramo.setLatitudDestino(dto.getLatitudDestino());
+        tramo.setDescripcionOrigen(dto.getDescripcionOrigen());
+        tramo.setDescripcionDestino(dto.getDescripcionDestino());
+        tramo.setLongitudDestino(dto.getLongitudDestino());
+        tramo.setDistancia(distancia.getKilometros());
+
+        if (dto.getDepositoOrigenId() != null) {
+            tramo.setDepositoOrigenId(dto.getDepositoOrigenId());
         }
-        catch (Exception e) {
-            throw new IllegalStateException("Error al calcular la distancia entre los puntos del tramo: " + e.getMessage());
+        if (dto.getDepositoDestinoId() != null) {
+            tramo.setDepositoDestinoId(dto.getDepositoDestinoId());
         }
+        LocalDateTime fechaEstimadaInicio = LocalDateTime.now().plusDays(dto.getOrden() - 1);
+        tramo.setFechaEstimadaInicio(fechaEstimadaInicio.toLocalDate());
+        LocalDateTime fechaEstimadaFin = fechaEstimadaInicio.plusMinutes(distancia.getDuracion());
+        tramo.setFechaEstimadaFin(fechaEstimadaFin.toLocalDate());
+
+        tramo.setEstado(EstadoTramo.PENDIENTE);
+
+        return tramo;
     }
 
-    public Tramo updateTramoEstado(@NonNull UUID id, int estadoId) throws EntityNotFoundException {
-        Tramo tramo = findById(id);
-        EstadoTramo estado = estadoTramoService.findById(estadoId);
-        tramo.setEstado(estado);
-        return save(tramo);
+
+    public TramoGetDTO asignarCamionToTramo(@NonNull UUID id, @NonNull TramoCamionPatchDTO dto){
+        Tramo tramo = tramoRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro tramo con ese id")
+        );
+        // Verificar si el camion existe en el servicio de rutas
+        tramo.setCamionId(dto.getCamionId());
+        tramo = tramoRepository.save(tramo);
+        return TramoMapper.INSTANCE.toDTO(tramo);
     }
 
-    public Tramo asignarCamionToTramo(@NonNull UUID id, @NonNull UUID camionId) throws EntityNotFoundException, IllegalStateException {
-        Tramo tramo = findById(id);
-        try {
-            EstadoTramo asignado = estadoTramoService.findByNombre("ASIGNADO");
-            tramo.asignarCamion(camionId, asignado);
-            return save(tramo);
-        }
-        catch (EntityNotFoundException e) {
-            throw new IllegalStateException("No se encontro el estado 'ASIGNADO' para el tramo");
-        }
+    public TramoGetDTO iniciarTramo(@NonNull UUID id)  {
+        Tramo tramo = tramoRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro tramo con ese id")
+        );
+        tramo.setFechaRealInicio(LocalDate.now());
+        tramo.setEstado(EstadoTramo.INICIADO);
+        tramo = tramoRepository.save(tramo);
+        return TramoMapper.INSTANCE.toDTO(tramo);
     }
 
-    public Tramo iniciarTramo(@NonNull UUID id) throws EntityNotFoundException, IllegalStateException, IllegalTramoStateException {
-        Tramo tramo = findById(id);
-        try {
-            EstadoTramo estado = estadoTramoService.findByNombre("EN_CURSO");
-            tramo.iniciarTramo(new Date(), estado);
-            eventPublisher.publishEvent(new TramoIniciadoEvent(this, tramo));
-            return save(tramo);
-        }
-        catch (EntityNotFoundException e) {
-            throw new IllegalStateException("No se encontro el estado 'EN_CURSO' para el tramo");
-        }
-    }
-
-    public Tramo finalizarTramo(@NonNull UUID id) throws EntityNotFoundException, IllegalStateException, IllegalTramoStateException {
-        Tramo tramo = findById(id);
-        try {
-            EstadoTramo estado = estadoTramoService.findByNombre("FINALIZADO");
-            Date ahora = new Date();
-            tramo.finalizarTramo(ahora, estado);
-            eventPublisher.publishEvent(new TramoFinalizadoEvent(this, tramo));
-            return save(tramo);
-        }
-        catch (EntityNotFoundException e) {
-            throw new IllegalStateException("No se encontro el estado 'FINALIZADO' para el tramo");
-        }
-    }
-
-    public void eliminarTramo(@NonNull UUID id) throws EntityNotFoundException, IllegalStateException {
-        Tramo tramo = findById(id);
-        tramo.getRuta().removeTramo(tramo);
-        deleteById(id);
+    public TramoGetDTO finalizarTramo(@NonNull UUID id) {
+        Tramo tramo = tramoRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro tramo con ese id")
+        );
+        tramo.setFechaRealFin(LocalDate.now());
+        tramo.setEstado(EstadoTramo.FINALIZADO);
+        tramo = tramoRepository.save(tramo);
+        return TramoMapper.INSTANCE.toDTO(tramo);
     }
 }

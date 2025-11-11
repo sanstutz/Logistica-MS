@@ -1,11 +1,9 @@
 package back.rutas.Models;
 
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
-import back.rutas.Exceptions.DuplicateTramoException;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -27,44 +25,44 @@ public class Ruta {
     private UUID solicitudId;
 
     @Column(name = "cantidad_tramos", nullable = false)
-    private int cantidadTramos;
+    private Integer cantidadTramos;
     
     @Column(name = "cantidad_depositos")
-    private int cantidadDepositos;
+    private Integer cantidadDepositos;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "estado_id", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado")
     private EstadoRuta estado;
 
     @Column(name = "origen_direccion")
     private String direccionOrigen;
 
     @Column(name = "origen_lat")
-    private double latitudOrigen;
+    private Double latitudOrigen;
 
     @Column(name = "origen_lng")
-    private double longitudOrigen;
+    private Double longitudOrigen;
 
     @Column(name = "destino_direccion")
     private String direccionDestino;
 
     @Column(name = "destino_lat")
-    private double latitudDestino;
+    private Double latitudDestino;
 
     @Column(name = "destino_lng")
-    private double longitudDestino;
+    private Double longitudDestino;
 
     @Column(name = "tiempo_estimado_min")
-    private int tiempoEstimado;
+    private Integer tiempoEstimado;
 
     @Column(name = "costo_estimado")
-    private BigDecimal costoEstimado;
+    private Double costoEstimado;
 
     @Column(name = "tiempo_real_min")
-    private int tiempoReal;
+    private Integer tiempoReal;
 
     @Column(name = "costo_real")
-    private BigDecimal costoReal;
+    private Double costoReal;
 
     @OneToMany(mappedBy = "ruta", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Tramo> tramos;
@@ -84,37 +82,8 @@ public class Ruta {
         // calcular con los tramos
         this.tiempoEstimado = 0;
         this.tiempoReal = 0;
-        this.costoEstimado = new BigDecimal(0);
-        this.costoReal = new BigDecimal(0);
-    }
-
-    public void addTramo(Tramo tramo) throws DuplicateTramoException {
-        if (!validarTramo(tramo)) {
-            throw new DuplicateTramoException("No se puede agregar ese tipo de tramo a la ruta");
-        }
-        tramos.add(Math.min(tramo.getOrden() - 1, tramos.size()), tramo); // lo añade en su posicion de ser posible, sino al final
-        cantidadTramos = tramos.size();
-        cantidadDepositos += tramo.getCantidadDepositos();
-        costoEstimado.add(tramo.getCostoAproximado());
-        costoReal.add(tramo.getCostoReal());
-        tiempoEstimado += tramo.getTiempoEstimado();
-        tiempoReal += tramo.getTiempoReal();
-    }
-
-    public void removeTramo(Tramo tramo) throws EntityNotFoundException, IllegalStateException {
-        if (estado.esEnCurso()) {
-            throw new IllegalStateException("No se pueden eliminar tramos de una ruta en curso");
-        }
-        boolean estaba = tramos.remove(tramo);
-        if (!estaba) {
-            throw new EntityNotFoundException("La ruta no contenia ese tramo");
-        }
-        cantidadTramos = tramos.size();
-        cantidadDepositos -= tramo.getCantidadDepositos();
-        costoEstimado.subtract(tramo.getCostoAproximado());
-        costoReal.subtract(tramo.getCostoReal());
-        tiempoEstimado -= tramo.getTiempoEstimado();
-        tiempoReal -= tramo.getTiempoReal();
+        this.costoEstimado = 0.0;
+        this.costoReal = 0.0;
     }
 
     public boolean esPrimerTramo(Tramo tramo) {
@@ -129,7 +98,7 @@ public class Ruta {
         this.estado = finalizado;
         for (Tramo tramo : tramos) {
             tiempoReal += tramo.getTiempoReal();
-            costoReal = costoReal.add(tramo.getCostoReal());
+            costoReal = tramo.getCostoReal();
         }
     }
 

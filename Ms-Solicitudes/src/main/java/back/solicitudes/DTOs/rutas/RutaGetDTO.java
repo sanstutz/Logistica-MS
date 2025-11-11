@@ -13,7 +13,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class RutaGetDTO {
     private UUID id;
-    private UUID solicitudId;
     private int cantidadTramos;
     private int cantidadDepositos;
     // No necesitamos el EstadoRutaDTO aquí, simplifica la deserialización

@@ -1,4 +1,4 @@
-package back.rutas.DTOs.Ruta;
+package back.rutas.DTOs;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class RutaEstadoPatchDto {
-    private int id;
+public class GetCoordenadasDTO {
+    private String direccion;
 }
-

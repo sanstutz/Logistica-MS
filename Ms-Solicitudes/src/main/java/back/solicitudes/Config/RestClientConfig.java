@@ -15,7 +15,9 @@ public class RestClientConfig {
     }
 
     @Bean
-    public RestClient.Builder restClientBuilder() {
-        return RestClient.builder();
+    public RestClient restRutasService(@Value("${rutas-service.url}") String baseUrl){
+        return RestClient.builder()
+                .baseUrl(baseUrl)
+                .build();
     }
 }
