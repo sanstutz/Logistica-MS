@@ -3,7 +3,6 @@ package back.tarifas.mstarifas.models;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -30,34 +29,34 @@ public class CalculoCosto {
     private TipoCalculo tipoCalculo;
 
     @Column(name = "distancia_total_km")
-    private double distanciaTotalKm;
+    private Double distanciaTotalKm;
 
     @Column(name = "peso_contenedor_kg")
-    private double pesoContenedorKg;
+    private Double pesoContenedorKg;
 
     @Column(name = "volumen_contenedor_m3")
-    private double volumenContenedorM3;
+    private Double volumenContenedorM3;
 
     @Column(name = "costo_km_base")
-    private BigDecimal costoKmBase;
+    private Double costoKmBase;
 
     @Column(name = "costo_por_km_camion")
-    private BigDecimal costoPorKmCamion;
+    private Double costoPorKmCamion;
 
     @Column(name = "consumo_combustible_total_litros")
-    private double consumoCombustibleTotalLitros;
+    private Double consumoCombustibleTotalLitros;
 
     @Column(name = "valor_litro_combustible")
-    private BigDecimal valorLitroCombustible;
+    private Double valorLitroCombustible;
 
     @Column(name = "costo_combustible_total")
-    private BigDecimal costoCombustibleTotal;
+    private Double costoCombustibleTotal;
 
     @Column(name = "costo_estadia_total")
-    private BigDecimal costoEstadiaTotal;
+    private Double costoEstadiaTotal;
 
     @Column(name = "costo_total")
-    private BigDecimal costoTotal;
+    private Double costoTotal;
 
     @Column(columnDefinition = "text")
     private String detalle;
@@ -65,26 +64,5 @@ public class CalculoCosto {
     @Column(name = "fecha_calculo")
     private LocalDateTime fechaCalculo;
 
-    public CalculoCosto(UUID solicitudId, UUID rutaId, TipoCalculo tipoCalculo, double distanciaTotalKm,
-            double pesoContenedorKg, double volumenContenedorM3, BigDecimal costoKmBase, BigDecimal costoPorKmCamion,
-            double consumoCombustibleTotalLitros, BigDecimal valorLitroCombustible, BigDecimal costoEstadiaTotal,
-            String detalle, LocalDateTime fechaCalculo) {
-        this.solicitudId = solicitudId;
-        this.rutaId = rutaId;
-        this.tipoCalculo = tipoCalculo;
-        this.distanciaTotalKm = distanciaTotalKm;
-        this.pesoContenedorKg = pesoContenedorKg;
-        this.volumenContenedorM3 = volumenContenedorM3;
-        this.costoKmBase = costoKmBase;
-        this.costoPorKmCamion = costoPorKmCamion;
-        this.consumoCombustibleTotalLitros = consumoCombustibleTotalLitros;
-        this.valorLitroCombustible = valorLitroCombustible;
-        this.costoCombustibleTotal = valorLitroCombustible.multiply(BigDecimal.valueOf(consumoCombustibleTotalLitros));
-        this.costoEstadiaTotal = costoEstadiaTotal;
-        this.costoTotal = costoEstadiaTotal.add(costoCombustibleTotal)
-                .add((tipoCalculo == TipoCalculo.ESTIMADO ? costoKmBase : costoPorKmCamion)
-                        .multiply(BigDecimal.valueOf(distanciaTotalKm)));
-        this.detalle = detalle;
-        this.fechaCalculo = fechaCalculo;
-    }
 }
+

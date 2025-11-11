@@ -63,10 +63,7 @@ public class RutaService {
         // }
 
         // Guardar en la base
-        Ruta savedRuta = rutaRepository.save(nuevaRuta);
-
-        // Devolver la entidad (para manipular tramos luego)
-        return savedRuta;
+        return rutaRepository.save(nuevaRuta);
     }
 
     public RutaGetDTO createRuta(RutaPostDTO dto) {
@@ -90,9 +87,9 @@ public class RutaService {
     @Transactional
     public void deleteById(@NonNull UUID id) {
         Ruta ruta = rutaRepository.findById(id)
-            .orElseThrow(
-                    () -> new EntityNotFoundException("No existe ruta con el id: " + id)
-            );
+                .orElseThrow(
+                        () -> new EntityNotFoundException("No existe ruta con el id: " + id)
+                );
         rutaRepository.delete(ruta);
     }
 
@@ -147,12 +144,14 @@ public class RutaService {
         return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
     }
 
+
     public List<TramoGetDTO> findTramosInRutaById(@NonNull UUID id) throws EntityNotFoundException {
         Ruta ruta = rutaRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No existe ruta con el id: " + id)
         );
         return TramoMapper.INSTANCE.toDTO(ruta.getTramos());
     }
+
 
     public List<RutaTentativaDTO> generarRutasTentativas(
             GetRutasTentativasDTO dto
@@ -161,7 +160,8 @@ public class RutaService {
         ResponseEntity<List<Deposito>> response = restClientDepositos.get()
                 .uri("/api/depositos/disponibles")
                 .retrieve()
-                .toEntity(new ParameterizedTypeReference<List<Deposito>>() {});
+                .toEntity(new ParameterizedTypeReference<>() {
+                });
 
         List<Deposito> depositosDisponibles = response.getBody();
 
@@ -193,6 +193,7 @@ public class RutaService {
         // Paso 4. Para cada punto intermedio, obtener los 3 depósitos más cercanos
         List<List<Deposito>> candidatosPorPunto = new ArrayList<>();
         for (Punto intermedio : puntosIntermedios) {
+            assert depositosDisponibles != null;
             List<Deposito> cercanos = depositosDisponibles.stream()
                     .sorted(Comparator.comparingDouble(d ->
                             geoService.calcularDistancia(
@@ -216,7 +217,8 @@ public class RutaService {
                     puntosRuta.add(new Punto(dep.getLatitud(), dep.getLongitud(), dep.getNombre()));
                 } else {
                     // si no hay suficientes depósitos, repetir el más cercano
-                    puntosRuta.add(new Punto(lista.get(0).getLatitud(), lista.get(0).getLongitud(), lista.get(0).getNombre()));
+                    puntosRuta.add(new Punto(lista.getFirst().getLatitud(), lista.getFirst().getLongitud(),
+                            lista.getFirst().getNombre()));
                 }
             }
 
@@ -234,7 +236,6 @@ public class RutaService {
             ));
 
             List<Tramo> tramos = new ArrayList<>();
-            boolean rutaValida = true;
 
             for (int j = 0; j < puntosRuta.size() - 1; j++) {
                 DistanciaDTO d = geoService.calcularDistancia(new DistanciaGetDTO(
@@ -263,9 +264,53 @@ public class RutaService {
             rutas.add(ruta);
         }
 
-         List<RutaTentativaDTO> rutasDTO = new ArrayList<>();
-        return rutasDTO;
+        List<RutaTentativaDTO> rutasDTO = new ArrayList<>();
+        for (Ruta ruta : rutas) {
+            List<TramoTentativoGetDTO> tramosDTO = new ArrayList<>();
+            double distanciaTotal = 0;
+            double duracionTotalRuta = 0;
 
+            for (Tramo tramo : ruta.getTramos()) {
+                DistanciaDTO d = geoService.calcularDistancia(new DistanciaGetDTO(
+                        tramo.getLatitudOrigen(),
+                        tramo.getLongitudOrigen(),
+                        tramo.getLatitudDestino(),
+                        tramo.getLongitudDestino()
+                ));
+                distanciaTotal += d.getKilometros();
+                duracionTotalRuta += d.getDuracion();
+
+                TramoTentativoGetDTO tramoDTO = TramoTentativoGetDTO.builder()
+                        .origenDescripcion(tramo.getDescripcionOrigen())
+                        .destinoDescripcion(tramo.getDescripcionDestino())
+                        .latitudOrigen(tramo.getLatitudOrigen())
+                        .longitudOrigen(tramo.getLongitudOrigen())
+                        .latitudDestino(tramo.getLatitudDestino())
+                        .longitudDestino(tramo.getLongitudDestino())
+                        .tipoTramo(tramo.getTipo())
+                        .estadoTramo(tramo.getEstado())
+                        .distanciaEstimada(d.getKilometros())
+                        .duracionEstimada(d.getDuracion())
+                        .build();
+                tramosDTO.add(tramoDTO);
+            }
+
+            double costoEstimado = distanciaTotal * 0.5; // Ejemplo: $0.5 por km
+
+            RutaTentativaDTO rutaDTO = RutaTentativaDTO.builder()
+                    .solicitudId(ruta.getSolicitudId())
+                    .cantidadTramos(ruta.getTramos().size())
+                    .cantidadDepositos(ruta.getTramos().size() - 1)
+                    .distanciaTotalKm(distanciaTotal)
+                    .duracionTotalMin((int) duracionTotalRuta)
+                    .costoEstimadoTotal(costoEstimado)
+                    .tramos(tramosDTO)
+                    .build();
+
+            rutasDTO.add(rutaDTO);
+        }
+        return rutasDTO;
     }
 }
+
 

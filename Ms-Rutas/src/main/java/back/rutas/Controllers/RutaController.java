@@ -48,8 +48,8 @@ public class RutaController {
 
     @PatchMapping("/{id}")
     public ResponseEntity<RutaGetDTO> updatePartial(@PathVariable UUID id,
-                                                    @Valid @RequestBody RutaPostDTO data) {
-        return ResponseEntity.ok(rutaService.update(id, data));
+                                                    @Valid @RequestBody RutaPatchDTO data) {
+        return ResponseEntity.ok(rutaService.partialUpdate(id, data));
     }
 
     @PatchMapping("/{id}/estado")

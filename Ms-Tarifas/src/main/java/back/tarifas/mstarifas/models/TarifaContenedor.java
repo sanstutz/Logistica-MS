@@ -33,7 +33,7 @@ public class TarifaContenedor {
     private Double rangoPesoMax;
 
     @Column(name = "costo_km_base")
-    private BigDecimal costoKmBase;
+    private Double costoKmBase;
 
     @Column(name = "vigente_desde")
     private LocalDate vigenteDesde;

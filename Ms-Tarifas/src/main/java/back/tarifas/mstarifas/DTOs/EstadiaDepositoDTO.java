@@ -12,5 +12,4 @@ import lombok.NoArgsConstructor;
 public class EstadiaDepositoDTO {
     private UUID depositoId;
     private int diasEstadia;
-    
 }

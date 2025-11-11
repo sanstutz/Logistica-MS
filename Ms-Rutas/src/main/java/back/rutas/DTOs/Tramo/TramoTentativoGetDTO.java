@@ -1,5 +1,8 @@
 package back.rutas.DTOs.Tramo;
 
+import back.rutas.Models.EstadoRuta;
+import back.rutas.Models.EstadoTramo;
+import back.rutas.Models.TipoTramo;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,9 +26,9 @@ public class TramoTentativoGetDTO {
 
     private double longitudDestino;
 
-    private String tipoTramo;
+    private TipoTramo tipoTramo;
 
-    private String estadoTramo;
+    private EstadoTramo estadoTramo;
 
     private double distanciaEstimada;
 

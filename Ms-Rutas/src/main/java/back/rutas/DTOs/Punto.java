@@ -10,5 +10,5 @@ import lombok.NoArgsConstructor;
 public class Punto {
     double latitud;
     double longitud;
-    String descripcion; // dirección textual o nombre
+    String descripcion;
 }

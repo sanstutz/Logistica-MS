@@ -3,12 +3,11 @@ package back.tarifas.mstarifas.models;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
-@Table(name = "tarifa_camion")
+@Table(name = "tarifas_camiones")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,18 +21,24 @@ public class TarifaCamion {
     @Column(name = "camion_id", nullable = false)
     private UUID camionId;
 
-    @Column(name = "descripcion", nullable = false)
+    @Column(nullable = false, length = 100)
     private String descripcion;
 
     @Column(name = "costo_base_km", nullable = false)
-    private BigDecimal costoBaseKm;
+    private double costoBaseKm;
 
-    @Column(name = "multiplicador_capacidad")
-    private Double multiplicadorCapacidad;
+    @Column(name = "multiplicador_capacidad", nullable = false)
+    private double multiplicadorCapacidad;
 
-    @Column(name = "fecha_vigencia_desde")
+    @Column(name = "capacidad_volumen_max", nullable = false)
+    private double capacidadVolumenMax;
+
+    @Column(name = "capacidad_peso_max", nullable = false)
+    private double capacidadPesoMax;
+
+    @Column(name = "fecha_vigencia_desde", nullable = false)
     private LocalDate fechaVigenciaDesde;
 
-    @Column(name = "fecha_vigencia_hasta")
+    @Column(name = "fecha_vigencia_hasta", nullable = true)
     private LocalDate fechaVigenciaHasta;
 }

@@ -21,15 +21,11 @@ public class RutaTentativaDTO {
 
     private int cantidadDepositos;
 
-    /** Distancia total en kilómetros de la ruta */
     private double distanciaTotalKm;
 
-    /** Duración total estimada en minutos */
     private int duracionTotalMin;
 
-    /** Costo estimado total de la ruta (opcional según lógica de negocio) */
     private double costoEstimadoTotal;
 
-    /** Lista de tramos que componen esta ruta tentativa */
     private List<TramoTentativoGetDTO> tramos;
 }

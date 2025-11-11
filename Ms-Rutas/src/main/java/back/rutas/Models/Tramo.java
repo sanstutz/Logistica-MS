@@ -1,6 +1,7 @@
 package back.rutas.Models;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
@@ -69,16 +70,16 @@ public class Tramo {
     private Double costoReal;
 
     @Column(name = "fecha_estimada_inicio")
-    private LocalDate fechaEstimadaInicio;
+    private LocalDateTime fechaEstimadaInicio;
 
     @Column(name = "fecha_estimada_fin")
-    private LocalDate fechaEstimadaFin;
+    private LocalDateTime fechaEstimadaFin;
 
     @Column(name = "fecha_real_inicio")
-    private LocalDate fechaRealInicio;
+    private LocalDateTime fechaRealInicio;
 
     @Column(name = "fecha_real_fin")
-    private LocalDate fechaRealFin;
+    private LocalDateTime fechaRealFin;
 
     @Column(name = "camion_id")
     private UUID camionId;
@@ -94,7 +95,7 @@ public class Tramo {
         this.estado = estado;
     }
 
-    public void iniciarTramo(LocalDate fechaInicio, EstadoTramo estado) throws IllegalTramoStateException {
+    public void iniciarTramo(LocalDateTime fechaInicio, EstadoTramo estado) throws IllegalTramoStateException {
         if (this.estado != EstadoTramo.ASIGNADO) {
             throw new IllegalTramoStateException("El tramo debe tener un camion asignado para iniciar");
         }
@@ -102,13 +103,13 @@ public class Tramo {
         this.estado = estado;
     }
 
-    public void finalizarTramo(LocalDate fechaFin, EstadoTramo estado) throws IllegalTramoStateException {
+    public void finalizarTramo(LocalDateTime fechaFin, EstadoTramo estado) throws IllegalTramoStateException {
         if (this.estado != EstadoTramo.INICIADO) {
             throw new IllegalTramoStateException("El tramo debe estar en curso para finalizar");
         }
         this.fechaRealFin = fechaFin;
         this.estado = estado;
-        this.tiempoReal = (int) ChronoUnit.MINUTES.between(this.fechaRealInicio.atStartOfDay(), fechaFin.atStartOfDay());
+        this.tiempoReal = (int) ChronoUnit.MINUTES.between(this.fechaRealInicio, this.fechaRealFin);
         // this.costoReal = this.tiempoReal * COSTO_POR_MINUTO; // calcular costo real segun tiempo real y alguna tarifa
     }
 

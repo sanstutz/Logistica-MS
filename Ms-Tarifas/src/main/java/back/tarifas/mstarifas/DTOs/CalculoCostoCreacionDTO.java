@@ -21,6 +21,7 @@ public class CalculoCostoCreacionDTO {
     private double volumenContenedorM3;
     private double pesoContenedorKg;
     private double consumoPromedioLitro; // vacio si es estimado, del camion si es real
-    private List<EstadiaDepositoDTO> estadiasDepositos;
+    private int cantidadDepositos; // para calculo estimado simplificado (1 día por depósito)
+    private List<EstadiaDepositoDTO> estadiasDepositos; // para calculo real/total
     private String detalle;
 }

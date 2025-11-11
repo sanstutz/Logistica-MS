@@ -43,6 +43,7 @@ public class DepositoService {
     @Transactional
     public DepositoResponseDTO guardarDeposito(DepositoRequestDTO depositoRequestDTO) {
         Deposito deposito = depositoMapper.toEntity(depositoRequestDTO);
+        deposito.setEstado(EstadoDeposito.ACTIVO);
         Deposito depositoGuardado = depositoRepository.save(deposito);
         return depositoMapper.toResponseDTO(depositoGuardado);
     }
