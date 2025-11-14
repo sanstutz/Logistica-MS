@@ -328,18 +328,9 @@ public class RutaService {
         List<RutaTentativaDTO> rutasDTO = new ArrayList<>();
         for (Ruta ruta : rutas) {
             List<TramoTentativoGetDTO> tramosDTO = new ArrayList<>();
-            double distanciaTotal = 0;
-            double duracionTotalRuta = 0;
+            double distanciaAcumulada = 0.0;
 
             for (Tramo tramo : ruta.getTramos()) {
-                DistanciaDTO d = geoService.calcularDistancia(new DistanciaGetDTO(
-                        tramo.getLatitudOrigen(),
-                        tramo.getLongitudOrigen(),
-                        tramo.getLatitudDestino(),
-                        tramo.getLongitudDestino()));
-                distanciaTotal += d.getKilometros();
-                duracionTotalRuta += d.getDuracion();
-
                 TramoTentativoGetDTO tramoDTO = TramoTentativoGetDTO.builder()
                         .origenDescripcion(tramo.getDescripcionOrigen())
                         .destinoDescripcion(tramo.getDescripcionDestino())
@@ -349,9 +340,10 @@ public class RutaService {
                         .longitudDestino(tramo.getLongitudDestino())
                         .tipoTramo(tramo.getTipo())
                         .estadoTramo(tramo.getEstado())
-                        .distanciaEstimada(d.getKilometros())
-                        .duracionEstimada(d.getDuracion())
+                        .distanciaEstimada(tramo.getDistancia())
+                        .duracionEstimada(tramo.getTiempoEstimado())
                         .build();
+                distanciaAcumulada += tramo.getDistancia();
                 tramosDTO.add(tramoDTO);
             }
 
@@ -359,8 +351,8 @@ public class RutaService {
                     .solicitudId(ruta.getSolicitudId())
                     .cantidadTramos(ruta.getTramos().size())
                     .cantidadDepositos(ruta.getTramos().size() - 1)
-                    .distanciaTotalKm(distanciaTotal)
-                    .duracionTotalMin((int) duracionTotalRuta)
+                    .distanciaTotalKm(distanciaAcumulada)
+                    .duracionTotalMin(ruta.getTiempoEstimado())
                     .costoEstimadoTotal(ruta.getCostoEstimado())
                     .tramos(tramosDTO)
                     .build();

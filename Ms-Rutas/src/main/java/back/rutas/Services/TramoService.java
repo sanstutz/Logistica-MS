@@ -91,17 +91,18 @@ public class TramoService {
         DistanciaDTO distancia = geoService.calcularDistancia(distanciaGetDTO);
 
         // Construyo el tramo usando los datos del DTO
-        Tramo tramo = new Tramo();
-        tramo.setRuta(dto.getRuta());
-        tramo.setOrden(dto.getOrden());
-        tramo.setTipo(dto.getTipo());
-        tramo.setLatitudOrigen(dto.getLatitudOrigen());
-        tramo.setLongitudOrigen(dto.getLongitudOrigen());
-        tramo.setLatitudDestino(dto.getLatitudDestino());
-        tramo.setDescripcionOrigen(dto.getDescripcionOrigen());
-        tramo.setDescripcionDestino(dto.getDescripcionDestino());
-        tramo.setLongitudDestino(dto.getLongitudDestino());
-        tramo.setDistancia(distancia.getKilometros());
+        Tramo tramo = Tramo.builder().
+            ruta(dto.getRuta())
+            .orden(dto.getOrden())
+            .tipo(dto.getTipo())
+            .latitudOrigen(dto.getLatitudOrigen())
+            .longitudOrigen(dto.getLongitudOrigen())
+            .latitudDestino(dto.getLatitudDestino())
+            .longitudDestino(dto.getLongitudDestino())
+            .descripcionOrigen(dto.getDescripcionOrigen())
+            .descripcionDestino(dto.getDescripcionDestino())
+            .distancia(distancia.getKilometros())
+            .build();
 
         if (dto.getDepositoOrigenId() != null) {
             tramo.setDepositoOrigenId(dto.getDepositoOrigenId());
