@@ -86,6 +86,45 @@ public class Ruta {
         this.costoReal = 0.0;
     }
 
+    public void addTramo(Tramo tramo) throws InvalidTramoException {
+        if (!validarTramo(tramo)) {
+            throw new InvalidTramoException("No se puede agregar ese tipo de tramo a la ruta");
+        }
+        tramos.add(Math.min(tramo.getOrden() - 1, tramos.size()), tramo); // lo añade en su posicion de ser posible, sino al final
+        cantidadTramos = tramos.size();
+        cantidadDepositos += tramo.getCantidadDepositos();
+        costoEstimado += tramo.getCostoAproximado();
+        costoReal += tramo.getCostoReal();
+        tiempoEstimado += tramo.getTiempoEstimado();
+        tiempoReal += tramo.getTiempoReal();
+    }
+
+    public void removeTramo(Tramo tramo) throws EntityNotFoundException {
+        boolean estaba = tramos.remove(tramo);
+        if (!estaba) {
+            throw new EntityNotFoundException("La ruta no contenia ese tramo");
+        }
+        cantidadTramos = tramos.size();
+        cantidadDepositos -= tramo.getCantidadDepositos();
+        costoEstimado -= tramo.getCostoAproximado();
+        costoReal -= tramo.getCostoReal();
+        tiempoEstimado -= tramo.getTiempoEstimado();
+        tiempoReal -= tramo.getTiempoReal();
+    }
+
+    // intenta aplicar todos los tramos, no tira excepcion si alguno falla, solo lo ignora
+    public void setTramos(List<Tramo> tramos) {
+        this.tramos.clear();
+        try {
+            for (Tramo tramo : tramos) {
+                addTramo(tramo);
+            }
+        }
+        catch (InvalidTramoException e) {
+            System.out.println("Tramo invalido al setar tramos: " + e.getMessage());
+        }
+    }
+
     public boolean esPrimerTramo(Tramo tramo) {
         return tramo.getOrden() == 1;
     }
@@ -98,7 +137,7 @@ public class Ruta {
         this.estado = finalizado;
         for (Tramo tramo : tramos) {
             tiempoReal += tramo.getTiempoReal();
-            costoReal = tramo.getCostoReal();
+            costoReal += tramo.getCostoReal();
         }
     }
 
@@ -117,5 +156,52 @@ public class Ruta {
 
     public boolean tengoTramoFinal() {
         return tramos.stream().anyMatch(tramo -> tramo.esDepositoDestino() || tramo.esOrigenDestino());
+    }
+
+    /*public List<EstadiaDepositoDTO> calcularEstadiasEnDepositosEstimada() {
+        // si tiene menos de 2 tramos no puede tener estadias en depositos
+        if (tramos.isEmpty() || tramos.size() < 2) {
+            return List.of();
+        }
+        List<EstadiaDepositoDTO> estadias = new ArrayList<>();
+        for (int i = 0; i < tramos.size(); i++) {
+            Tramo tramo = tramos.get(i);
+            if (tramo.esOrigenDeposito() || tramo.esDepositoDeposito()) {
+                Tramo tramoSiguiente = tramos.get(i + 1);
+                int duracion = Math.ceilDiv((int) Duration.between(tramo.getFechaEstimadaFin(), tramoSiguiente.getFechaEstimadaInicio()).toSeconds(),86400);
+                estadias.add(new EstadiaDepositoDTO(
+                        tramo.getDepositoDestinoId(),
+                        duracion
+                ));
+            }
+
+        }
+        return estadias;
+    }
+
+    public List<EstadiaDepositoDTO> calcularEstadiasEnDepositosReal() throws NullPointerException {
+        // si tiene menos de 2 tramos no puede tener estadias en depositos
+        if (tramos.isEmpty() || tramos.size() < 2) {
+            return List.of();
+        }
+        List<EstadiaDepositoDTO> estadias = new ArrayList<>();
+        for (int i = 0; i < tramos.size(); i++) {
+            Tramo tramo = tramos.get(i);
+            if (tramo.esOrigenDeposito() || tramo.esDepositoDeposito()) {
+                Tramo tramoSiguiente = tramos.get(i + 1);
+                int duracion = Math.ceilDiv((int) Duration.between(tramo.getFechaRealFin(), tramoSiguiente.getFechaRealInicio()).toSeconds(),86400);
+                estadias.add(new EstadiaDepositoDTO(
+                        tramo.getDepositoDestinoId(),
+                        duracion
+                ));
+            }
+        }
+        return estadias;
+    }*/
+
+    public class InvalidTramoException extends RuntimeException {
+        public InvalidTramoException(String message) {
+            super(message);
+        }
     }
 }

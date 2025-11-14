@@ -70,9 +70,7 @@ public class RutaController {
     }
 
     @GetMapping("/rutas-tentativas")
-    public ResponseEntity<List<RutaTentativaDTO>> findRutasTentativas(
-            @Valid @RequestBody GetRutasTentativasDTO data
-    ) {
+    public ResponseEntity<List<RutaTentativaDTO>> findRutasTentativas(@Valid @RequestBody GetRutasTentativasDTO data) {
 
         return ResponseEntity.ok(rutaService.generarRutasTentativas(data));
     }

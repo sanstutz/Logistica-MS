@@ -136,7 +136,7 @@ public class Tramo {
     }
 
     // Excepción personalizada interna
-    public static class IllegalTramoStateException extends Exception {
+    public static class IllegalTramoStateException extends RuntimeException {
         public IllegalTramoStateException(String message) {
             super(message);
         }
