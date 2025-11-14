@@ -1,5 +1,7 @@
 package back.tarifas.mstarifas.DTOs;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -26,14 +28,20 @@ public class CalculoCostoCreacionDTO {
     private List<TramoDTO> tramos;
     private String detalle;
 
+    @Schema(hidden = true)
+    @JsonIgnore
     public double getDistanciaTotalKm() {
         return tramos.stream().mapToDouble(TramoDTO::getDistanciaKm).sum();
     }
 
+    @Schema(hidden = true)
+    @JsonIgnore
     public int getCantidadDepositos() {
         return tramos.stream().filter(t -> t.getDepositoDestino() != null).toList().size();
     }
 
+    @Schema(hidden = true)
+    @JsonIgnore
     public double getConsumoTotalLitros() {
         return tramos.stream()
                 .mapToDouble(t -> t.getConsumoPromedioLitro() * t.getDistanciaKm())

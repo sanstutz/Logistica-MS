@@ -253,6 +253,8 @@ public class RutaService {
                         puntosRuta.get(j + 1).getLongitud()));
 
                 // Si un tramo supera las 8h, intentar subdividir
+                // Los tramos solo van entre depositos, no pueden ir a un punto arbitrario
+                /*
                 if (d.getDuracion() > 480) {
                     int subTramos = (int) Math.ceil(d.getDuracion() / 480.0);
                     for (int k = 0; k < subTramos; k++) {
@@ -267,7 +269,8 @@ public class RutaService {
                     }
                 } else {
                     tramos.add(tramoService.crearTramo(puntosRuta.get(j), puntosRuta.get(j + 1)));
-                }
+                }*/
+                tramos.add(tramoService.crearTramo(puntosRuta.get(j), puntosRuta.get(j + 1)));
             }
             ruta.setTramos(tramos);
             rutas.add(ruta);
