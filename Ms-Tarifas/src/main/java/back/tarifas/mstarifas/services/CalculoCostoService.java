@@ -2,6 +2,7 @@ package back.tarifas.mstarifas.services;
 
 import back.tarifas.mstarifas.DTOs.CalculoCostoCreacionDTO;
 import back.tarifas.mstarifas.DTOs.EstadiaDepositoDTO;
+import back.tarifas.mstarifas.DTOs.TramoDTO;
 import back.tarifas.mstarifas.Mappers.CalculoCostoMapper;
 import back.tarifas.mstarifas.models.CalculoCosto;
 import back.tarifas.mstarifas.models.TipoCalculo;
@@ -17,9 +18,6 @@ import java.util.UUID;
 public class CalculoCostoService {
     @Autowired
     private CalculoCostoRepository repository;
-
-    @Autowired
-    private CalculoCostoMapper mapper;
 
     @Autowired
     private TarifaContenedorService tarifaContenedorService;
@@ -59,13 +57,12 @@ public class CalculoCostoService {
         double consumoPromedio = configuracionService.obtenerConsumoPromedio();
         double valorLitroCombustible = configuracionService.obtenerPrecioCombustible();
 
-        double costoEstadiaTotal = calcularCostoEstadiasSimplificado(dto.getCantidadDepositos());
-
+        double costoEstadiaTotal = calcularCostoEstadiasSimplificado(dto.getCantidadDepositos()); // podria hacer el calculo real
 
         double consumoTotalLitros = consumoPromedio * dto.getDistanciaTotalKm();
         double costoCombustible = consumoTotalLitros * valorLitroCombustible;
 
-        double cargoGestion = calcularCargoGestion(dto.getCantidadDepositos() + 1);
+        double cargoGestion = calcularCargoGestion(dto.getTramos().size());
 
         double costoTotal =
                 (costoKmBase * dto.getDistanciaTotalKm()) +
@@ -95,24 +92,26 @@ public class CalculoCostoService {
     }
 
 
-    /* =====================================================
-     * CÁLCULO REAL / TOTAL
-     * ===================================================== */
     public CalculoCosto calculoTotal(CalculoCostoCreacionDTO dto) {
 
         // 1️⃣ Datos reales del camión y configuración
-        double costoKmCamion = tarifaCamionService.getCostoPorKm(dto.getCamionId(), dto.getVolumenContenedorM3());
         double valorLitroCombustible = configuracionService.obtenerPrecioCombustible();
+        // el costo es del camion mas caro
+        double costoKmCamion = dto.getTramos().stream()
+                                                .mapToDouble(t ->
+                                                    tarifaCamionService.getCostoPorKm(t.getCamionId(), dto.getVolumenContenedorM3(), dto.getPesoContenedorKg()))
+                                                .max().orElse(0.0);
+        
 
         // 2️⃣ Estadías reales
-        double costoEstadiaTotal = calcularCostoEstadia(dto.getEstadiasDepositos());
+        double costoEstadiaTotal = calcularCostoEstadia(dto.getTramos());
 
         // 3️⃣ Consumo real de combustible
-        double consumoTotalLitros = dto.getConsumoPromedioLitro() * dto.getDistanciaTotalKm();
+        double consumoTotalLitros = dto.getConsumoTotalLitros();
         double costoCombustible = consumoTotalLitros * valorLitroCombustible;
 
         // 4️⃣ Cargos fijos por tramo
-        double cargoGestion = calcularCargoGestion(dto.getCantidadTramos());
+        double cargoGestion = calcularCargoGestion(dto.getTramos().size());
 
         // 5️⃣ Costo final total
         double costoTotal =
@@ -122,30 +121,26 @@ public class CalculoCostoService {
                         cargoGestion;
 
         // 6️⃣ Crear y guardar registro
-        CalculoCosto calculo = new CalculoCosto(
-                dto.getSolicitudId(),
-                dto.getRutaId(),
-                TipoCalculo.TOTAL,
-                dto.getDistanciaTotalKm(),
-                dto.getPesoContenedorKg(),
-                dto.getVolumenContenedorM3(),
-                0.0, // costo base genérico no aplica
-                costoKmCamion,
-                consumoTotalLitros,
-                valorLitroCombustible,
-                costoEstadiaTotal,
-                "Cálculo real según datos de viaje",
-                LocalDateTime.now()
-        );
+        CalculoCosto calculo = CalculoCosto.builder()
+                .solicitudId(dto.getSolicitudId())
+                .rutaId(dto.getRutaId())
+                .tipoCalculo(TipoCalculo.TOTAL)
+                .distanciaTotalKm(dto.getDistanciaTotalKm())
+                .pesoContenedorKg(dto.getPesoContenedorKg())
+                .volumenContenedorM3(dto.getVolumenContenedorM3())
+                .costoKmBase(0.0) // costo base genérico no aplica
+                .costoPorKmCamion(costoKmCamion)
+                .consumoCombustibleTotalLitros(consumoTotalLitros)
+                .valorLitroCombustible(valorLitroCombustible)
+                .costoCombustibleTotal(costoCombustible)
+                .costoEstadiaTotal(costoEstadiaTotal)
+                .detalle("Cálculo real según datos de viaje")
+                .fechaCalculo(LocalDateTime.now())
+                .build();
 
         calculo.setCostoTotal(costoTotal);
         return save(calculo);
     }
-
-
-    /* =====================================================
-     * UTILIDADES
-     * ===================================================== */
 
     /** Estimado: asume 1 día por depósito */
     double calcularCostoEstadiasSimplificado(int cantidadDepositos) {
@@ -155,10 +150,11 @@ public class CalculoCostoService {
     }
 
     /** Real: suma (tarifa diaria × días de estadía) */
-    double calcularCostoEstadia(Iterable<EstadiaDepositoDTO> estadias) {
+    double calcularCostoEstadia(Iterable<TramoDTO> tramos) {
         double total = 0.0;
-        for (EstadiaDepositoDTO e : estadias) {
-            double tarifa = tarifaDepositoService.getCostoEstadiaDiaria(e.getDepositoId());
+        for (TramoDTO e : tramos) {
+            if (e.getDepositoDestino() == null) continue; // no hay estadía
+            double tarifa = tarifaDepositoService.getCostoEstadiaDiaria(e.getDepositoDestino());
             total += tarifa * e.getDiasEstadia();
         }
         return total;
@@ -167,7 +163,8 @@ public class CalculoCostoService {
     /** Cargo fijo por tramo (puede parametrizarse) */
     double calcularCargoGestion(int cantidadTramos) {
         if (cantidadTramos <= 0) return 0.0;
-        double cargoPorTramo = 1000.0; // valor fijo configurable
+        // double cargoPorTramo = 1000.0; // valor fijo configurable
+        double cargoPorTramo = configuracionService.obtenerCargoFijoPorTramo();
         return cargoPorTramo * cantidadTramos;
     }
 }

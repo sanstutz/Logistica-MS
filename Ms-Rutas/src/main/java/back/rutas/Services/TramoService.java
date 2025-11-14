@@ -61,8 +61,8 @@ public class TramoService {
 
         LocalDateTime fechaInicioEstimada = LocalDateTime.now();
         LocalDateTime fechaFinEstimada = fechaInicioEstimada.plusMinutes(distancia.getDuracion());
-        tramo.setFechaEstimadaInicio(fechaInicioEstimada.toLocalDate());
-        tramo.setFechaEstimadaFin(fechaFinEstimada.toLocalDate());
+        tramo.setFechaEstimadaInicio(fechaInicioEstimada);
+        tramo.setFechaEstimadaFin(fechaFinEstimada);
 
         TipoTramo tipo = TipoTramo.DEPOSITO_DEPOSITO;
         if (origen.getDescripcion().equalsIgnoreCase("Origen")) tipo = TipoTramo.ORIGEN_DEPOSITO;
@@ -114,9 +114,9 @@ public class TramoService {
             tramo.setDepositoDestinoId(dto.getDepositoDestinoId());
         }
         LocalDateTime fechaEstimadaInicio = LocalDateTime.now().plusDays(dto.getOrden() - 1);
-        tramo.setFechaEstimadaInicio(fechaEstimadaInicio.toLocalDate());
+        tramo.setFechaEstimadaInicio(fechaEstimadaInicio);
         LocalDateTime fechaEstimadaFin = fechaEstimadaInicio.plusMinutes(distancia.getDuracion());
-        tramo.setFechaEstimadaFin(fechaEstimadaFin.toLocalDate());
+        tramo.setFechaEstimadaFin(fechaEstimadaFin);
 
         tramo.setEstado(EstadoTramo.PENDIENTE);
 
@@ -138,7 +138,7 @@ public class TramoService {
         Tramo tramo = tramoRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No se encontro tramo con ese id")
         );
-        tramo.setFechaRealInicio(LocalDate.now());
+        tramo.setFechaRealInicio(LocalDateTime.now());
         tramo.setEstado(EstadoTramo.INICIADO);
         tramo = tramoRepository.save(tramo);
         return TramoMapper.INSTANCE.toDTO(tramo);
@@ -148,7 +148,7 @@ public class TramoService {
         Tramo tramo = tramoRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No se encontro tramo con ese id")
         );
-        tramo.setFechaRealFin(LocalDate.now());
+        tramo.setFechaRealFin(LocalDateTime.now());
         tramo.setEstado(EstadoTramo.FINALIZADO);
         tramo = tramoRepository.save(tramo);
         return TramoMapper.INSTANCE.toDTO(tramo);
