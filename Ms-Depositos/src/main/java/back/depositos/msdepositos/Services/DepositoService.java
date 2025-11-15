@@ -63,9 +63,10 @@ public class DepositoService {
         deposito.setEstado(EstadoDeposito.ACTIVO);
         Deposito depositoGuardado = depositoRepository.save(deposito);
         
+        // esto tiene que ir después de guardar el depósito para tener el ID
         HttpStatusCode status = crearTarifa(depositoGuardado.getId(), deposito.getCostoEstadiaDiaria());
         if (!status.is2xxSuccessful()) {
-            borrarDeposito(depositoGuardado.getId()); // no persistir depósito si falla la creación de tarifa
+            depositoRepository.deleteById(depositoGuardado.getId()); // no persistir depósito si falla la creación de tarifa
             throw new RuntimeException("Error al crear la tarifa para el depósito");
         }
         return depositoMapper.toResponseDTO(depositoGuardado);
@@ -75,22 +76,20 @@ public class DepositoService {
     public DepositoResponseDTO updateDeposito(UUID id, DepositoRequestDTO depositoRequestDTO) {
         Deposito deposito = depositoRepository.findById(id)
                 .orElseThrow(() -> new DepositoNotFoundException(id));
-        double costoAnterior = deposito.getCostoEstadiaDiaria();
-        depositoMapper.updateEntityFromDTO(depositoRequestDTO, deposito);
         
-        if (deposito.getCostoEstadiaDiaria() != costoAnterior) {
-            HttpStatusCode status = actualizarTarifa(deposito.getId(), deposito.getCostoEstadiaDiaria());
+        if (deposito.getCostoEstadiaDiaria() != depositoRequestDTO.getCostoEstadiaDiaria()) {
+            HttpStatusCode status = actualizarTarifa(deposito.getId(), depositoRequestDTO.getCostoEstadiaDiaria());
             if (status.isSameCodeAs(HttpStatus.NOT_FOUND)) {
-                status = crearTarifa(deposito.getId(), deposito.getCostoEstadiaDiaria());
+                status = crearTarifa(deposito.getId(), depositoRequestDTO.getCostoEstadiaDiaria());
             }
             if (!status.is2xxSuccessful()) {
                 throw new RuntimeException("Error al actualizar la tarifa para el depósito");
             }
         }
+        
+        depositoMapper.updateEntityFromDTO(depositoRequestDTO, deposito);
+        deposito.setCiudad(ciudadService.findById((depositoRequestDTO.getCiudadId())));
 
-        if (depositoRequestDTO.getCiudadId() != null) {
-            deposito.setCiudad(ciudadService.findById((depositoRequestDTO.getCiudadId())));
-        }
         Deposito depositoActualizado = depositoRepository.save(deposito);
         return depositoMapper.toResponseDTO(depositoActualizado);
     }
@@ -103,7 +102,8 @@ public class DepositoService {
         Deposito deposito = depositoRepository.findById(id).get();
         HttpStatusCode status = borrarTarifa(deposito.getId());
         if (!status.is2xxSuccessful()) {
-            throw new RuntimeException("Error al borrar la tarifa para el depósito");
+            // hacer un warning nomas
+            // throw new RuntimeException("Error al borrar la tarifa para el depósito");
         }
         depositoRepository.deleteById(id);
     }
@@ -140,7 +140,6 @@ public class DepositoService {
                 LocalDate.now().plusYears(1));
         try {
             return restClientTarifas.put()
-                    .uri("/{id}", id)
                     .body(dto)
                     .retrieve()
                     .toBodilessEntity()
@@ -160,7 +159,7 @@ public class DepositoService {
     private HttpStatusCode borrarTarifa(UUID id) {
         try {
             return restClientTarifas.delete()
-                    .uri("/{id}", id)
+                    .uri("/deposito/{id}", id)
                     .retrieve()
                     .toBodilessEntity()
                     .getStatusCode();

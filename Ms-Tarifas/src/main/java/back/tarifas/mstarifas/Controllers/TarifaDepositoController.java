@@ -54,7 +54,7 @@ public class TarifaDepositoController {
 
     // actualiza la tarifa vigente para un depósito
     @PutMapping
-    public ResponseEntity<TarifaDepositoDTO> update(@Valid @RequestBody TarifaDepositoCreacionDTO dto) {
+    public ResponseEntity<TarifaDepositoDTO> updateVigente(@Valid @RequestBody TarifaDepositoCreacionDTO dto) {
         TarifaDeposito datos = mapper.toEntity(dto);
         TarifaDeposito tarifa = service.findVigenteById(datos.getDepositoId());
         TarifaDeposito updated = service.update(tarifa.getId(), datos);
@@ -73,14 +73,22 @@ public class TarifaDepositoController {
         }
     }
 
-    // --- (Este estaba bien) ---
+    // elimina la tarifa vigente para un depósito
+    @DeleteMapping("/deposito/{id}")
+    public ResponseEntity<Void> deleteByDepositoId(@PathVariable UUID id) {
+        TarifaDeposito tarifa = service.findVigenteById(id);
+        service.delete(tarifa.getId());
+        return ResponseEntity.noContent().build();
+    }
+
+    // para una tarifa
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("borrar-todas")
+    @DeleteMapping("/borrar-todas")
     public ResponseEntity<Void> deleteAll() {
         service.deleteAll();
         return ResponseEntity.noContent().build();

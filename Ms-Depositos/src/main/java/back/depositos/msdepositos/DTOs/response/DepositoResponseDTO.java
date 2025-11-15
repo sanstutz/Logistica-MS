@@ -39,7 +39,7 @@ public class DepositoResponseDTO {
     private Double capacidad;
     
     @Schema(description = "Costo de estadía diaria", example = "1500.50")
-    private String costoEstadiaDiaria;
+    private double costoEstadiaDiaria;
 
     @Schema(description = "Estado", example = "Activo")
     private EstadoDeposito estado;

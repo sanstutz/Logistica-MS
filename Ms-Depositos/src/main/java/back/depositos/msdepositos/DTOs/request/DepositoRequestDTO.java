@@ -37,7 +37,7 @@ public class DepositoRequestDTO {
     private Double longitud;
 
     @NotNull(message = "El ID de la ciudad es obligatorio")
-    @Schema(description = "ID de la ciudad donde se ubica el depósito", example = "550e8400-e29b-41d4-a716-446655440000")
+    @Schema(description = "ID de la ciudad donde se ubica el depósito", example = "5ed6af9d-4fae-43bd-8deb-e3789cecdbc2")
     private UUID ciudadId;
 
     @Schema(description = "Capacidad en metros cúbicos", example = "1000.0")

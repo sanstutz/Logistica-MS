@@ -12,7 +12,6 @@ public class TarifaCamionDTO {
     private UUID camionId;
     private String descripcion;
     private BigDecimal costoBaseKm;
-    private Double multiplicadorCapacidad;
     private LocalDate fechaVigenciaDesde;
     private LocalDate fechaVigenciaHasta;
 }
