@@ -90,22 +90,6 @@ public class Ruta {
         this.costoReal = 0.0;
     }
 
-    public void addTramo(Tramo tramo) throws InvalidTramoException {
-        if (tramos == null) {
-            tramos = new java.util.ArrayList<>();
-        }
-        if (validarTramo(tramo).isPresent()) {
-            throw new InvalidTramoException("No se puede agregar el tramo a la ruta: " + validarTramo(tramo).get());
-        }
-        tramos.add(Math.min(tramo.getOrden() - 1, tramos.size()), tramo); // lo añade en su posicion de ser posible, sino al final
-        cantidadTramos = tramos.size();
-        cantidadDepositos += tramo.getCantidadDepositos();
-        /*costoEstimado += tramo.getCostoAproximado();
-        costoReal += tramo.getCostoReal();*/
-        tiempoEstimado += tramo.getTiempoEstimado();
-        tiempoReal += tramo.getTiempoReal();
-    }
-
     public void removeTramo(Tramo tramo) throws EntityNotFoundException {
         boolean estaba = tramos.remove(tramo);
         if (!estaba) {
