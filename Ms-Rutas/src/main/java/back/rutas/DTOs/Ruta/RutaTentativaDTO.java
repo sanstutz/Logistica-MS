@@ -1,4 +1,4 @@
-package back.rutas.DTOs;
+package back.rutas.DTOs.Ruta;
 
 import back.rutas.DTOs.Tramo.TramoTentativoGetDTO;
 import lombok.AllArgsConstructor;

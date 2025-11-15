@@ -2,6 +2,7 @@ package back.rutas.Models;
 
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -87,8 +88,11 @@ public class Ruta {
     }
 
     public void addTramo(Tramo tramo) throws InvalidTramoException {
-        if (!validarTramo(tramo)) {
-            throw new InvalidTramoException("No se puede agregar ese tipo de tramo a la ruta");
+        if (tramos == null) {
+            tramos = new java.util.ArrayList<>();
+        }
+        if (validarTramo(tramo).isPresent()) {
+            throw new InvalidTramoException("No se puede agregar el tramo a la ruta: " + validarTramo(tramo).get());
         }
         tramos.add(Math.min(tramo.getOrden() - 1, tramos.size()), tramo); // lo añade en su posicion de ser posible, sino al final
         cantidadTramos = tramos.size();
@@ -114,6 +118,9 @@ public class Ruta {
 
     // intenta aplicar todos los tramos, no tira excepcion si alguno falla, solo lo ignora
     public void setTramos(List<Tramo> tramos) {
+        if (this.tramos == null) {
+            this.tramos = new java.util.ArrayList<>();
+        }
         this.tramos.clear();
         try {
             for (Tramo tramo : tramos) {
@@ -130,6 +137,9 @@ public class Ruta {
     }
 
     public boolean esUltimoTramo(Tramo tramo) {
+        if (tramos == null) {
+            return false;
+        }
         return tramos.stream().allMatch(t -> t.getOrden() <= tramo.getOrden()); // los evalua por orden
     }
 
@@ -142,20 +152,32 @@ public class Ruta {
     }
 
     // no se pueden agregar dos tramos que incluyan origen o destino
-    public Boolean validarTramo(Tramo tramo) {
-        return !tramos.stream().anyMatch(t ->tramo.getOrden() == t.getOrden()) && // se repite orden
-        !(tengoTramoFinal() && esUltimoTramo(tramo)) && // ya hay tramo final y se quiere agregar otro posterior
-        !(tramo.esOrigenDestino() && (tramos.size() > 0 || tramo.getOrden() != 1)) && // es origen-destino y ya hay tramos o no es el primero
-        !(tramo.esOrigenDeposito() && (tramo.getOrden() != 1 || tengoTramoInicial())) && // dos origenes o es el origen y no es el primero
-        !(tramo.esDepositoDestino() && (tengoTramoFinal() || !esUltimoTramo(tramo))); // dos destinos o es destino y no es el ultimo
+    public Optional<String> validarTramo(Tramo tramo) {
+        if (tramos.stream().anyMatch(t ->tramo.getOrden() == t.getOrden()))
+            return Optional.of("Tramo con orden duplicado " + tramo.getOrden());
+        if (tengoTramoUnico())
+            return Optional.of("No se puede agregar otro tramo, ya existe un tramo unico origen-destino");
+        if (tengoTramoFinal() && esUltimoTramo(tramo))
+            return Optional.of("No se puede agregar otro tramo despues del tramo final");
+        if (tramo.esOrigenDestino() && (tramos.size() > 0 || tramo.getOrden() != 1))
+            return Optional.of("El tramo origen-destino debe ser el único tramo y tener orden 1");
+        if (tramo.esOrigenDeposito() && (tramo.getOrden() != 1 || tengoTramoInicial()))
+            return Optional.of("Solo puede haber un tramo origen y debe tener orden 1");
+        if (tramo.esDepositoDestino() && (tengoTramoFinal() || !esUltimoTramo(tramo)))
+            return Optional.of("Solo puede haber un tramo destino y debe ser el último tramo");
+        return Optional.empty();
+    }
+
+    public boolean tengoTramoUnico() {
+        return tramos.stream().anyMatch(tramo -> tramo.esOrigenDestino());
     }
 
     public boolean tengoTramoInicial() {
-        return tramos.stream().anyMatch(tramo -> tramo.esOrigenDeposito() || tramo.esOrigenDestino());
+        return tramos.stream().anyMatch(tramo -> tramo.esOrigenDeposito());
     }
 
     public boolean tengoTramoFinal() {
-        return tramos.stream().anyMatch(tramo -> tramo.esDepositoDestino() || tramo.esOrigenDestino());
+        return tramos.stream().anyMatch(tramo -> tramo.esDepositoDestino());
     }
 
     /*public List<EstadiaDepositoDTO> calcularEstadiasEnDepositosEstimada() {

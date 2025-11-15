@@ -1,8 +1,6 @@
 package back.rutas.Services;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.UUID;
 
 import back.rutas.DTOs.DistanciaGetDTO;
@@ -11,6 +9,7 @@ import back.rutas.DTOs.Tramo.TramoCamionPatchDTO;
 import back.rutas.DTOs.Tramo.TramoDetalleDTO;
 import back.rutas.DTOs.Tramo.TramoGetDTO;
 import back.rutas.DTOs.Tramo.TramoPostDTO;
+import back.rutas.Events.TramoCambioEstadoEvent;
 import back.rutas.Mappers.Tramo.TramoMapper;
 import back.rutas.Models.TipoTramo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +19,6 @@ import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityNotFoundException;
 import back.rutas.DTOs.DistanciaDTO;
 import back.rutas.Models.EstadoTramo;
-import back.rutas.Models.Ruta;
 import back.rutas.Models.Tramo;
 import back.rutas.Repositories.TramoRepository;
 
@@ -32,6 +30,8 @@ public class TramoService {
     @Autowired
     private GeoService geoService;
 
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     public TramoDetalleDTO findById(@NonNull UUID id) throws EntityNotFoundException {
         Tramo tramo = tramoRepository.findById(id)
@@ -69,7 +69,6 @@ public class TramoService {
         else if (destino.getDescripcion().equalsIgnoreCase("Destino")) tipo = TipoTramo.DEPOSITO_DESTINO;
         tramo.setTipo(tipo);
 
-
         return tramo;
     }
 
@@ -102,6 +101,7 @@ public class TramoService {
             .descripcionOrigen(dto.getDescripcionOrigen())
             .descripcionDestino(dto.getDescripcionDestino())
             .distancia(distancia.getKilometros())
+            .tiempoEstimado(distancia.getDuracion())
             .build();
 
         if (dto.getDepositoOrigenId() != null) {
@@ -136,6 +136,7 @@ public class TramoService {
         );
         tramo.iniciarTramo(LocalDateTime.now(), EstadoTramo.INICIADO);
         tramo = tramoRepository.save(tramo);
+        eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramo));
         return TramoMapper.INSTANCE.toDTO(tramo);
     }
 

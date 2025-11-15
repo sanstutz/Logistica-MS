@@ -1,6 +1,6 @@
 package back.rutas.DTOs.Tramo;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import back.rutas.Models.EstadoTramo;
@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class TramoGetDTO {
     private UUID id;
-    private Double orden;
+    private Integer orden;  // era Double, debe ser Integer
     private TipoTramo tipo;
     private EstadoTramo estado;
     private Double latitudOrigen;
@@ -27,10 +27,10 @@ public class TramoGetDTO {
     private Integer tiempoReal;
     private Double costoAproximado;
     private Double costoReal;
-    private LocalDate fechaEstimadaInicio;
-    private LocalDate fechaEstimadaFin;
-    private LocalDate fechaRealInicio;
-    private LocalDate fechaRealFin;
+    private LocalDateTime fechaEstimadaInicio;  // era LocalDate, debe ser LocalDateTime
+    private LocalDateTime fechaEstimadaFin;
+    private LocalDateTime fechaRealInicio;
+    private LocalDateTime fechaRealFin;
     private UUID camionId;
     private UUID depositoOrigenId;
     private UUID depositoDestinoId;

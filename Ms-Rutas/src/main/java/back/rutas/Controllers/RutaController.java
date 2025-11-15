@@ -1,7 +1,6 @@
 package back.rutas.Controllers;
 
 import back.rutas.DTOs.Ruta.*;
-import back.rutas.DTOs.RutaTentativaDTO;
 import back.rutas.DTOs.Tramo.TramoGetDTO;
 import back.rutas.Services.RutaService;
 
@@ -69,11 +68,16 @@ public class RutaController {
         return ResponseEntity.ok(rutaService.findTramosInRutaById(id));
     }
 
-    @GetMapping("/rutas-tentativas")
-    public ResponseEntity<List<RutaTentativaDTO>> findRutasTentativas(@Valid @RequestBody GetRutasTentativasDTO data) {
+    @PostMapping("/rutas-tentativas")
+    public ResponseEntity<List<RutaTentativaDTO>> findRutasTentativas(@Valid @RequestBody PostRutasTentativasDTO data) {
 
         return ResponseEntity.ok(rutaService.generarRutasTentativas(data));
     }
 
-
+    // al que no saca esto antes de entregar lo echamos del grupo (yo no cuento)
+    @DeleteMapping("/borrar-todas")
+    public ResponseEntity<Void> deleteAll() {
+        rutaService.deletAll();
+        return ResponseEntity.noContent().build();
+    }
 }
