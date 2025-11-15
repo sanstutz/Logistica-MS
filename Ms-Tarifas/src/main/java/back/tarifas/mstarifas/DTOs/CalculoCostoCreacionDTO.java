@@ -25,13 +25,13 @@ public class CalculoCostoCreacionDTO {
     /*private double consumoPromedioLitro; // vacio si es estimado, del camion si es real
     private int cantidadDepositos; // para calculo estimado simplificado (1 día por depósito)
     private List<EstadiaDepositoDTO> estadiasDepositos; // para calculo real/total*/
-    private List<TramoDTO> tramos;
+    private List<TramoCostoCreacionDTO> tramos;
     private String detalle;
 
     @Schema(hidden = true)
     @JsonIgnore
     public double getDistanciaTotalKm() {
-        return tramos.stream().mapToDouble(TramoDTO::getDistanciaKm).sum();
+        return tramos.stream().mapToDouble(TramoCostoCreacionDTO::getDistanciaKm).sum();
     }
 
     @Schema(hidden = true)

@@ -20,4 +20,11 @@ public class RestClientConfig {
                 .baseUrl(depositosUrl)
                 .build();
     }
+
+    @Bean
+    public RestClient restClientTarifas(@Value("${tarifas.url}") String tarifasUrl) {
+        return RestClient.builder()
+                .baseUrl(tarifasUrl)
+                .build();
+    }
 }

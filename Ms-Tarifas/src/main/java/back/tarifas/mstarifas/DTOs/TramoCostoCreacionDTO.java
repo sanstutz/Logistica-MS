@@ -5,7 +5,7 @@ import java.util.UUID;
 import lombok.Data;
 
 @Data
-public class TramoDTO {
+public class TramoCostoCreacionDTO {
     private UUID camionId;
     private double consumoPromedioLitro;
     private double distanciaKm;

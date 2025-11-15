@@ -1,10 +1,13 @@
 package back.rutas.Models;
 
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import back.rutas.DTOs.Tarifa.TramoTarifaDto;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -80,7 +83,7 @@ public class Ruta {
         this.direccionDestino = direccionDestino;
         this.latitudDestino = latitudDestino;
         this.longitudDestino = longitudDestino;
-        // calcular con los tramos
+        // calcular luego de añadir tramos
         this.tiempoEstimado = 0;
         this.tiempoReal = 0;
         this.costoEstimado = 0.0;
@@ -97,8 +100,8 @@ public class Ruta {
         tramos.add(Math.min(tramo.getOrden() - 1, tramos.size()), tramo); // lo añade en su posicion de ser posible, sino al final
         cantidadTramos = tramos.size();
         cantidadDepositos += tramo.getCantidadDepositos();
-        costoEstimado += tramo.getCostoAproximado();
-        costoReal += tramo.getCostoReal();
+        /*costoEstimado += tramo.getCostoAproximado();
+        costoReal += tramo.getCostoReal();*/
         tiempoEstimado += tramo.getTiempoEstimado();
         tiempoReal += tramo.getTiempoReal();
     }
@@ -110,8 +113,8 @@ public class Ruta {
         }
         cantidadTramos = tramos.size();
         cantidadDepositos -= tramo.getCantidadDepositos();
-        costoEstimado -= tramo.getCostoAproximado();
-        costoReal -= tramo.getCostoReal();
+        /*costoEstimado -= tramo.getCostoAproximado();
+        costoReal -= tramo.getCostoReal();*/
         tiempoEstimado -= tramo.getTiempoEstimado();
         tiempoReal -= tramo.getTiempoReal();
     }
@@ -180,46 +183,46 @@ public class Ruta {
         return tramos.stream().anyMatch(tramo -> tramo.esDepositoDestino());
     }
 
-    /*public List<EstadiaDepositoDTO> calcularEstadiasEnDepositosEstimada() {
-        // si tiene menos de 2 tramos no puede tener estadias en depositos
-        if (tramos.isEmpty() || tramos.size() < 2) {
-            return List.of();
-        }
-        List<EstadiaDepositoDTO> estadias = new ArrayList<>();
+    public List<TramoTarifaDto> calcularTramosYEstadiasEstimadas() {
+        List<TramoTarifaDto> estadias = new ArrayList<>();
         for (int i = 0; i < tramos.size(); i++) {
             Tramo tramo = tramos.get(i);
-            if (tramo.esOrigenDeposito() || tramo.esDepositoDeposito()) {
+            int duracion = 0;
+            if (!esUltimoTramo(tramo)) {
                 Tramo tramoSiguiente = tramos.get(i + 1);
-                int duracion = Math.ceilDiv((int) Duration.between(tramo.getFechaEstimadaFin(), tramoSiguiente.getFechaEstimadaInicio()).toSeconds(),86400);
-                estadias.add(new EstadiaDepositoDTO(
-                        tramo.getDepositoDestinoId(),
-                        duracion
-                ));
+                duracion = Math.ceilDiv((int) Duration.between(tramo.getFechaEstimadaFin(), tramoSiguiente.getFechaEstimadaInicio()).toSeconds(),86400);
             }
+            estadias.add(TramoTarifaDto.builder()
+                    .depositoDestino(tramo.getDepositoDestinoId())
+                    .diasEstadia(duracion)
+                    .distanciaKm(tramo.getDistancia())
+                    .build()
+            );
 
         }
         return estadias;
     }
 
-    public List<EstadiaDepositoDTO> calcularEstadiasEnDepositosReal() throws NullPointerException {
-        // si tiene menos de 2 tramos no puede tener estadias en depositos
-        if (tramos.isEmpty() || tramos.size() < 2) {
-            return List.of();
-        }
-        List<EstadiaDepositoDTO> estadias = new ArrayList<>();
+    public List<TramoTarifaDto> calcularTramosYEstadiasReal() {
+        List<TramoTarifaDto> estadias = new ArrayList<>();
         for (int i = 0; i < tramos.size(); i++) {
             Tramo tramo = tramos.get(i);
-            if (tramo.esOrigenDeposito() || tramo.esDepositoDeposito()) {
+            int duracion = 0;
+            if (!esUltimoTramo(tramo)) {
                 Tramo tramoSiguiente = tramos.get(i + 1);
-                int duracion = Math.ceilDiv((int) Duration.between(tramo.getFechaRealFin(), tramoSiguiente.getFechaRealInicio()).toSeconds(),86400);
-                estadias.add(new EstadiaDepositoDTO(
-                        tramo.getDepositoDestinoId(),
-                        duracion
-                ));
+                duracion = Math.ceilDiv((int) Duration.between(tramo.getFechaEstimadaFin(), tramoSiguiente.getFechaEstimadaInicio()).toSeconds(),86400);
             }
+            // falta consumo promedio
+            estadias.add(TramoTarifaDto.builder()
+                    .depositoDestino(tramo.getDepositoDestinoId())
+                    .diasEstadia(duracion)
+                    .distanciaKm(tramo.getDistancia())
+                    .camionId(tramo.getCamionId())
+                    .build()
+            );
         }
         return estadias;
-    }*/
+    }
 
     public class InvalidTramoException extends RuntimeException {
         public InvalidTramoException(String message) {

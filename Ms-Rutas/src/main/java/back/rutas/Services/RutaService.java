@@ -2,6 +2,9 @@ package back.rutas.Services;
 
 import back.rutas.DTOs.*;
 import back.rutas.DTOs.Ruta.*;
+import back.rutas.DTOs.Tarifa.CalculoCostoCreacionDto;
+import back.rutas.DTOs.Tarifa.CalculoCostoDto;
+import back.rutas.DTOs.Tarifa.TramoTarifaDto;
 import back.rutas.DTOs.Tramo.TramoGetDTO;
 import back.rutas.DTOs.Tramo.TramoPostDTO;
 import back.rutas.DTOs.Tramo.TramoTentativoGetDTO;
@@ -43,6 +46,9 @@ public class RutaService {
 
     @Autowired
     private RestClient restClientDepositos;
+
+    @Autowired
+    private RestClient restClientTarifas;
 
     public List<RutaGetDTO> findAll() {
         return RutaMapper.INSTANCE.toGetDTOList(rutaRepository.findAll());
@@ -180,12 +186,34 @@ public class RutaService {
         ruta.addTramo(tramo);
     }
 
+    public Ruta asignarCostoEstimadoRuta(Ruta ruta) {
+        List<TramoTarifaDto> tramos = ruta.calcularTramosYEstadiasEstimadas();                                                           
+        CalculoCostoCreacionDto creacionDto = CalculoCostoCreacionDto.builder()
+                .solicitudId(ruta.getSolicitudId())
+                .rutaId(ruta.getId())
+                .volumenContenedorM3(0) // buscar volumen y peso
+                .pesoContenedorKg(0)
+                .detalle("Costo estimado ruta tentativa")
+                .tramos(tramos)
+                .build();
+
+        ResponseEntity<CalculoCostoDto> response = restClientTarifas.post()
+                .uri("/estimado")
+                .body(creacionDto)
+                .retrieve()
+                .toEntity(CalculoCostoDto.class);
+            CalculoCostoDto costoDto = response.getBody();
+        if (costoDto == null)
+            throw new IllegalStateException("No se pudo obtener el costo estimado de la tarifa");
+        ruta.setCostoEstimado(costoDto.getCostoTotal());
+        return rutaRepository.save(ruta);
+    }
+
     public List<RutaTentativaDTO> generarRutasTentativas(PostRutasTentativasDTO dto) {
         ResponseEntity<List<Deposito>> response = restClientDepositos.get()
                 .uri("/disponibles")
                 .retrieve()
-                .toEntity(new ParameterizedTypeReference<>() {
-                });
+                .toEntity(new ParameterizedTypeReference<>() { });
 
         List<Deposito> depositosDisponibles = response.getBody();
         if (depositosDisponibles == null || depositosDisponibles.isEmpty()) {
@@ -272,6 +300,7 @@ public class RutaService {
                         .descripcionDestino(dto.getDestinoDireccion())
                         .build();
                 addTramoToRuta(ruta, tramoDto);
+                asignarCostoEstimadoRuta(ruta);
                 continue;
             }
 
@@ -290,7 +319,7 @@ public class RutaService {
                     .descripcionDestino(depositosPorPunto.get(0).get(i).getDireccion())
                     .depositoDestinoId(depositosPorPunto.get(0).get(i).getId())
                     .build();
-            addTramoToRuta(ruta, primerTramoDto);
+                addTramoToRuta(ruta, primerTramoDto);
 
             // los tramos intermedios son entre depositos
             for (int j = 0; j <= depositosPorPunto.size() - 2; j++) {
@@ -347,6 +376,8 @@ public class RutaService {
         }
         // guardo aca por si hay un error no dejar datos a medio guardar
         rutaRepository.saveAll(rutas);
+        // esto tiene que ir despues de guardar para tener el id
+        for (Ruta ruta : rutas) asignarCostoEstimadoRuta(ruta);
         return rutas;
     }
 

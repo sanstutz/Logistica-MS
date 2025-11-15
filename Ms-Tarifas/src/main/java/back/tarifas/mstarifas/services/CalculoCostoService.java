@@ -2,7 +2,7 @@ package back.tarifas.mstarifas.services;
 
 import back.tarifas.mstarifas.DTOs.CalculoCostoCreacionDTO;
 import back.tarifas.mstarifas.DTOs.EstadiaDepositoDTO;
-import back.tarifas.mstarifas.DTOs.TramoDTO;
+import back.tarifas.mstarifas.DTOs.TramoCostoCreacionDTO;
 import back.tarifas.mstarifas.Mappers.CalculoCostoMapper;
 import back.tarifas.mstarifas.models.CalculoCosto;
 import back.tarifas.mstarifas.models.TipoCalculo;
@@ -150,9 +150,9 @@ public class CalculoCostoService {
     }
 
     /** Real: suma (tarifa diaria × días de estadía) */
-    double calcularCostoEstadia(Iterable<TramoDTO> tramos) {
+    double calcularCostoEstadia(Iterable<TramoCostoCreacionDTO> tramos) {
         double total = 0.0;
-        for (TramoDTO e : tramos) {
+        for (TramoCostoCreacionDTO e : tramos) {
             if (e.getDepositoDestino() == null) continue; // no hay estadía
             double tarifa = tarifaDepositoService.getCostoEstadiaDiaria(e.getDepositoDestino());
             total += tarifa * e.getDiasEstadia();

@@ -88,3 +88,17 @@ PATCH http://localhost:8082/api/tramos/e218ddd2-243b-4efc-8e73-2ec97c5d3c2a/fin
 
 ### eliminar un tramo
 DELETE http://localhost:8082/api/tramos/e218ddd2-243b-4efc-8e73-2ec97c5d3c2a
+
+### generar rutas tentativas
+POST http://localhost:8082/api/rutas/tentativas
+Content-Type: application/json
+
+{
+  "origenDireccion": "Mi Casa",
+  "origenLat": -31.4,
+  "origenLng": -64.27,
+  "destinoDireccion": "Casa de Milei",
+  "destinoLat": -34.6,
+  "destinoLng": -58.37,
+  "solicitudId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}

@@ -3,7 +3,6 @@ package back.tarifas.mstarifas.DTOs;
 import back.tarifas.mstarifas.models.TipoCalculo; // Importamos el Enum
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -16,13 +15,13 @@ public class CalculoCostoDTO {
     private double distanciaTotalKm;
     private double pesoContenedorKg;
     private double volumenContenedorM3;
-    private BigDecimal costoKmBase;
-    private BigDecimal costoPorKmCamion;
+    private double costoKmBase;
+    private double costoPorKmCamion;
     private double consumoCombustibleTotalLitros;
-    private BigDecimal valorLitroCombustible;
-    private BigDecimal costoCombustibleTotal;
-    private BigDecimal costoEstadiaTotal;
-    private BigDecimal costoTotal;
+    private double valorLitroCombustible;
+    private double costoCombustibleTotal;
+    private double costoEstadiaTotal;
+    private double costoTotal;
     private String detalle;
     private LocalDateTime fechaCalculo;
 }
