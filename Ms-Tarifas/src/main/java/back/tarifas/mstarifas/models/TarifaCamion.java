@@ -27,9 +27,6 @@ public class TarifaCamion {
     @Column(name = "costo_base_km", nullable = false)
     private double costoBaseKm;
 
-    @Column(name = "multiplicador_capacidad", nullable = false)
-    private double multiplicadorCapacidad;
-
     @Column(name = "capacidad_volumen_max", nullable = false)
     private double capacidadVolumenMax;
 

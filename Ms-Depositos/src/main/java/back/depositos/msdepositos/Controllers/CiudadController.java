@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import back.depositos.msdepositos.DTOs.request.CiudadRequestDTO;
 import back.depositos.msdepositos.DTOs.response.CiudadResponseDTO;
+import back.depositos.msdepositos.Mappers.CiudadMapper;
 import back.depositos.msdepositos.Services.CiudadService;
 import lombok.RequiredArgsConstructor;
 
@@ -24,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CiudadController {
     private final CiudadService ciudadService;
+    private final CiudadMapper ciudadMapper;
 
     @GetMapping
     public ResponseEntity<List<CiudadResponseDTO>> findAll() {
@@ -33,7 +35,7 @@ public class CiudadController {
 
     @GetMapping("/{id}")
     public ResponseEntity<CiudadResponseDTO> findById(@PathVariable UUID id) {
-        return ResponseEntity.ok(ciudadService.findById(id));
+        return ResponseEntity.ok(ciudadMapper.toCiudadResponseDTO(ciudadService.findById(id)));
     }
 
     @PostMapping

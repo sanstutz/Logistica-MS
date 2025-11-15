@@ -29,5 +29,7 @@ springdoc:
     tags-sorter: alpha
   show-actuator: false
 
+tarifas:
+  url: "http://tarifas-service:8085/api/tarifas-camion"
 
 

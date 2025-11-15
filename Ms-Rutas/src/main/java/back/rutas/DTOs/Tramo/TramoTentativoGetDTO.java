@@ -1,6 +1,5 @@
 package back.rutas.DTOs.Tramo;
 
-import back.rutas.Models.EstadoRuta;
 import back.rutas.Models.EstadoTramo;
 import back.rutas.Models.TipoTramo;
 import lombok.AllArgsConstructor;

@@ -11,7 +11,7 @@ import java.util.UUID;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class GetRutasTentativasDTO {
+public class PostRutasTentativasDTO {
     @NotBlank(message = "La dirección de origen es obligatoria")
     private String origenDireccion;
     @NotNull(message = "La latitud de origen es obligatoria")

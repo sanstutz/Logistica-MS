@@ -23,8 +23,9 @@ public class CiudadService {
         return mapper.toCiudadResponseDTOList(ciudadRepository.findAll());
     }
 
-    public CiudadResponseDTO findById(UUID id) {
-        return mapper.toCiudadResponseDTO(ciudadRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Ciudad no encontrada")));
+    // devuelve ciudad para el depositoService
+    public Ciudad findById(UUID id) {
+        return ciudadRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Ciudad no encontrada"));
     }
 
     public CiudadResponseDTO save(CiudadRequestDTO ciudadDTO) {

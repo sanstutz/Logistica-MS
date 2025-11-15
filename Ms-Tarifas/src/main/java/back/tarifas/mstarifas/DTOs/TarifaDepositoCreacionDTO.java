@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -16,7 +15,7 @@ public class TarifaDepositoCreacionDTO {
 
     @NotNull
     @PositiveOrZero
-    private BigDecimal costoEstadiaDiaria;
+    private double costoEstadiaDiaria;
 
     @NotNull
     private LocalDate fechaVigenciaDesde;

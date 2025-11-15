@@ -77,4 +77,8 @@ public class ConfiguracionGlobalService {
     public double obtenerCargoGestionTramo() {
         return obtenerValorVigente("cargo_gestion_tramo");
     }
+
+    public double obtenerCargoFijoPorTramo() {
+        return obtenerValorVigente("cargo_fijo_por_tramo");
+    }
 }

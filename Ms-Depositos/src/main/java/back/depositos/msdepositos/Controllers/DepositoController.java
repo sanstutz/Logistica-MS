@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
+import back.depositos.msdepositos.Models.EstadoDeposito;
 
 @RestController
 @RequestMapping("/api/depositos")
@@ -83,6 +84,18 @@ public class DepositoController {
                         @Parameter(description = "ID del depósito") @PathVariable String id,
                         @Valid @RequestBody DepositoRequestDTO depositoRequestDTO) {
                 return ResponseEntity.ok(depositoService.updateDeposito(UUID.fromString(id), depositoRequestDTO));
+        }
+
+        @Operation(summary = "Cambiar el estado de un depósito", description = "Cambia sólo el estado del depósito usando el enum EstadoDeposito como request param")
+        @ApiResponses(value = {
+                @ApiResponse(responseCode = "200", description = "Estado actualizado", content = @Content(schema = @Schema(implementation = DepositoResponseDTO.class))),
+                @ApiResponse(responseCode = "404", description = "Depósito no encontrado", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+        })
+        @PatchMapping("/{id}/estado")
+        public ResponseEntity<DepositoResponseDTO> changeEstado(
+                @Parameter(description = "ID del depósito") @PathVariable UUID id,
+                @Parameter(description = "Estado del depósito") @RequestParam EstadoDeposito estado) {
+            return ResponseEntity.ok(depositoService.changeEstado(id, estado));
         }
 
         @Operation(summary = "Eliminar un depósito", description = "Elimina un depósito del sistema")

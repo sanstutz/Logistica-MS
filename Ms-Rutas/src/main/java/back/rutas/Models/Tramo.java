@@ -55,19 +55,23 @@ public class Tramo {
     @Column(name = "destino_descripcion")
     private String descripcionDestino;
 
+    @Builder.Default
     @Column(name = "tiempo_estimado_min")
-    private Integer tiempoEstimado;
+    private Integer tiempoEstimado = 0;
 
+    @Builder.Default
     @Column(name = "tiempo_real_min")
-    private Integer tiempoReal;
+    private Integer tiempoReal = 0;
 
     private Double distancia;
 
+    @Builder.Default
     @Column(name = "costo_aproximado")
-    private Double costoAproximado;
+    private Double costoAproximado = 0.0;
 
+    @Builder.Default
     @Column(name = "costo_real")
-    private Double costoReal;
+    private Double costoReal = 0.0;
 
     @Column(name = "fecha_estimada_inicio")
     private LocalDateTime fechaEstimadaInicio;
@@ -104,9 +108,9 @@ public class Tramo {
     }
 
     public void finalizarTramo(LocalDateTime fechaFin, EstadoTramo estado) throws IllegalTramoStateException {
-        if (this.estado != EstadoTramo.INICIADO) {
+        /*if (this.estado != EstadoTramo.INICIADO) {
             throw new IllegalTramoStateException("El tramo debe estar en curso para finalizar");
-        }
+        }*/
         this.fechaRealFin = fechaFin;
         this.estado = estado;
         this.tiempoReal = (int) ChronoUnit.MINUTES.between(this.fechaRealInicio, this.fechaRealFin);
@@ -136,7 +140,7 @@ public class Tramo {
     }
 
     // Excepción personalizada interna
-    public static class IllegalTramoStateException extends Exception {
+    public static class IllegalTramoStateException extends RuntimeException {
         public IllegalTramoStateException(String message) {
             super(message);
         }

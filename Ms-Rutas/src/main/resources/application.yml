@@ -29,3 +29,9 @@ google:
 
 depositos:
   url: "http://depositos-service:8084/api/depositos"
+
+tarifas:
+  url: "http://tarifas-service:8085/api/calculos"
+
+camiones:
+  url: "http://flota-service:8083/api/camiones"

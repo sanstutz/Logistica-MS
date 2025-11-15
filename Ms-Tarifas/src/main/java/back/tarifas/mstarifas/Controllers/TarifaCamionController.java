@@ -27,7 +27,7 @@ public class TarifaCamionController {
     private final TarifaCamionMapper mapper;
 
     // --- CORREGIDO: Devuelve List<TarifaCamionDTO> ---
-    @GetMapping("/")
+    @GetMapping
     public ResponseEntity<List<TarifaCamionDTO>> findAll() {
         // 1. El servicio devuelve Entidades
         List<TarifaCamion> tarifas = service.findAll();
@@ -48,7 +48,7 @@ public class TarifaCamionController {
     }
 
     // --- CORREGIDO: Acepta TarifaCamionCreacionDTO ---
-    @PostMapping("/")
+    @PostMapping
     public ResponseEntity<TarifaCamionDTO> create(@Valid @RequestBody TarifaCamionCreacionDTO dto) {
         // 1. El Mapper traduce DTO -> Entidad
         TarifaCamion tarifa = mapper.toEntity(dto);
@@ -58,8 +58,16 @@ public class TarifaCamionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(saved));
     }
 
+    // actualiza la tarifa vigente para un camión
+    @PutMapping
+    public ResponseEntity<TarifaCamionDTO> updateVigente(@Valid @RequestBody TarifaCamionCreacionDTO dto) {
+        TarifaCamion datos = mapper.toEntity(dto);
+        TarifaCamion vigente = service.getVigenteById(dto.getCamionId());
+        TarifaCamion updated = service.update(vigente.getId(), datos);
+        return ResponseEntity.ok(mapper.toDTO(updated));
+    }
+
     // --- CORREGIDO: Acepta TarifaCamionCreacionDTO ---
-    // (Reutilizamos el DTO de creación para la actualización)
     @PutMapping("/{id}")
     public ResponseEntity<TarifaCamionDTO> update(@PathVariable UUID id, @Valid @RequestBody TarifaCamionCreacionDTO dto) {
         // 1. El Mapper traduce DTO -> Entidad
@@ -73,6 +81,14 @@ public class TarifaCamionController {
         } else {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    // elimina la tarifa vigente para un camión
+    @DeleteMapping("/camion/{id}")
+    public ResponseEntity<Void> deleteByCamionId(@PathVariable UUID id) {
+        TarifaCamion tarifa = service.getVigenteById(id);
+        service.deleteById(tarifa.getId());
+        return ResponseEntity.noContent().build();
     }
 
     // --- (Este ya estaba bien) ---

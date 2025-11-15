@@ -48,6 +48,9 @@ public class TarifaDepositoService {
         repository.deleteById(id);
     }
 
+    public void deleteAll() {
+        repository.deleteAll();
+    }
 
     public TarifaDeposito findVigenteById(UUID depositoId) {
         Optional<TarifaDeposito> tarifaOpt = repository.findVigentePorDeposito(depositoId, LocalDate.now());
