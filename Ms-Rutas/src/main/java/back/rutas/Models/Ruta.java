@@ -103,21 +103,6 @@ public class Ruta {
         tiempoReal -= tramo.getTiempoReal();
     }
 
-    // intenta aplicar todos los tramos, no tira excepcion si alguno falla, solo lo ignora
-    public void setTramos(List<Tramo> tramos) {
-        if (this.tramos == null) {
-            this.tramos = new java.util.ArrayList<>();
-        }
-        this.tramos.clear();
-        try {
-            for (Tramo tramo : tramos) {
-                addTramo(tramo);
-            }
-        }
-        catch (InvalidTramoException e) {
-            System.out.println("Tramo invalido al setar tramos: " + e.getMessage());
-        }
-    }
 
     public boolean esPrimerTramo(Tramo tramo) {
         return tramo.getOrden() == 1;

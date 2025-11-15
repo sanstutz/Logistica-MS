@@ -291,7 +291,7 @@ public class RutaService {
         // 4) Obtener depósitos cerca de cada punto (máx 3)
         List<List<Deposito>> depositosPorPunto = new ArrayList<>();
         for (Punto p : puntosIntermedios) {
-            List<Deposito> cercanos = getDepositosCercanos(p, depositosDisponibles, 3);
+            List<Deposito> cercanos = getDepositosCercanos(p, depositosDisponibles);
             depositosPorPunto.add(cercanos);
         }
 
@@ -417,7 +417,7 @@ public class RutaService {
     }
 
 
-    private List<Deposito> getDepositosCercanos(Punto punto, List<Deposito> depositosDisponibles, int cantidad) {
+    private List<Deposito> getDepositosCercanos(Punto punto, List<Deposito> depositosDisponibles) {
 
         return depositosDisponibles.stream()
                 .map(dep -> new DepositoDistancia(
@@ -428,7 +428,7 @@ public class RutaService {
                         )
                 ))
                 .sorted(Comparator.comparingDouble(DepositoDistancia::getDistancia))
-                .limit(cantidad)
+                .limit(3)
                 .map(DepositoDistancia::getDeposito)
                 .toList();
     }
