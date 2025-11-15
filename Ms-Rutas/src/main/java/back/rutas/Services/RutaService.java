@@ -415,6 +415,8 @@ public class RutaService {
         rutaRepository.saveAll(rutas);
         // esto tiene que ir despues de guardar para tener el id
         for (Ruta ruta : rutas) ruta.setCostoEstimado(calcularCostoEstimadoRuta(ruta));
+        // actualizo los costes
+        rutaRepository.saveAll(rutas);
         return rutas;
     }
 
