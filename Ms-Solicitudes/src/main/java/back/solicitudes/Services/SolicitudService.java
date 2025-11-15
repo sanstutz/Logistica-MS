@@ -47,7 +47,7 @@ public class SolicitudService {
 
     public SolicitudDetalleDTO findById(UUID id) {
         Solicitud solicitud = solicitudRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada con id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
         return SolicitudMapper.INSTANCE.toDetalleDTO(solicitud);
     }
 

@@ -35,3 +35,6 @@ tarifas:
 
 camiones:
   url: "http://flota-service:8083/api/camiones"
+
+solicitudes:
+  url: "http://solicitudes-service:8081/api/solicitudes"

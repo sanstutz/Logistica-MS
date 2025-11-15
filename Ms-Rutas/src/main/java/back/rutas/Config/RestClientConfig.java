@@ -34,4 +34,11 @@ public class RestClientConfig {
                 .baseUrl(camionesUrl)
                 .build();
     }
+
+    @Bean
+    public RestClient restClientSolicitudes(@Value("${solicitudes.url}") String solicitudesUrl) {
+        return RestClient.builder()
+                .baseUrl(solicitudesUrl)
+                .build();
+    }
 }

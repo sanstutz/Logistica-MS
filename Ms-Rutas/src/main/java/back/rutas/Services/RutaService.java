@@ -3,6 +3,8 @@ package back.rutas.Services;
 import back.rutas.DTOs.*;
 import back.rutas.DTOs.Camiones.CamionDTO;
 import back.rutas.DTOs.Ruta.*;
+import back.rutas.DTOs.Solicitudes.ContenedorResumenDTO;
+import back.rutas.DTOs.Solicitudes.SolicitudGetDTO;
 import back.rutas.DTOs.Tarifa.CalculoCostoCreacionDto;
 import back.rutas.DTOs.Tarifa.CalculoCostoDto;
 import back.rutas.DTOs.Tarifa.TramoTarifaDto;
@@ -24,10 +26,13 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -53,6 +58,9 @@ public class RutaService {
 
     @Autowired
     private RestClient restClientCamiones;
+
+    @Autowired
+    private RestClient restClientSolicitudes;
 
     public List<RutaGetDTO> findAll() {
         return RutaMapper.INSTANCE.toGetDTOList(rutaRepository.findAll());
@@ -82,8 +90,31 @@ public class RutaService {
     }
 
     public RutaGetDTO createRuta(RutaPostDTO dto) {
+        // Verificar si la solicitud existe
+        validarExistenciaSolicitud(dto.getSolicitudId());
+        
         // Devolver la entidad (para manipular tramos luego)
         return RutaMapper.INSTANCE.toGetDTO(save(dto));
+    }
+
+    private void validarExistenciaSolicitud(UUID solicitudId) {
+        try {
+            ResponseEntity<SolicitudGetDTO> response = restClientSolicitudes.get()
+                    .uri("/{id}", solicitudId)
+                    .retrieve()
+                    .toEntity(SolicitudGetDTO.class);
+            if (response.getBody() == null)
+                throw new EntityNotFoundException("No se encontro una solicitud con ese id");
+        }
+        catch (RestClientResponseException e) {
+            if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                throw new EntityNotFoundException("No se encontro una solicitud con ese id");
+            }
+            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+        }
+        catch (RestClientException e) {
+            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+        }
     }
 
     @Transactional
@@ -194,11 +225,35 @@ public class RutaService {
 
     public double calcularCostoEstimadoRuta(Ruta ruta) {
         List<TramoTarifaDto> tramos = ruta.calcularTramosYEstadiasEstimadas();
+
+        double peso = 0;
+        double volumen = 0;
+        try {
+            ResponseEntity<SolicitudGetDTO> response = restClientSolicitudes.get()
+                    .uri("/{id}", ruta.getSolicitudId())
+                    .retrieve()
+                    .toEntity(SolicitudGetDTO.class);
+            if (response.getBody() == null || response.getBody().getContenedor() == null)
+                throw new EntityNotFoundException("No se encontro una solicitud con es id " + ruta.getSolicitudId() + " con contenedor");
+            ContenedorResumenDTO contenedor = response.getBody().getContenedor();
+            peso = contenedor.getPeso();
+            volumen = contenedor.getVolumen();
+        }
+        catch (RestClientResponseException e) {
+            if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                throw new EntityNotFoundException("No se encontro una solicitud con el id " + ruta.getSolicitudId());
+            }
+            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+        }
+        catch (RestClientException e) {
+            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+        }
+
         CalculoCostoCreacionDto creacionDto = CalculoCostoCreacionDto.builder()
                 .solicitudId(ruta.getSolicitudId())
                 .rutaId(ruta.getId())
-                .volumenContenedorM3(0) // buscar volumen y peso
-                .pesoContenedorKg(0)
+                .volumenContenedorM3(volumen) // buscar volumen y peso
+                .pesoContenedorKg(peso)
                 .detalle("Costo estimado ruta tentativa")
                 .tramos(tramos)
                 .build();
@@ -227,11 +282,36 @@ public class RutaService {
                 throw new IllegalStateException("No se pudo obtener el camion para el tramo");
             tramo.setConsumoPromedioLitro(camion.getConsumoPromedioLitro());
         }
+
+        // busco contenedor
+        double peso = 0;
+        double volumen = 0;
+        try {
+            ResponseEntity<SolicitudGetDTO> response = restClientSolicitudes.get()
+                    .uri("/{id}", ruta.getSolicitudId())
+                    .retrieve()
+                    .toEntity(SolicitudGetDTO.class);
+            if (response.getBody() == null || response.getBody().getContenedor() == null)
+                throw new EntityNotFoundException("No se encontro una solicitud con es id " + ruta.getSolicitudId() + " con contenedor");
+            ContenedorResumenDTO contenedor = response.getBody().getContenedor();
+            peso = contenedor.getPeso();
+            volumen = contenedor.getVolumen();
+        }
+        catch (RestClientResponseException e) {
+            if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                throw new EntityNotFoundException("No se encontro una solicitud con el id " + ruta.getSolicitudId());
+            }
+            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+        }
+        catch (RestClientException e) {
+            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+        }
+
         CalculoCostoCreacionDto creacionDto = CalculoCostoCreacionDto.builder()
                 .solicitudId(ruta.getSolicitudId())
                 .rutaId(ruta.getId())
-                .volumenContenedorM3(0) // buscar volumen y peso
-                .pesoContenedorKg(0)
+                .volumenContenedorM3(volumen) // buscar volumen y peso
+                .pesoContenedorKg(peso)
                 .detalle("Costo real ruta finalizada")
                 .tramos(tramos)
                 .build();
