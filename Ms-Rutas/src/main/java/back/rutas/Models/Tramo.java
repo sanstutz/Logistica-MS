@@ -108,9 +108,9 @@ public class Tramo {
     }
 
     public void finalizarTramo(LocalDateTime fechaFin, EstadoTramo estado) throws IllegalTramoStateException {
-        if (this.estado != EstadoTramo.INICIADO) {
+        /*if (this.estado != EstadoTramo.INICIADO) {
             throw new IllegalTramoStateException("El tramo debe estar en curso para finalizar");
-        }
+        }*/
         this.fechaRealFin = fechaFin;
         this.estado = estado;
         this.tiempoReal = (int) ChronoUnit.MINUTES.between(this.fechaRealInicio, this.fechaRealFin);

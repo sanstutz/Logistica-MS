@@ -1,6 +1,7 @@
 package back.rutas.Services;
 
 import back.rutas.DTOs.*;
+import back.rutas.DTOs.Camiones.CamionDTO;
 import back.rutas.DTOs.Ruta.*;
 import back.rutas.DTOs.Tarifa.CalculoCostoCreacionDto;
 import back.rutas.DTOs.Tarifa.CalculoCostoDto;
@@ -49,6 +50,9 @@ public class RutaService {
 
     @Autowired
     private RestClient restClientTarifas;
+
+    @Autowired
+    private RestClient restClientCamiones;
 
     public List<RutaGetDTO> findAll() {
         return RutaMapper.INSTANCE.toGetDTOList(rutaRepository.findAll());
@@ -173,6 +177,7 @@ public class RutaService {
         if (ruta.esUltimoTramo(tramo)) {
             try {
                 ruta.finalizarRuta(EstadoRuta.FINALIZADA);
+                ruta.setCostoReal(calcularCostoRealRuta(ruta));
                 rutaRepository.save(ruta);
             } catch (EntityNotFoundException e) {
                 // loguear el error
@@ -181,13 +186,14 @@ public class RutaService {
         }
     }
 
+    // no persiste, se usa en los algoritmos de generacion de rutas
     public void addTramoToRuta(Ruta ruta, TramoPostDTO tramoDto) {
         Tramo tramo = tramoService.createTramo(tramoDto);
         ruta.addTramo(tramo);
     }
 
-    public Ruta asignarCostoEstimadoRuta(Ruta ruta) {
-        List<TramoTarifaDto> tramos = ruta.calcularTramosYEstadiasEstimadas();                                                           
+    public double calcularCostoEstimadoRuta(Ruta ruta) {
+        List<TramoTarifaDto> tramos = ruta.calcularTramosYEstadiasEstimadas();
         CalculoCostoCreacionDto creacionDto = CalculoCostoCreacionDto.builder()
                 .solicitudId(ruta.getSolicitudId())
                 .rutaId(ruta.getId())
@@ -205,8 +211,40 @@ public class RutaService {
             CalculoCostoDto costoDto = response.getBody();
         if (costoDto == null)
             throw new IllegalStateException("No se pudo obtener el costo estimado de la tarifa");
-        ruta.setCostoEstimado(costoDto.getCostoTotal());
-        return rutaRepository.save(ruta);
+        return costoDto.getCostoTotal();
+    }
+
+    public double calcularCostoRealRuta(Ruta ruta) {
+        List<TramoTarifaDto> tramos = ruta.calcularTramosYEstadiasReales();
+        // buscar consumo promedio de los camiones
+        for (TramoTarifaDto tramo : tramos) {
+            CamionDTO camion = restClientCamiones.get()
+                .uri("/{id}", tramo.getCamionId())
+                .retrieve()
+                .toEntity(CamionDTO.class)
+                .getBody();
+            if (camion == null)
+                throw new IllegalStateException("No se pudo obtener el camion para el tramo");
+            tramo.setConsumoPromedioLitro(camion.getConsumoPromedioLitro());
+        }
+        CalculoCostoCreacionDto creacionDto = CalculoCostoCreacionDto.builder()
+                .solicitudId(ruta.getSolicitudId())
+                .rutaId(ruta.getId())
+                .volumenContenedorM3(0) // buscar volumen y peso
+                .pesoContenedorKg(0)
+                .detalle("Costo real ruta finalizada")
+                .tramos(tramos)
+                .build();
+
+        ResponseEntity<CalculoCostoDto> response = restClientTarifas.post()
+                .uri("/real")
+                .body(creacionDto)
+                .retrieve()
+                .toEntity(CalculoCostoDto.class);
+            CalculoCostoDto costoDto = response.getBody();
+        if (costoDto == null)
+            throw new IllegalStateException("No se pudo obtener el costo real de la tarifa");
+        return costoDto.getCostoTotal();
     }
 
     public List<RutaTentativaDTO> generarRutasTentativas(PostRutasTentativasDTO dto) {
@@ -300,7 +338,6 @@ public class RutaService {
                         .descripcionDestino(dto.getDestinoDireccion())
                         .build();
                 addTramoToRuta(ruta, tramoDto);
-                asignarCostoEstimadoRuta(ruta);
                 continue;
             }
 
@@ -377,7 +414,7 @@ public class RutaService {
         // guardo aca por si hay un error no dejar datos a medio guardar
         rutaRepository.saveAll(rutas);
         // esto tiene que ir despues de guardar para tener el id
-        for (Ruta ruta : rutas) asignarCostoEstimadoRuta(ruta);
+        for (Ruta ruta : rutas) ruta.setCostoEstimado(calcularCostoEstimadoRuta(ruta));
         return rutas;
     }
 

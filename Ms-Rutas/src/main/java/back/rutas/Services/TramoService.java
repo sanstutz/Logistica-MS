@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import back.rutas.DTOs.DistanciaGetDTO;
 import back.rutas.DTOs.Punto;
+import back.rutas.DTOs.Camiones.CamionDTO;
 import back.rutas.DTOs.Tramo.TramoCamionPatchDTO;
 import back.rutas.DTOs.Tramo.TramoDetalleDTO;
 import back.rutas.DTOs.Tramo.TramoGetDTO;
@@ -14,8 +15,14 @@ import back.rutas.Mappers.Tramo.TramoMapper;
 import back.rutas.Models.TipoTramo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
+
 import jakarta.persistence.EntityNotFoundException;
 import back.rutas.DTOs.DistanciaDTO;
 import back.rutas.Models.EstadoTramo;
@@ -32,6 +39,9 @@ public class TramoService {
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
+
+    @Autowired
+    private RestClient restClientCamiones;
 
     public TramoDetalleDTO findById(@NonNull UUID id) throws EntityNotFoundException {
         Tramo tramo = tramoRepository.findById(id)
@@ -125,7 +135,26 @@ public class TramoService {
                 () -> new EntityNotFoundException("No se encontro tramo con ese id")
         );
         // Verificar si el camion existe en el servicio de rutas
+        try {
+            ResponseEntity<CamionDTO> response = restClientCamiones.get()
+                    .uri("/{id}", dto.getCamionId())
+                    .retrieve()
+                    .toEntity(CamionDTO.class);
+            if (response.getBody() == null)
+                throw new EntityNotFoundException("No se encontro camion con ese id");
+        }
+        catch (RestClientResponseException e) {
+            if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                throw new EntityNotFoundException("No se encontro camion con ese id");
+            }
+            throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
+        }
+        catch (RestClientException e) {
+            throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
+        }
+
         tramo.setCamionId(dto.getCamionId());
+        tramo.setEstado(EstadoTramo.ASIGNADO);
         tramo = tramoRepository.save(tramo);
         return TramoMapper.INSTANCE.toDTO(tramo);
     }
@@ -146,6 +175,7 @@ public class TramoService {
         );
         tramo.finalizarTramo(LocalDateTime.now(), EstadoTramo.FINALIZADO);
         tramo = tramoRepository.save(tramo);
+        eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramo));
         return TramoMapper.INSTANCE.toDTO(tramo);
     }
 }

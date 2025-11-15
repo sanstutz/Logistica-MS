@@ -27,4 +27,11 @@ public class RestClientConfig {
                 .baseUrl(tarifasUrl)
                 .build();
     }
+
+    @Bean
+    public RestClient restClientCamiones(@Value("${camiones.url}") String camionesUrl) {
+        return RestClient.builder()
+                .baseUrl(camionesUrl)
+                .build();
+    }
 }

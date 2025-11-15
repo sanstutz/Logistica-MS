@@ -32,3 +32,6 @@ depositos:
 
 tarifas:
   url: "http://tarifas-service:8085/api/calculos"
+
+camiones:
+  url: "http://flota-service:8083/api/camiones"

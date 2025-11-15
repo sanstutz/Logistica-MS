@@ -150,7 +150,7 @@ public class Ruta {
         this.estado = finalizado;
         for (Tramo tramo : tramos) {
             tiempoReal += tramo.getTiempoReal();
-            costoReal += tramo.getCostoReal();
+            // costoReal += tramo.getCostoReal();
         }
     }
 
@@ -203,7 +203,7 @@ public class Ruta {
         return estadias;
     }
 
-    public List<TramoTarifaDto> calcularTramosYEstadiasReal() {
+    public List<TramoTarifaDto> calcularTramosYEstadiasReales() {
         List<TramoTarifaDto> estadias = new ArrayList<>();
         for (int i = 0; i < tramos.size(); i++) {
             Tramo tramo = tramos.get(i);
