@@ -44,7 +44,7 @@ public class DepositoRequestDTO {
     private Double capacidad;
 
     @Schema(description = "Costo de estadía diaria", example = "1500.50")
-    private BigDecimal costoEstadiaDiaria;
+    private double costoEstadiaDiaria;
 
     @Schema(description = "Observaciones adicionales", example = "Depósito con acceso restringido")
     private String observaciones;

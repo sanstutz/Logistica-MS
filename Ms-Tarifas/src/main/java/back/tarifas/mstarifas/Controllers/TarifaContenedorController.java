@@ -27,7 +27,7 @@ public class TarifaContenedorController {
     private final TarifaContenedorMapper mapper;
 
     // --- CORREGIDO: Devuelve List<DTO> ---
-    @GetMapping("/")
+    @GetMapping()
     public ResponseEntity<List<TarifaContenedorDTO>> findAll() {
         List<TarifaContenedor> tarifas = service.findAll();
         return ResponseEntity.ok(mapper.toDTOList(tarifas));
@@ -45,7 +45,7 @@ public class TarifaContenedorController {
     }
 
     // --- CORREGIDO: Acepta DTO, Devuelve DTO ---
-    @PostMapping("/")
+    @PostMapping()
     public ResponseEntity<TarifaContenedorDTO> create(@Valid @RequestBody TarifaContenedorCreacionDTO dto) {
         TarifaContenedor tarifa = mapper.toEntity(dto);
         TarifaContenedor saved = service.save(tarifa);

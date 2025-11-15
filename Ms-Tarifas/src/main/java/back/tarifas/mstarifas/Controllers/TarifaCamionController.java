@@ -27,7 +27,7 @@ public class TarifaCamionController {
     private final TarifaCamionMapper mapper;
 
     // --- CORREGIDO: Devuelve List<TarifaCamionDTO> ---
-    @GetMapping("/")
+    @GetMapping
     public ResponseEntity<List<TarifaCamionDTO>> findAll() {
         // 1. El servicio devuelve Entidades
         List<TarifaCamion> tarifas = service.findAll();
@@ -48,7 +48,7 @@ public class TarifaCamionController {
     }
 
     // --- CORREGIDO: Acepta TarifaCamionCreacionDTO ---
-    @PostMapping("/")
+    @PostMapping
     public ResponseEntity<TarifaCamionDTO> create(@Valid @RequestBody TarifaCamionCreacionDTO dto) {
         // 1. El Mapper traduce DTO -> Entidad
         TarifaCamion tarifa = mapper.toEntity(dto);

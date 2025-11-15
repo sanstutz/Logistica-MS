@@ -3,7 +3,6 @@ package back.depositos.msdepositos.Repositories;
 import back.depositos.msdepositos.Models.Deposito;
 import back.depositos.msdepositos.Models.EstadoDeposito;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

@@ -27,7 +27,7 @@ public class TarifaDepositoController {
     private final TarifaDepositoMapper mapper;
 
     // --- CORREGIDO: Devuelve List<DTO> ---
-    @GetMapping("/")
+    @GetMapping
     public ResponseEntity<List<TarifaDepositoDTO>> findAll() {
         List<TarifaDeposito> tarifas = service.findAll();
         return ResponseEntity.ok(mapper.toDTOList(tarifas));
@@ -45,14 +45,23 @@ public class TarifaDepositoController {
     }
 
     // --- CORREGIDO: Acepta DTO, Devuelve DTO ---
-    @PostMapping("/")
+    @PostMapping
     public ResponseEntity<TarifaDepositoDTO> create(@Valid @RequestBody TarifaDepositoCreacionDTO dto) {
         TarifaDeposito tarifa = mapper.toEntity(dto);
         TarifaDeposito saved = service.save(tarifa);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(saved));
     }
 
-    // --- CORREGIDO: Acepta DTO, Devuelve DTO ---
+    // actualiza la tarifa vigente para un depósito
+    @PutMapping
+    public ResponseEntity<TarifaDepositoDTO> update(@Valid @RequestBody TarifaDepositoCreacionDTO dto) {
+        TarifaDeposito datos = mapper.toEntity(dto);
+        TarifaDeposito tarifa = service.findVigenteById(datos.getDepositoId());
+        TarifaDeposito updated = service.update(tarifa.getId(), datos);
+        return ResponseEntity.ok(mapper.toDTO(updated));
+    }
+
+    // para una tarifa en particular
     @PutMapping("/{id}")
     public ResponseEntity<TarifaDepositoDTO> update(@PathVariable UUID id, @Valid @RequestBody TarifaDepositoCreacionDTO dto) {
         TarifaDeposito datos = mapper.toEntity(dto);
@@ -68,6 +77,12 @@ public class TarifaDepositoController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("borrar-todas")
+    public ResponseEntity<Void> deleteAll() {
+        service.deleteAll();
         return ResponseEntity.noContent().build();
     }
 }

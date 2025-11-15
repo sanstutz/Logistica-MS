@@ -38,7 +38,7 @@ public class Deposito {
     private Double capacidad;
 
     @Column(name = "costo_estadia_diaria")
-    private BigDecimal costoEstadiaDiaria;
+    private double costoEstadiaDiaria;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado")

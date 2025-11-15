@@ -26,3 +26,6 @@ springdoc:
     enabled: true
     operationsSorter: method
     tagsSorter: alpha
+
+tarifas:
+  url: "http://tarifas-service:8085/api/tarifas-deposito"
