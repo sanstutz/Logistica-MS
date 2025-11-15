@@ -2,7 +2,6 @@ package back.tarifas.mstarifas.services;
 
 import back.tarifas.mstarifas.DTOs.CalculoCostoCreacionDTO;
 import back.tarifas.mstarifas.DTOs.EstadiaDepositoDTO;
-import back.tarifas.mstarifas.Mappers.CalculoCostoMapper;
 import back.tarifas.mstarifas.models.CalculoCosto;
 import back.tarifas.mstarifas.models.TipoCalculo;
 import back.tarifas.mstarifas.repositories.CalculoCostoRepository;
@@ -15,11 +14,9 @@ import java.util.UUID;
 
 @Service
 public class CalculoCostoService {
-    @Autowired
-    private CalculoCostoRepository repository;
 
     @Autowired
-    private CalculoCostoMapper mapper;
+    private CalculoCostoRepository repository;
 
     @Autowired
     private TarifaContenedorService tarifaContenedorService;
@@ -32,6 +29,10 @@ public class CalculoCostoService {
 
     @Autowired
     private ConfiguracionGlobalService configuracionService;
+
+    /* =====================================================
+     * MÉTODOS CRUD
+     * ===================================================== */
 
     public CalculoCosto save(CalculoCosto calculo) {
         return repository.save(calculo);
@@ -49,30 +50,46 @@ public class CalculoCostoService {
         return List.of(TipoCalculo.values());
     }
 
+
+    /* =====================================================
+     * CÁLCULO ESTIMADO
+     * ===================================================== */
     public CalculoCosto calculoEstimado(CalculoCostoCreacionDTO dto) {
 
+        // 1️⃣ Datos base: costo por km según contenedor
         double costoKmBase = tarifaContenedorService.getCostoPorKmBase(
                 dto.getVolumenContenedorM3(),
                 dto.getPesoContenedorKg()
         );
 
+        // 2️⃣ Buscar camión más apto y económico
+        double costoKmCamion = tarifaCamionService.getCostoPorKmAproximado(
+                dto.getVolumenContenedorM3(),
+                dto.getPesoContenedorKg()
+        );
+
+        // 3️⃣ Configuración global
         double consumoPromedio = configuracionService.obtenerConsumoPromedio();
         double valorLitroCombustible = configuracionService.obtenerPrecioCombustible();
 
+        // 4️⃣ Costos de estadías (simplificado: 1 día por depósito)
         double costoEstadiaTotal = calcularCostoEstadiasSimplificado(dto.getCantidadDepositos());
 
-
+        // 5️⃣ Consumo y combustible total
         double consumoTotalLitros = consumoPromedio * dto.getDistanciaTotalKm();
         double costoCombustible = consumoTotalLitros * valorLitroCombustible;
 
+        // 6️⃣ Cargo de gestión
         double cargoGestion = calcularCargoGestion(dto.getCantidadDepositos() + 1);
 
+        // 7️⃣ Costo total estimado
         double costoTotal =
-                (costoKmBase * dto.getDistanciaTotalKm()) +
+                (costoKmCamion * dto.getDistanciaTotalKm()) +
                         costoCombustible +
                         costoEstadiaTotal +
                         cargoGestion;
 
+        // 8️⃣ Crear y guardar registro
         CalculoCosto calculo = CalculoCosto.builder()
                 .solicitudId(dto.getSolicitudId())
                 .rutaId(dto.getRutaId())
@@ -81,13 +98,13 @@ public class CalculoCostoService {
                 .pesoContenedorKg(dto.getPesoContenedorKg())
                 .volumenContenedorM3(dto.getVolumenContenedorM3())
                 .costoKmBase(costoKmBase)
-                .costoPorKmCamion(0.0)
+                .costoPorKmCamion(costoKmCamion)
                 .consumoCombustibleTotalLitros(consumoTotalLitros)
                 .valorLitroCombustible(valorLitroCombustible)
-                .costoCombustibleTotal(consumoTotalLitros * valorLitroCombustible)
+                .costoCombustibleTotal(costoCombustible)
                 .costoEstadiaTotal(costoEstadiaTotal)
                 .costoTotal(costoTotal)
-                .detalle("Cálculo estimado (valores promedio)")
+                .detalle("Cálculo estimado (valores promedio, camión más apto)")
                 .fechaCalculo(LocalDateTime.now())
                 .build();
 
@@ -101,7 +118,12 @@ public class CalculoCostoService {
     public CalculoCosto calculoTotal(CalculoCostoCreacionDTO dto) {
 
         // 1️⃣ Datos reales del camión y configuración
-        double costoKmCamion = tarifaCamionService.getCostoPorKm(dto.getCamionId(), dto.getVolumenContenedorM3());
+        double costoKmCamion = tarifaCamionService.getCostoPorKm(
+                dto.getCamionId(),
+                dto.getVolumenContenedorM3(),
+                dto.getPesoContenedorKg()
+        );
+
         double valorLitroCombustible = configuracionService.obtenerPrecioCombustible();
 
         // 2️⃣ Estadías reales
@@ -111,7 +133,7 @@ public class CalculoCostoService {
         double consumoTotalLitros = dto.getConsumoPromedioLitro() * dto.getDistanciaTotalKm();
         double costoCombustible = consumoTotalLitros * valorLitroCombustible;
 
-        // 4️⃣ Cargos fijos por tramo
+        // 4️⃣ Cargo fijo por tramo
         double cargoGestion = calcularCargoGestion(dto.getCantidadTramos());
 
         // 5️⃣ Costo final total
@@ -129,12 +151,12 @@ public class CalculoCostoService {
                 dto.getDistanciaTotalKm(),
                 dto.getPesoContenedorKg(),
                 dto.getVolumenContenedorM3(),
-                0.0, // costo base genérico no aplica
+                0.0, // costo base no aplica al real
                 costoKmCamion,
                 consumoTotalLitros,
                 valorLitroCombustible,
                 costoEstadiaTotal,
-                "Cálculo real según datos de viaje",
+                "Cálculo real según datos del viaje",
                 LocalDateTime.now()
         );
 
@@ -147,7 +169,7 @@ public class CalculoCostoService {
      * UTILIDADES
      * ===================================================== */
 
-    /** Estimado: asume 1 día por depósito */
+    /** Estimado: asume 1 día de estadía por depósito */
     double calcularCostoEstadiasSimplificado(int cantidadDepositos) {
         if (cantidadDepositos <= 0) return 0.0;
         double tarifaPromedio = tarifaDepositoService.getTarifaPromedioDeposito();
@@ -164,10 +186,10 @@ public class CalculoCostoService {
         return total;
     }
 
-    /** Cargo fijo por tramo (puede parametrizarse) */
+    /** Cargo fijo por tramo (puede parametrizarse globalmente) */
     double calcularCargoGestion(int cantidadTramos) {
         if (cantidadTramos <= 0) return 0.0;
-        double cargoPorTramo = 1000.0; // valor fijo configurable
+        double cargoPorTramo = configuracionService.obtenerCargoGestionTramo(); // configurable global
         return cargoPorTramo * cantidadTramos;
     }
 }

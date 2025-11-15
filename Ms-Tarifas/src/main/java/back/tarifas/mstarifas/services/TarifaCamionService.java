@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,9 +32,7 @@ public class TarifaCamionService {
     }
 
     public TarifaCamion update(UUID id, TarifaCamion datos) {
-        TarifaCamion t = repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Tarifa de camión no encontrada para actualizar"));
-
+        TarifaCamion t = findById(id);
         if (datos.getDescripcion() != null) t.setDescripcion(datos.getDescripcion());
         if (datos.getCostoBaseKm() != 0) t.setCostoBaseKm(datos.getCostoBaseKm());
         if (datos.getMultiplicadorCapacidad() != 0) t.setMultiplicadorCapacidad(datos.getMultiplicadorCapacidad());
@@ -41,7 +40,6 @@ public class TarifaCamionService {
         if (datos.getCapacidadPesoMax() != 0) t.setCapacidadPesoMax(datos.getCapacidadPesoMax());
         if (datos.getFechaVigenciaDesde() != null) t.setFechaVigenciaDesde(datos.getFechaVigenciaDesde());
         if (datos.getFechaVigenciaHasta() != null) t.setFechaVigenciaHasta(datos.getFechaVigenciaHasta());
-
         return repository.save(t);
     }
 
@@ -54,15 +52,29 @@ public class TarifaCamionService {
                 .orElseThrow(() -> new EntityNotFoundException("Tarifa de camión vigente no encontrada"));
     }
 
-    public double getCostoPorKm(UUID camionId, double volumenContenedorM3, double pesoContenedorKg) {
-        TarifaCamion tarifa = getVigenteById(camionId);
+    public List<TarifaCamion> getCamionesAptos(double volumenContenedorM3, double pesoContenedorKg) {
+        List<TarifaCamion> tarifasVigentes = repository.findAllVigentes(LocalDate.now());
 
-        // validación de capacidad (el camión lleva un único contenedor)
-        if (volumenContenedorM3 > tarifa.getCapacidadVolumenMax() || pesoContenedorKg > tarifa.getCapacidadPesoMax()) {
-            throw new IllegalArgumentException("El contenedor excede la capacidad del camión seleccionado");
-        }
+        return tarifasVigentes.stream()
+                .filter(t -> t.getCapacidadVolumenMax() >= volumenContenedorM3
+                        && t.getCapacidadPesoMax() >= pesoContenedorKg)
+                .toList();
+    }
 
+    public TarifaCamion getCamionMasEconomico(double volumenContenedorM3, double pesoContenedorKg) {
+        List<TarifaCamion> aptos = getCamionesAptos(volumenContenedorM3, pesoContenedorKg);
+
+        return aptos.stream()
+                .min(Comparator.comparingDouble(this::getCostoPorKmTarifa))
+                .orElseThrow(() -> new EntityNotFoundException("No hay camiones aptos para este contenedor"));
+    }
+
+    private double getCostoPorKmTarifa(TarifaCamion tarifa) {
         return tarifa.getCostoBaseKm() * tarifa.getMultiplicadorCapacidad();
     }
-}
 
+    public double getCostoPorKmAproximado(double volumenContenedorM3, double pesoContenedorKg) {
+        TarifaCamion camion = getCamionMasEconomico(volumenContenedorM3, pesoContenedorKg);
+        return getCostoPorKmTarifa(camion);
+    }
+}
