@@ -48,12 +48,6 @@ public class ContenedorController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/estado")
-    public ResponseEntity<ContenedorDetalleDTO> updateEstado(@PathVariable UUID id, @RequestBody String estadoUpdate) {
-        ContenedorDetalleDTO actualizado = contenedorService.updateEstado(id, estadoUpdate);
-        return ResponseEntity.ok(actualizado);
-    }
-
     @GetMapping("/pendientes")
     public ResponseEntity<List<ContenedorDTO>> getContenedoresPendientesBySolicitudId(
             @RequestParam(required = false, name = "estado") String estado

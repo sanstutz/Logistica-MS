@@ -13,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -61,7 +60,7 @@ public class SolicitudController {
     public ResponseEntity<List<EstadoSolicitudHistorialDTO>> getHistorialBySolicitudId(@PathVariable UUID id){
         return ResponseEntity.ok(solicitudService.getHistorialBySolicitudId(id));
     }
-
+    // Comento
     @PostMapping
     public ResponseEntity<SolicitudDTO> create(
             @Valid @RequestBody SolicitudCreacionDTO solicitud){
@@ -84,11 +83,6 @@ public class SolicitudController {
     @PatchMapping("/{id}/ruta")
     public ResponseEntity<SolicitudDTO> updateRuta(@PathVariable UUID id, @RequestBody UUID rutaUpdate) {
         return ResponseEntity.ok(solicitudService.updateRuta(id, rutaUpdate));
-    }
-
-    @PatchMapping("/{id}/costos-finales")
-    public ResponseEntity<SolicitudDTO> updateCostosFinales(@PathVariable UUID id, @RequestBody Map<String, Object> costosFinalesUpdate) {
-        return ResponseEntity.ok(solicitudService.updateCostosFinales(id, costosFinalesUpdate));
     }
 
     @DeleteMapping("/{id}")
