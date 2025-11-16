@@ -32,4 +32,7 @@ springdoc:
 tarifas:
   url: "http://tarifas-service:8085/api/tarifas-camion"
 
+rutas:
+  url: "http://rutas-service:8082"
+
 
