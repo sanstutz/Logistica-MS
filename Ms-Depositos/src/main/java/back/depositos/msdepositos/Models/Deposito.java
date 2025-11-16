@@ -1,6 +1,7 @@
 package back.depositos.msdepositos.Models;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -46,4 +47,7 @@ public class Deposito {
 
     @Column
     private String observaciones;
+
+    @OneToMany(mappedBy = "depositoId", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<ContenedorEnDeposito> contenedoresEnDeposito = new ArrayList<>();
 }

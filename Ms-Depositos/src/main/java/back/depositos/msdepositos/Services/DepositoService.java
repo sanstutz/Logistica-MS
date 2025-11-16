@@ -1,16 +1,24 @@
 package back.depositos.msdepositos.Services;
 
 import back.depositos.msdepositos.DTOs.request.DepositoRequestDTO;
+import back.depositos.msdepositos.DTOs.request.EntradaContenedorDTO;
+import back.depositos.msdepositos.DTOs.response.ContenedorEnDepositoResponseDTO;
+import back.depositos.msdepositos.DTOs.response.DepositoConContenedoresDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoDisponibleDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoResponseDTO;
 import back.depositos.msdepositos.DTOs.tarifas.TarifaDepositoDTO;
 import back.depositos.msdepositos.Exceptions.DepositoNotFoundException;
 import back.depositos.msdepositos.Mappers.CiudadMapper;
+import back.depositos.msdepositos.Mappers.ContenedorEnDepositoMapper;
 import back.depositos.msdepositos.Mappers.DepositoMapper;
+import back.depositos.msdepositos.Models.ContenedorEnDeposito;
 import back.depositos.msdepositos.Models.Deposito;
+import back.depositos.msdepositos.Models.EstadoContenedor;
 import back.depositos.msdepositos.Models.EstadoDeposito;
 import back.depositos.msdepositos.Repositories.DepositoRepository;
+import jakarta.persistence.EntityNotFoundException;
 import back.depositos.msdepositos.Repositories.CiudadRepository;
+import back.depositos.msdepositos.Repositories.ContenedorRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -22,6 +30,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.web.client.RestClientResponseException;
@@ -32,8 +41,12 @@ import org.springframework.web.client.RestClientException;
 public class DepositoService {
 
     private final DepositoRepository depositoRepository;
+    private final ContenedorRepository contenedorRepository;
+
     private final CiudadService ciudadService;
+
     private final DepositoMapper depositoMapper;
+    private final ContenedorEnDepositoMapper contenedorEnDepositoMapper;
 
     private final RestClient restClientTarifas;
 
@@ -56,17 +69,30 @@ public class DepositoService {
         return depositoMapper.toResponseDTO(deposito);
     }
 
+    public DepositoConContenedoresDTO buscarDeposito(UUID id, boolean incluirRetirados) {
+        Deposito deposito = depositoRepository.findById(id)
+                .orElseThrow(() -> new DepositoNotFoundException(id));
+        DepositoConContenedoresDTO dto = depositoMapper.toResponseWithContenedoresDTO(deposito);
+        if (!incluirRetirados) {
+            dto.setContenedoresEnDeposito(deposito.getContenedoresEnDeposito().stream()
+                    .filter(c -> c.getEstadoActual() == EstadoContenedor.EN_DEPOSITO)
+                    .map(contenedorEnDepositoMapper::toResponseDTO).toList());
+        }
+        return dto;
+    }
+
     @Transactional
     public DepositoResponseDTO guardarDeposito(DepositoRequestDTO depositoRequestDTO) {
         Deposito deposito = depositoMapper.toEntity(depositoRequestDTO);
         deposito.setCiudad(ciudadService.findById((depositoRequestDTO.getCiudadId())));
         deposito.setEstado(EstadoDeposito.ACTIVO);
         Deposito depositoGuardado = depositoRepository.save(deposito);
-        
+
         // esto tiene que ir después de guardar el depósito para tener el ID
         HttpStatusCode status = crearTarifa(depositoGuardado.getId(), deposito.getCostoEstadiaDiaria());
         if (!status.is2xxSuccessful()) {
-            depositoRepository.deleteById(depositoGuardado.getId()); // no persistir depósito si falla la creación de tarifa
+            depositoRepository.deleteById(depositoGuardado.getId()); // no persistir depósito si falla la creación de
+                                                                     // tarifa
             throw new RuntimeException("Error al crear la tarifa para el depósito");
         }
         return depositoMapper.toResponseDTO(depositoGuardado);
@@ -76,7 +102,7 @@ public class DepositoService {
     public DepositoResponseDTO updateDeposito(UUID id, DepositoRequestDTO depositoRequestDTO) {
         Deposito deposito = depositoRepository.findById(id)
                 .orElseThrow(() -> new DepositoNotFoundException(id));
-        
+
         if (deposito.getCostoEstadiaDiaria() != depositoRequestDTO.getCostoEstadiaDiaria()) {
             HttpStatusCode status = actualizarTarifa(deposito.getId(), depositoRequestDTO.getCostoEstadiaDiaria());
             if (status.isSameCodeAs(HttpStatus.NOT_FOUND)) {
@@ -86,7 +112,7 @@ public class DepositoService {
                 throw new RuntimeException("Error al actualizar la tarifa para el depósito");
             }
         }
-        
+
         depositoMapper.updateEntityFromDTO(depositoRequestDTO, deposito);
         deposito.setCiudad(ciudadService.findById((depositoRequestDTO.getCiudadId())));
 
@@ -122,7 +148,8 @@ public class DepositoService {
                     .getStatusCode();
         } catch (RestClientResponseException ex) {
             // El servicio remoto devolvió una respuesta de error (4xx o 5xx)
-            logger.warn("Error al crear tarifa remota: {} - {}", ex.getStatusCode().value(), ex.getResponseBodyAsString());
+            logger.warn("Error al crear tarifa remota: {} - {}", ex.getStatusCode().value(),
+                    ex.getResponseBodyAsString());
             // Devolvemos el código que vino del remoto como HttpStatusCode
             return ex.getStatusCode();
         } catch (RestClientException ex) {
@@ -146,7 +173,8 @@ public class DepositoService {
                     .getStatusCode();
         } catch (RestClientResponseException ex) {
             // El servicio remoto devolvió una respuesta de error (4xx o 5xx)
-            logger.warn("Error al actualizar tarifa remota: {} - {}", ex.getStatusCode().value(), ex.getResponseBodyAsString());
+            logger.warn("Error al actualizar tarifa remota: {} - {}", ex.getStatusCode().value(),
+                    ex.getResponseBodyAsString());
             // Devolvemos el código que vino del remoto como HttpStatusCode
             return ex.getStatusCode();
         } catch (RestClientException ex) {
@@ -164,7 +192,8 @@ public class DepositoService {
                     .toBodilessEntity()
                     .getStatusCode();
         } catch (RestClientResponseException ex) {
-            logger.warn("Error al borrar tarifa remota: {} - {}", ex.getStatusCode().value(), ex.getResponseBodyAsString());
+            logger.warn("Error al borrar tarifa remota: {} - {}", ex.getStatusCode().value(),
+                    ex.getResponseBodyAsString());
             return ex.getStatusCode();
         } catch (RestClientException ex) {
             logger.error("Error de comunicación con el servicio de tarifas", ex);
@@ -184,5 +213,42 @@ public class DepositoService {
         deposito.setEstado(estado);
         Deposito depositoActualizado = depositoRepository.save(deposito);
         return depositoMapper.toResponseDTO(depositoActualizado);
+    }
+
+    public ContenedorEnDepositoResponseDTO registrarEntradaContenedor(UUID depositoId, EntradaContenedorDTO dto) {
+        Deposito deposito = depositoRepository.findById(depositoId)
+                .orElseThrow(() -> new DepositoNotFoundException(depositoId));
+        ContenedorEnDeposito contenedor = ContenedorEnDeposito.builder()
+                .depositoId(depositoId)
+                .contenedorId(dto.getContenedorId())
+                .tramoOrigenId(dto.getTramoOrigenId())
+                .tramoDestinoId(dto.getTramoDestinoId())
+                .fechaIngreso(LocalDateTime.now())
+                .estadoActual(EstadoContenedor.EN_DEPOSITO)
+                .build();
+        deposito.getContenedoresEnDeposito().add(contenedor);
+        depositoRepository.save(deposito);
+        return contenedorEnDepositoMapper.toResponseDTO(contenedor);
+    }
+
+    public ContenedorEnDepositoResponseDTO registrarSalidaContenedor(UUID depositoId, UUID contenedorId) {
+        Deposito deposito = depositoRepository.findById(depositoId)
+                .orElseThrow(() -> new DepositoNotFoundException(depositoId));
+        ContenedorEnDeposito contenedor = deposito.getContenedoresEnDeposito().stream()
+                .filter(c -> c.getContenedorId().equals(contenedorId))
+                .findFirst()
+                .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado en el depósito"));
+        if (contenedor.getEstadoActual() == EstadoContenedor.RETIRADO) {
+            throw new IllegalStateException("El contenedor ya fue retirado del depósito");
+        }
+        contenedor.setFechaSalida(LocalDateTime.now());
+        contenedor.setEstadoActual(EstadoContenedor.RETIRADO);
+        depositoRepository.save(deposito);
+        return contenedorEnDepositoMapper.toResponseDTO(contenedor);
+    }
+
+    @Transactional
+    public void eliminarContenedorDeDeposito(UUID contenedorId) {
+        contenedorRepository.deleteByContenedorId(contenedorId);
     }
 }

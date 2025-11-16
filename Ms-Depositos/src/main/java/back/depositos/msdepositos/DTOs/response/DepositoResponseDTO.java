@@ -1,5 +1,6 @@
 package back.depositos.msdepositos.DTOs.response;
 
+import java.util.List;
 import java.util.UUID;
 
 import back.depositos.msdepositos.Models.EstadoDeposito;
