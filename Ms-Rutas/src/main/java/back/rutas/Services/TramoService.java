@@ -6,6 +6,8 @@ import java.util.*;
 import back.rutas.DTOs.DistanciaGetDTO;
 import back.rutas.DTOs.Punto;
 import back.rutas.DTOs.Camiones.CamionDTO;
+import back.rutas.DTOs.Contenedores.ContenedorEnDepositoDTO;
+import back.rutas.DTOs.Solicitudes.ContenedorResumenDTO;
 import back.rutas.DTOs.Tramo.TramoCamionPatchDTO;
 import back.rutas.DTOs.Tramo.TramoDetalleDTO;
 import back.rutas.DTOs.Tramo.TramoGetDTO;
@@ -43,6 +45,9 @@ public class TramoService {
 
     @Autowired
     private RestClient restClientCamiones;
+
+    @Autowired
+    private RestClient restClientDepositos;
 
     @Autowired
     private ContenedorService contenedorService;
@@ -198,6 +203,28 @@ public class TramoService {
         }
 
         tramo.iniciarTramo(LocalDateTime.now(), EstadoTramo.INICIADO);
+
+        // registrar salida del contenedor del deposito origen
+        if (tramo.getDepositoOrigenId() != null) {
+            ContenedorResumenDTO contenedor = contenedorService.getContenedorResumenBySolicitudId(tramo.getRuta().getSolicitudId());
+            UUID contenedorId = contenedor.getId();
+
+            try {
+                restClientDepositos.patch()
+                        .uri("/{id}/contenedores/{contenedorId}/salida", tramo.getDepositoOrigenId(), contenedorId)
+                        .retrieve();
+            }
+            catch (RestClientResponseException e) {
+                if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                    throw new EntityNotFoundException("No se encontro el recurso: " + e.getMessage());
+                }
+                throw new IllegalStateException("Error al comunicarse con el servicio de depositos: " + e.getMessage());
+            }
+            catch (RestClientException e) {
+                throw new IllegalStateException("Error al comunicarse con el servicio de depositos: " + e.getMessage());
+            }
+        }
+
         tramo = tramoRepository.save(tramo);
         eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramo));
         return TramoMapper.INSTANCE.toDTO(tramo);
@@ -207,6 +234,36 @@ public class TramoService {
         Tramo tramo = tramoRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No se encontro tramo con ese id")
         );
+
+        tramo.finalizarTramo(LocalDateTime.now(), EstadoTramo.FINALIZADO);
+
+        // registrar entrada del contenedor al deposito destino
+        if (tramo.getDepositoDestinoId() != null) {
+            ContenedorResumenDTO contenedor = contenedorService.getContenedorResumenBySolicitudId(tramo.getRuta().getSolicitudId());
+            UUID contenedorId = contenedor.getId();
+            Tramo siguiente = tramo.getRuta().getTramos().stream()
+                    .filter(t -> t.getOrden() == tramo.getOrden() + 1)
+                    .findFirst()
+                    .orElseThrow(() -> new EntityNotFoundException("No se encontro el siguiente tramo para el ingreso del contenedor"));
+            // en teoria siempre deberia haber un tramo siguiente
+            ContenedorEnDepositoDTO dto = new ContenedorEnDepositoDTO(contenedorId, tramo.getId(), siguiente.getId());
+
+            try {
+                restClientDepositos.post()
+                        .uri("/{id}/contenedores/ingreso", tramo.getDepositoDestinoId())
+                        .body(dto)
+                        .retrieve();
+            }
+            catch (RestClientResponseException e) {
+                if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                    throw new EntityNotFoundException("No se encontro el recurso: " + e.getMessage());
+                }
+                throw new IllegalStateException("Error al comunicarse con el servicio de depositos: " + e.getMessage());
+            }
+            catch (RestClientException e) {
+                throw new IllegalStateException("Error al comunicarse con el servicio de depositos: " + e.getMessage());
+            }
+        }
 
         // Liberar camion
         try {
@@ -225,10 +282,9 @@ public class TramoService {
             throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
         }
 
-        tramo.finalizarTramo(LocalDateTime.now(), EstadoTramo.FINALIZADO);
-        tramo = tramoRepository.save(tramo);
-        eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramo));
-        return TramoMapper.INSTANCE.toDTO(tramo);
+        Tramo tramoGuardado = tramoRepository.save(tramo);
+        eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramoGuardado));
+        return TramoMapper.INSTANCE.toDTO(tramoGuardado);
     }
 
     public List<TramoGetDTO> findTramoByTransportista(UUID transportistaId) {

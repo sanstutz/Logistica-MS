@@ -205,13 +205,8 @@ public class RutaService {
         }
         Ruta ruta = tramo.getRuta();
         if (ruta.esPrimerTramo(tramo)) {
-            try {
-                ruta.setEstado(EstadoRuta.EN_PROGRESO);
-                rutaRepository.save(ruta);
-            } catch (EntityNotFoundException e) {
-                // loguear el error
-                System.err.println("No se encontro el estado 'EN_CURSO' para la ruta");
-            }
+            ruta.setEstado(EstadoRuta.EN_PROGRESO);
+            rutaRepository.save(ruta);
         }
     }
 
@@ -223,14 +218,9 @@ public class RutaService {
         }
         Ruta ruta = tramo.getRuta();
         if (ruta.esUltimoTramo(tramo)) {
-            try {
-                ruta.finalizarRuta(EstadoRuta.FINALIZADA);
-                ruta.setCostoReal(calcularCostoRealRuta(ruta));
-                rutaRepository.save(ruta);
-            } catch (EntityNotFoundException e) {
-                // loguear el error
-                System.err.println("No se encontro el estado 'FINALIZADA' para la ruta");
-            }
+            ruta.finalizarRuta(EstadoRuta.FINALIZADA);
+            ruta.setCostoReal(calcularCostoRealRuta(ruta));
+            rutaRepository.save(ruta);
         }
     }
 
