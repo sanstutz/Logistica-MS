@@ -6,6 +6,13 @@ docker network create microservices-net >/dev/null 2>&1 || true
 
 echo "🚀 Levantando servicios..."
 
+if [ -d "../Keycloak" ]; then
+  echo "Levantando Keycloak..."
+  docker compose -f ../Keycloak/docker-compose.yml up -d
+else
+  echo "⚠️  No se encontró carpeta Keycloak"
+fi
+
 # --- Ms-Solicitudes ---
 if [ -d "../Ms-Solicitudes" ]; then
   echo "Levantando Ms-Solicitudes..."

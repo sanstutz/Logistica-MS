@@ -1,0 +1,473 @@
+{
+	"info": {
+		"_postman_id": "ms-rutas-collection-001",
+		"name": "Ms-Rutas API",
+		"description": "Colección de endpoints para el microservicio de rutas",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8082",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Rutas",
+			"item": [
+				{
+					"name": "Get All Rutas",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/rutas",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Ruta By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/rutas/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{ruta_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Tramos de Ruta",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/rutas/:id/tramos",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas", ":id", "tramos"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{ruta_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Ruta",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"solicitudId\": \"{{solicitud_id}}\",\n  \"origenLatitud\": -34.6037,\n  \"origenLongitud\": -58.3816,\n  \"destinoLatitud\": -31.4201,\n  \"destinoLongitud\": -64.1888,\n  \"fechaInicio\": \"2025-11-20T10:00:00\",\n  \"fechaFin\": \"2025-11-25T15:00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/rutas",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Ruta",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"solicitudId\": \"{{solicitud_id}}\",\n  \"origenLatitud\": -34.6037,\n  \"origenLongitud\": -58.3816,\n  \"destinoLatitud\": -31.4201,\n  \"destinoLongitud\": -64.1888,\n  \"fechaInicio\": \"2025-11-21T10:00:00\",\n  \"fechaFin\": \"2025-11-26T15:00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/rutas/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{ruta_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Partial Update Ruta",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fechaFin\": \"2025-11-27T15:00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/rutas/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{ruta_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Set Estado Ruta",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"EN_CURSO\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/rutas/:id/estado",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas", ":id", "estado"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{ruta_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Seleccionar Ruta",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/rutas/seleccion/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas", "seleccion", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{ruta_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Ruta",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/rutas/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{ruta_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Rutas Tentativas",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"solicitudId\": \"{{solicitud_id}}\",\n  \"origenLatitud\": -34.6037,\n  \"origenLongitud\": -58.3816,\n  \"destinoLatitud\": -31.4201,\n  \"destinoLongitud\": -64.1888,\n  \"pesoContenedor\": 5000.0,\n  \"volumenContenedor\": 33.0\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/rutas/rutas-tentativas",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas", "rutas-tentativas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete All Rutas (DEV)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/rutas/borrar-todas",
+							"host": ["{{base_url}}"],
+							"path": ["api", "rutas", "borrar-todas"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Tramos",
+			"item": [
+				{
+					"name": "Get Tramo By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tramos/:idTramo",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tramos", ":idTramo"],
+							"variable": [
+								{
+									"key": "idTramo",
+									"value": "{{tramo_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Tramos by Transportista",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tramos/transportista/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tramos", "transportista", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{transportista_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Asignar Camion a Tramo",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"camionId\": \"{{camion_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tramos/:idTramo/camion",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tramos", ":idTramo", "camion"],
+							"variable": [
+								{
+									"key": "idTramo",
+									"value": "{{tramo_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Iniciar Tramo",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{transportista_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tramos/:idTramo/inicio",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tramos", ":idTramo", "inicio"],
+							"variable": [
+								{
+									"key": "idTramo",
+									"value": "{{tramo_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Finalizar Tramo",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{transportista_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tramos/:idTramo/fin",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tramos", ":idTramo", "fin"],
+							"variable": [
+								{
+									"key": "idTramo",
+									"value": "{{tramo_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Geo",
+			"item": [
+				{
+					"name": "Obtener Distancia",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"origenLatitud\": -34.6037,\n  \"origenLongitud\": -58.3816,\n  \"destinoLatitud\": -31.4201,\n  \"destinoLongitud\": -64.1888\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/distancia",
+							"host": ["{{base_url}}"],
+							"path": ["api", "distancia"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Coordenadas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"direccion\": \"Av. Corrientes 1000, Buenos Aires, Argentina\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/distancia/coordenadas",
+							"host": ["{{base_url}}"],
+							"path": ["api", "distancia", "coordenadas"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Estados",
+			"item": [
+				{
+					"name": "Get Estados Ruta",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/estados-ruta",
+							"host": ["{{base_url}}"],
+							"path": ["api", "estados-ruta"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Estados Tramo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/estados-tramo",
+							"host": ["{{base_url}}"],
+							"path": ["api", "estados-tramo"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Tipos Tramo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tipos-tramo",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tipos-tramo"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
+

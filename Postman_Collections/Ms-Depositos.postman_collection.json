@@ -1,0 +1,272 @@
+{
+	"info": {
+		"_postman_id": "ms-depositos-collection-001",
+		"name": "Ms-Depositos API",
+		"description": "Colección de endpoints para el microservicio de depósitos",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8084",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Get All Depositos",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/depositos",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get All Depositos (Filtrado por nombre)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/depositos?nombre=Central",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos"],
+					"query": [
+						{
+							"key": "nombre",
+							"value": "Central"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Deposito By ID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/depositos/:id",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos", ":id"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{deposito_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Deposito By ID (Incluir retirados)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/depositos/:id?incluirRetirados=true",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos", ":id"],
+					"query": [
+						{
+							"key": "incluirRetirados",
+							"value": "true"
+						}
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{deposito_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Depositos Disponibles",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/depositos/disponibles",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos", "disponibles"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Create Deposito",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nombre\": \"Depósito Central\",\n  \"direccion\": \"Av. Principal 123\",\n  \"provincia\": \"Buenos Aires\",\n  \"localidad\": \"CABA\",\n  \"latitud\": -34.6037,\n  \"longitud\": -58.3816,\n  \"capacidadMaxima\": 1000.0,\n  \"costoPorDia\": 50.0\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/depositos",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update Deposito",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nombre\": \"Depósito Central Updated\",\n  \"direccion\": \"Av. Principal 123\",\n  \"provincia\": \"Buenos Aires\",\n  \"localidad\": \"CABA\",\n  \"latitud\": -34.6037,\n  \"longitud\": -58.3816,\n  \"capacidadMaxima\": 1200.0,\n  \"costoPorDia\": 55.0\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/depositos/:id",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos", ":id"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{deposito_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Change Estado Deposito",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/depositos/:id/estado?estado=OPERATIVO",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos", ":id", "estado"],
+					"query": [
+						{
+							"key": "estado",
+							"value": "OPERATIVO",
+							"description": "Valores: OPERATIVO, INOPERATIVO, MANTENIMIENTO"
+						}
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{deposito_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Deposito",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/depositos/:id",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos", ":id"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{deposito_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Ingresar Contenedor en Deposito",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"contenedorId\": \"{{contenedor_id}}\",\n  \"volumen\": 50.0\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/depositos/:id/contenedores/ingreso",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos", ":id", "contenedores", "ingreso"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{deposito_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Registrar Salida Contenedor",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/depositos/:id/contenedores/:contenedorId/salida",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos", ":id", "contenedores", ":contenedorId", "salida"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{deposito_id}}"
+						},
+						{
+							"key": "contenedorId",
+							"value": "{{contenedor_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Contenedor de Deposito",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/depositos/contenedores/:contenedorId",
+					"host": ["{{base_url}}"],
+					"path": ["api", "depositos", "contenedores", ":contenedorId"],
+					"variable": [
+						{
+							"key": "contenedorId",
+							"value": "{{contenedor_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
+

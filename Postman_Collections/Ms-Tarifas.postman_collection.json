@@ -1,0 +1,637 @@
+{
+	"info": {
+		"_postman_id": "ms-tarifas-collection-001",
+		"name": "Ms-Tarifas API",
+		"description": "Colección de endpoints para el microservicio de tarifas",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8085",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Tarifas Camion",
+			"item": [
+				{
+					"name": "Get All Tarifas Camion",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-camion",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-camion"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Tarifa Camion By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-camion/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-camion", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{tarifa_camion_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Tarifa Camion",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"camionId\": \"{{camion_id}}\",\n  \"costoPorKm\": 50.0,\n  \"costoPorHora\": 100.0,\n  \"fechaVigenciaDesde\": \"2025-11-16T00:00:00\",\n  \"fechaVigenciaHasta\": \"2025-12-31T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-camion",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-camion"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Tarifa Camion Vigente",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"camionId\": \"{{camion_id}}\",\n  \"costoPorKm\": 55.0,\n  \"costoPorHora\": 110.0,\n  \"fechaVigenciaDesde\": \"2025-11-16T00:00:00\",\n  \"fechaVigenciaHasta\": \"2025-12-31T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-camion",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-camion"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Tarifa Camion By ID",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"camionId\": \"{{camion_id}}\",\n  \"costoPorKm\": 60.0,\n  \"costoPorHora\": 120.0,\n  \"fechaVigenciaDesde\": \"2025-11-16T00:00:00\",\n  \"fechaVigenciaHasta\": \"2025-12-31T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-camion/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-camion", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{tarifa_camion_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Tarifa Camion By Camion ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-camion/camion/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-camion", "camion", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{camion_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Tarifa Camion",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-camion/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-camion", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{tarifa_camion_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Tarifas Contenedor",
+			"item": [
+				{
+					"name": "Get All Tarifas Contenedor",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-contenedor",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-contenedor"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Tarifa Contenedor By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-contenedor/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-contenedor", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{tarifa_contenedor_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Tarifa Contenedor",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipoContenedor\": \"20FT\",\n  \"costoBase\": 1000.0,\n  \"costoPorKg\": 0.5,\n  \"costoPorM3\": 10.0,\n  \"fechaVigenciaDesde\": \"2025-11-16T00:00:00\",\n  \"fechaVigenciaHasta\": \"2025-12-31T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-contenedor",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-contenedor"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Tarifa Contenedor",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipoContenedor\": \"20FT\",\n  \"costoBase\": 1200.0,\n  \"costoPorKg\": 0.6,\n  \"costoPorM3\": 12.0,\n  \"fechaVigenciaDesde\": \"2025-11-16T00:00:00\",\n  \"fechaVigenciaHasta\": \"2025-12-31T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-contenedor/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-contenedor", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{tarifa_contenedor_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Tarifa Contenedor",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-contenedor/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-contenedor", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{tarifa_contenedor_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Tarifas Deposito",
+			"item": [
+				{
+					"name": "Get All Tarifas Deposito",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-deposito",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-deposito"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Tarifa Deposito By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-deposito/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-deposito", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{tarifa_deposito_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Tarifa Deposito",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"depositoId\": \"{{deposito_id}}\",\n  \"costoPorDia\": 50.0,\n  \"costoPorM3\": 5.0,\n  \"fechaVigenciaDesde\": \"2025-11-16T00:00:00\",\n  \"fechaVigenciaHasta\": \"2025-12-31T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-deposito",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-deposito"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Tarifa Deposito Vigente",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"depositoId\": \"{{deposito_id}}\",\n  \"costoPorDia\": 55.0,\n  \"costoPorM3\": 6.0,\n  \"fechaVigenciaDesde\": \"2025-11-16T00:00:00\",\n  \"fechaVigenciaHasta\": \"2025-12-31T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-deposito",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-deposito"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Tarifa Deposito By ID",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"depositoId\": \"{{deposito_id}}\",\n  \"costoPorDia\": 60.0,\n  \"costoPorM3\": 7.0,\n  \"fechaVigenciaDesde\": \"2025-11-16T00:00:00\",\n  \"fechaVigenciaHasta\": \"2025-12-31T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-deposito/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-deposito", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{tarifa_deposito_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Tarifa Deposito By Deposito ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-deposito/deposito/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-deposito", "deposito", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{deposito_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Tarifa Deposito",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-deposito/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-deposito", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{tarifa_deposito_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete All Tarifas Deposito (DEV)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/tarifas-deposito/borrar-todas",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tarifas-deposito", "borrar-todas"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Cálculos de Costos",
+			"item": [
+				{
+					"name": "Calcular Costo Estimado",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"solicitudId\": \"{{solicitud_id}}\",\n  \"rutaId\": \"{{ruta_id}}\",\n  \"distanciaTotal\": 500.0,\n  \"tiempoEstimado\": 10.0,\n  \"pesoContenedor\": 5000.0,\n  \"volumenContenedor\": 33.0\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/calculos/estimado",
+							"host": ["{{base_url}}"],
+							"path": ["api", "calculos", "estimado"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Calcular Costo Real",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"solicitudId\": \"{{solicitud_id}}\",\n  \"rutaId\": \"{{ruta_id}}\",\n  \"distanciaTotal\": 500.0,\n  \"tiempoEstimado\": 10.0,\n  \"pesoContenedor\": 5000.0,\n  \"volumenContenedor\": 33.0\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/calculos/real",
+							"host": ["{{base_url}}"],
+							"path": ["api", "calculos", "real"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Calculo By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/calculos/:idCalculo",
+							"host": ["{{base_url}}"],
+							"path": ["api", "calculos", ":idCalculo"],
+							"variable": [
+								{
+									"key": "idCalculo",
+									"value": "{{calculo_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Calculos By Solicitud",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/calculos/solicitud/:idSolicitud",
+							"host": ["{{base_url}}"],
+							"path": ["api", "calculos", "solicitud", ":idSolicitud"],
+							"variable": [
+								{
+									"key": "idSolicitud",
+									"value": "{{solicitud_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Tipos Calculo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/calculos/tipos-calculo",
+							"host": ["{{base_url}}"],
+							"path": ["api", "calculos", "tipos-calculo"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Configuración Global",
+			"item": [
+				{
+					"name": "Get All Configuraciones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/configuracion-global/",
+							"host": ["{{base_url}}"],
+							"path": ["api", "configuracion-global", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Configuracion By Clave",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/configuracion-global/:clave",
+							"host": ["{{base_url}}"],
+							"path": ["api", "configuracion-global", ":clave"],
+							"variable": [
+								{
+									"key": "clave",
+									"value": "costo_base"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Configuracion",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clave\": \"costo_base\",\n  \"valor\": \"1000\",\n  \"descripcion\": \"Costo base para cálculos\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/configuracion-global/",
+							"host": ["{{base_url}}"],
+							"path": ["api", "configuracion-global", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Configuracion",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clave\": \"costo_base\",\n  \"valor\": \"1200\",\n  \"descripcion\": \"Costo base actualizado\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/configuracion-global/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "configuracion-global", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{config_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Configuracion",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/configuracion-global/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "configuracion-global", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{config_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
+
