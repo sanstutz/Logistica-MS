@@ -1,7 +1,8 @@
 package back.solicitudes.Controllers;
 
 import back.solicitudes.DTOs.contenedor.ContenedorDTO;
-import back.solicitudes.DTOs.contenedor.ContenedorDetalleDTO;
+import back.solicitudes.DTOs.rutas.RutaDetalleDTO;
+import back.solicitudes.DTOs.rutas.RutaTentativaDTO;
 import back.solicitudes.DTOs.solicitud.*;
 import back.solicitudes.Services.SolicitudService;
 import jakarta.validation.Valid;
@@ -33,7 +34,7 @@ public class SolicitudController {
 
 
     @GetMapping("/{id}/seguimiento")
-    public ResponseEntity<String[]> getSeguimientoBySolicitudId(@PathVariable UUID id){
+    public ResponseEntity<SeguimientoDTO> getSeguimientoBySolicitudId(@PathVariable UUID id){
         return ResponseEntity.ok(solicitudService.getSeguimientoBySolicitudId(id));
     }
 
@@ -44,12 +45,12 @@ public class SolicitudController {
     }
 
     @GetMapping("/{id}/rutas")
-    public ResponseEntity<Map<String, Object>> getRutasBySolicitudId(@PathVariable UUID id){
+    public ResponseEntity<RutaDetalleDTO> getRutasBySolicitudId(@PathVariable UUID id){
         return ResponseEntity.ok(solicitudService.getRutasBySolicitudId(id));
     }
 
     @GetMapping("/{id}/rutas-tentativas")
-    public ResponseEntity<Map<String, Object>> getRutasTentativasBySolicitudId(
+    public ResponseEntity<List<RutaTentativaDTO>> getRutasTentativasBySolicitudId(
             @PathVariable UUID id
     ){
         return ResponseEntity.ok(solicitudService.getRutasTentativasBySolicitudId(id));
