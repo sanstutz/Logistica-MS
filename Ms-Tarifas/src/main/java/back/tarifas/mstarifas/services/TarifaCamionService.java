@@ -36,8 +36,8 @@ public class TarifaCamionService {
 
         if (datos.getDescripcion() != null) t.setDescripcion(datos.getDescripcion());
         if (datos.getCostoBaseKm() != 0) t.setCostoBaseKm(datos.getCostoBaseKm());
-        if (datos.getCapacidadVolumenMax() != 0) t.setCapacidadVolumenMax(datos.getCapacidadVolumenMax());
-        if (datos.getCapacidadPesoMax() != 0) t.setCapacidadPesoMax(datos.getCapacidadPesoMax());
+        /*if (datos.getCapacidadVolumenMax() != 0) t.setCapacidadVolumenMax(datos.getCapacidadVolumenMax());
+        if (datos.getCapacidadPesoMax() != 0) t.setCapacidadPesoMax(datos.getCapacidadPesoMax());*/
         if (datos.getFechaVigenciaDesde() != null) t.setFechaVigenciaDesde(datos.getFechaVigenciaDesde());
         if (datos.getFechaVigenciaHasta() != null) t.setFechaVigenciaHasta(datos.getFechaVigenciaHasta());
 
@@ -55,11 +55,6 @@ public class TarifaCamionService {
 
     public double getCostoPorKm(UUID camionId, double volumenContenedorM3, double pesoContenedorKg) {
         TarifaCamion tarifa = getVigenteById(camionId);
-
-        // validación de capacidad (el camión lleva un único contenedor)
-        if (volumenContenedorM3 > tarifa.getCapacidadVolumenMax() || pesoContenedorKg > tarifa.getCapacidadPesoMax()) {
-            throw new IllegalArgumentException("El contenedor excede la capacidad del camión seleccionado");
-        }
 
         return tarifa.getCostoBaseKm();
     }

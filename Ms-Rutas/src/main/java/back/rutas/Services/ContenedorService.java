@@ -17,9 +17,30 @@ import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
-public class ContenedorService {
+public class ContenedorService{
     @Autowired
     private RestClient restClientSolicitudes;
+
+    public ContenedorResumenDTO getContenedorResumenBySolicitudId(UUID solicitudId) {
+        try {
+            ResponseEntity<SolicitudGetDTO> response = restClientSolicitudes.get()
+                    .uri("/{id}", solicitudId)
+                    .retrieve()
+                    .toEntity(SolicitudGetDTO.class);
+            if (response.getBody() == null || response.getBody().getContenedor() == null)
+                throw new EntityNotFoundException("No se encontro una solicitud con es id " + solicitudId + " con contenedor");
+            return response.getBody().getContenedor();
+        }
+        catch (RestClientResponseException e) {
+            if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                throw new EntityNotFoundException("No se encontro una solicitud con el id " + solicitudId);
+            }
+            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+        }
+        catch (RestClientException e) {
+            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+        }
+    }
 
     public double[] obtenerDimensionesContenedor(UUID solicitudId) {
         double volumen;

@@ -27,11 +27,11 @@ public class TarifaCamion {
     @Column(name = "costo_base_km", nullable = false)
     private double costoBaseKm;
 
-    @Column(name = "capacidad_volumen_max", nullable = false)
+    /*@Column(name = "capacidad_volumen_max", nullable = false)
     private double capacidadVolumenMax;
 
     @Column(name = "capacidad_peso_max", nullable = false)
-    private double capacidadPesoMax;
+    private double capacidadPesoMax;*/
 
     @Column(name = "fecha_vigencia_desde", nullable = false)
     private LocalDate fechaVigenciaDesde;
