@@ -1,6 +1,7 @@
 package back.depositos.msdepositos.Mappers;
 
 import back.depositos.msdepositos.DTOs.request.DepositoRequestDTO;
+import back.depositos.msdepositos.DTOs.response.DepositoConContenedoresDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoDisponibleDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoResponseDTO;
 import back.depositos.msdepositos.Models.Deposito;
@@ -18,6 +19,8 @@ public interface DepositoMapper {
 
     // Entity -> Response (mapea ciudad completa usando CiudadMapper)
     DepositoResponseDTO toResponseDTO(Deposito entity);
+
+    DepositoConContenedoresDTO toResponseWithContenedoresDTO(Deposito entity);
 
     List<DepositoResponseDTO> toResponseDTOList(List<Deposito> entities);
 

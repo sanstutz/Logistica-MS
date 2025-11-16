@@ -36,6 +36,11 @@ public class CamionService {
         return CamionMapper.INSTANCE.camionToCamionDTO(camiones);
     }
 
+    public List<CamionDTO> findDisponibles() {
+        List<Camion> camiones = camionRepository.findByEstado(EstadoCamion.DISPONIBLE);
+        return CamionMapper.INSTANCE.camionToCamionDTO(camiones);
+    }
+
     public CamionDetalleDTO findById(UUID id) {
         Camion camion = camionRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No se encontro el camion con el Id: " + id));
@@ -237,5 +242,30 @@ public class CamionService {
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Estado de camion invalido: " + estado.getEstado());
         }
+    }
+
+    public CamionDTO asignarATramo(UUID id, double volumen, double peso) {
+        Camion camion = camionRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el camion con el Id: " + id));
+        if (camion.getEstado() != EstadoCamion.DISPONIBLE) {
+            throw new IllegalStateException("El camion no esta disponible para asignar a un tramo.");
+        }
+        if (camion.getCapacidadVolumen() < volumen || camion.getCapacidadPeso() < peso) {
+            throw new IllegalArgumentException("El camion no tiene la capacidad suficiente para el tramo.");
+        }
+        camion.setEstado(EstadoCamion.OCUPADO);
+        Camion updatedCamion = camionRepository.save(camion);
+        return CamionMapper.INSTANCE.camionToCamionDTO(updatedCamion);
+    }
+
+    public CamionDTO liberarDeTramo(UUID id) {
+        Camion camion = camionRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No se encontro el camion con el Id: " + id));
+        if (camion.getEstado() != EstadoCamion.OCUPADO) {
+            throw new IllegalStateException("El camion no esta ocupado y no puede ser liberado.");
+        }
+        camion.setEstado(EstadoCamion.DISPONIBLE);
+        Camion updatedCamion = camionRepository.save(camion);
+        return CamionMapper.INSTANCE.camionToCamionDTO(updatedCamion);
     }
 }

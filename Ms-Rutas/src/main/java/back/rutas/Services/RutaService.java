@@ -62,6 +62,9 @@ public class RutaService {
     @Autowired
     private RestClient restClientSolicitudes;
 
+    @Autowired
+    private ContenedorService contenedorService;
+
     private static final double DURACION_MAXIMA_TRAMO = 240;
 
     public List<RutaGetDTO> findAll() {
@@ -234,28 +237,10 @@ public class RutaService {
     public double calcularCostoEstimadoRuta(Ruta ruta) {
         List<TramoTarifaDto> tramos = ruta.calcularTramosYEstadiasEstimadas();
 
-        double peso = 0;
-        double volumen = 0;
-        try {
-            ResponseEntity<SolicitudGetDTO> response = restClientSolicitudes.get()
-                    .uri("/{id}", ruta.getSolicitudId())
-                    .retrieve()
-                    .toEntity(SolicitudGetDTO.class);
-            if (response.getBody() == null || response.getBody().getContenedor() == null)
-                throw new EntityNotFoundException("No se encontro una solicitud con es id " + ruta.getSolicitudId() + " con contenedor");
-            ContenedorResumenDTO contenedor = response.getBody().getContenedor();
-            peso = contenedor.getPeso();
-            volumen = contenedor.getVolumen();
-        }
-        catch (RestClientResponseException e) {
-            if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
-                throw new EntityNotFoundException("No se encontro una solicitud con el id " + ruta.getSolicitudId());
-            }
-            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
-        }
-        catch (RestClientException e) {
-            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
-        }
+        // busco contenedor
+        double[] dimensiones = contenedorService.obtenerDimensionesContenedor(ruta.getSolicitudId());
+        double volumen = dimensiones[0];
+        double peso = dimensiones[1];
 
         CalculoCostoCreacionDto creacionDto = CalculoCostoCreacionDto.builder()
                 .solicitudId(ruta.getSolicitudId())
@@ -292,28 +277,9 @@ public class RutaService {
         }
 
         // busco contenedor
-        double peso = 0;
-        double volumen = 0;
-        try {
-            ResponseEntity<SolicitudGetDTO> response = restClientSolicitudes.get()
-                    .uri("/{id}", ruta.getSolicitudId())
-                    .retrieve()
-                    .toEntity(SolicitudGetDTO.class);
-            if (response.getBody() == null || response.getBody().getContenedor() == null)
-                throw new EntityNotFoundException("No se encontro una solicitud con es id " + ruta.getSolicitudId() + " con contenedor");
-            ContenedorResumenDTO contenedor = response.getBody().getContenedor();
-            peso = contenedor.getPeso();
-            volumen = contenedor.getVolumen();
-        }
-        catch (RestClientResponseException e) {
-            if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
-                throw new EntityNotFoundException("No se encontro una solicitud con el id " + ruta.getSolicitudId());
-            }
-            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
-        }
-        catch (RestClientException e) {
-            throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
-        }
+        double[] dimensiones = contenedorService.obtenerDimensionesContenedor(ruta.getSolicitudId());
+        double volumen = dimensiones[0];
+        double peso = dimensiones[1];
 
         CalculoCostoCreacionDto creacionDto = CalculoCostoCreacionDto.builder()
                 .solicitudId(ruta.getSolicitudId())
@@ -427,7 +393,6 @@ public class RutaService {
 
 
         List<Ruta> rutasFinales = new ArrayList<>();
-        UUID groupId = UUID.randomUUID();
         
         for (List<Deposito> secuenciaDepositos : rutasTentativas) {
             Ruta ruta = construirRuta(dto, secuenciaDepositos);
