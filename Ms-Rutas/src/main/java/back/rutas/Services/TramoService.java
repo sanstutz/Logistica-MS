@@ -182,6 +182,8 @@ public class TramoService {
                 () -> new EntityNotFoundException("No se encontro tramo con ese id")
         );
 
+        tramo.iniciarTramo(LocalDateTime.now(), EstadoTramo.INICIADO);
+
         // registrar salida del contenedor del deposito origen
         if (tramo.getDepositoOrigenId() != null) {
             ContenedorResumenDTO contenedor = contenedorService.getContenedorResumenBySolicitudId(tramo.getRuta().getSolicitudId());
@@ -203,7 +205,6 @@ public class TramoService {
             }
         }
 
-        tramo.iniciarTramo(LocalDateTime.now(), EstadoTramo.INICIADO);
         tramo = tramoRepository.save(tramo);
         eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramo));
         return TramoMapper.INSTANCE.toDTO(tramo);
@@ -213,6 +214,8 @@ public class TramoService {
         Tramo tramo = tramoRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No se encontro tramo con ese id")
         );
+
+        tramo.finalizarTramo(LocalDateTime.now(), EstadoTramo.FINALIZADO);
 
         // registrar entrada del contenedor al deposito destino
         if (tramo.getDepositoDestinoId() != null) {
@@ -259,7 +262,6 @@ public class TramoService {
             throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
         }
 
-        tramo.finalizarTramo(LocalDateTime.now(), EstadoTramo.FINALIZADO);
         Tramo tramoGuardado = tramoRepository.save(tramo);
         eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramoGuardado));
         return TramoMapper.INSTANCE.toDTO(tramoGuardado);
