@@ -104,7 +104,7 @@ public class TransportistaService {
 
 
     public void updateTramoInicio(UUID transportistaId, UUID tramoId) {
-        // Implementacion de actualizacion de tramo inicio
+
     }
 
     public void updateTramoFin(UUID transportistaId, UUID tramoId) {

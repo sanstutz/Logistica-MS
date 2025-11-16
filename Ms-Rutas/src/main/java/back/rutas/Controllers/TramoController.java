@@ -1,5 +1,6 @@
 package back.rutas.Controllers;
 
+import java.util.List;
 import java.util.UUID;
 
 import back.rutas.DTOs.Tramo.TramoDetalleDTO;
@@ -46,7 +47,7 @@ public class TramoController {
     }
 
     @GetMapping("/transportista/{id}")
-    public ResponseEntity<TramoGetDTO> getTramoActivoByTransportista(@PathVariable UUID id) {
+    public ResponseEntity<List<TramoGetDTO>> getTramoActivoByTransportista(@PathVariable UUID id) {
         return ResponseEntity.ok(tramoService.findTramoByTransportista(id));
     }
 }
