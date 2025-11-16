@@ -30,6 +30,11 @@ public class CamionController {
         return ResponseEntity.ok(camionService.findById(id));
     }
 
+    @GetMapping("/disponibles")
+    public ResponseEntity<List<CamionDTO>> findDisponibles() {
+        return ResponseEntity.ok(camionService.findDisponibles());
+    }
+
     @PostMapping
     public ResponseEntity<CamionDTO> save(
             @Valid @RequestBody CamionCreateDTO camion) {
@@ -60,5 +65,17 @@ public class CamionController {
 
         camionService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/asignacion")
+    public ResponseEntity<CamionDTO> asignarTramo(@PathVariable UUID id,
+                                                  @RequestParam(required = true) double volumen,
+                                                  @RequestParam(required = true) double peso) {
+        return ResponseEntity.ok(camionService.asignarATramo(id, volumen, peso));
+    }
+
+    @PatchMapping("/{id}/fin-tramo")
+    public ResponseEntity<CamionDTO> liberarDeTramo(@PathVariable UUID id) {
+        return ResponseEntity.ok(camionService.liberarDeTramo(id));
     }
 }

@@ -1,6 +1,9 @@
 package back.depositos.msdepositos.Controllers;
 
 import back.depositos.msdepositos.DTOs.request.DepositoRequestDTO;
+import back.depositos.msdepositos.DTOs.request.EntradaContenedorDTO;
+import back.depositos.msdepositos.DTOs.response.ContenedorEnDepositoResponseDTO;
+import back.depositos.msdepositos.DTOs.response.DepositoConContenedoresDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoDisponibleDTO;
 import back.depositos.msdepositos.DTOs.response.DepositoResponseDTO;
 import back.depositos.msdepositos.Exceptions.ErrorResponse;
@@ -27,7 +30,6 @@ import back.depositos.msdepositos.Models.EstadoDeposito;
 @RequestMapping("/api/depositos")
 @Tag(name = "Depósitos", description = "API para la gestión de depósitos")
 public class DepositoController {
-
         @Autowired
         private DepositoService depositoService;
 
@@ -37,8 +39,7 @@ public class DepositoController {
         })
         @GetMapping
         public ResponseEntity<List<DepositoResponseDTO>> obtenerTodos(
-                        @Parameter(description = "Nombre del depósito para filtrar")
-                        @RequestParam(required = false) String nombre) {
+                        @Parameter(description = "Nombre del depósito para filtrar") @RequestParam(required = false) String nombre) {
                 List<DepositoResponseDTO> depositos = depositoService.obtenerTodos(nombre);
                 return ResponseEntity.ok(depositos);
         }
@@ -49,9 +50,10 @@ public class DepositoController {
                         @ApiResponse(responseCode = "404", description = "Depósito no encontrado", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
         })
         @GetMapping("/{id}")
-        public ResponseEntity<DepositoResponseDTO> obtenerPorId(
-                        @Parameter(description = "ID del depósito") @PathVariable String id) {
-                DepositoResponseDTO deposito = depositoService.findById(UUID.fromString(id));
+        public ResponseEntity<DepositoConContenedoresDTO> obtenerPorId(
+                        @Parameter(description = "ID del depósito") @PathVariable String id,
+                        @RequestParam(required = false, defaultValue = "false") boolean incluirRetirados) {
+                DepositoConContenedoresDTO deposito = depositoService.buscarDeposito(UUID.fromString(id), incluirRetirados);
                 return ResponseEntity.ok(deposito);
         }
 
@@ -88,14 +90,14 @@ public class DepositoController {
 
         @Operation(summary = "Cambiar el estado de un depósito", description = "Cambia sólo el estado del depósito usando el enum EstadoDeposito como request param")
         @ApiResponses(value = {
-                @ApiResponse(responseCode = "200", description = "Estado actualizado", content = @Content(schema = @Schema(implementation = DepositoResponseDTO.class))),
-                @ApiResponse(responseCode = "404", description = "Depósito no encontrado", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                        @ApiResponse(responseCode = "200", description = "Estado actualizado", content = @Content(schema = @Schema(implementation = DepositoResponseDTO.class))),
+                        @ApiResponse(responseCode = "404", description = "Depósito no encontrado", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
         })
         @PatchMapping("/{id}/estado")
         public ResponseEntity<DepositoResponseDTO> changeEstado(
-                @Parameter(description = "ID del depósito") @PathVariable UUID id,
-                @Parameter(description = "Estado del depósito") @RequestParam EstadoDeposito estado) {
-            return ResponseEntity.ok(depositoService.changeEstado(id, estado));
+                        @Parameter(description = "ID del depósito") @PathVariable UUID id,
+                        @Parameter(description = "Estado del depósito") @RequestParam EstadoDeposito estado) {
+                return ResponseEntity.ok(depositoService.changeEstado(id, estado));
         }
 
         @Operation(summary = "Eliminar un depósito", description = "Elimina un depósito del sistema")
@@ -107,6 +109,29 @@ public class DepositoController {
         public ResponseEntity<Void> borrarDeposito(
                         @Parameter(description = "ID del depósito") @PathVariable String id) {
                 depositoService.borrarDeposito(UUID.fromString(id));
+                return ResponseEntity.noContent().build();
+        }
+
+        @PostMapping("/{id}/contenedores/ingreso")
+        public ResponseEntity<ContenedorEnDepositoResponseDTO> ingresarContenedorEnDeposito(
+                        @PathVariable UUID id,
+                        @RequestBody EntradaContenedorDTO contenedor) {
+                ContenedorEnDepositoResponseDTO response = depositoService.registrarEntradaContenedor(id, contenedor);
+                return ResponseEntity.ok(response);
+        }
+
+        @PatchMapping("/{id}/contenedores/{contenedorId}/salida")
+        public ResponseEntity<ContenedorEnDepositoResponseDTO> registrarSalidaContenedor(
+                        @PathVariable UUID id,
+                        @PathVariable UUID contenedorId) {
+                ContenedorEnDepositoResponseDTO response = depositoService.registrarSalidaContenedor(id, contenedorId);
+                return ResponseEntity.ok(response);
+        }
+
+        @DeleteMapping("/contenedores/{contenedorId}")
+        public ResponseEntity<Void> eliminarContenedorDeDeposito(
+                        @PathVariable UUID contenedorId) {
+                depositoService.eliminarContenedorDeDeposito(contenedorId);
                 return ResponseEntity.noContent().build();
         }
 }

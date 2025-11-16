@@ -44,6 +44,9 @@ public class TramoService {
     @Autowired
     private RestClient restClientCamiones;
 
+    @Autowired
+    private ContenedorService contenedorService;
+
     public TramoDetalleDTO findById(@NonNull UUID id) throws EntityNotFoundException {
         Tramo tramo = tramoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se encontro tramo con ese id"));
@@ -135,10 +138,16 @@ public class TramoService {
         Tramo tramo = tramoRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No se encontro tramo con ese id")
         );
-        // Verificar si el camion existe en el servicio de rutas
+        // obtener dimensiones del contenedor de la solicitud asociada a la ruta del tramo
+        double[] dimensiones = contenedorService.obtenerDimensionesContenedor(tramo.getRuta().getSolicitudId());
+        double volumen = dimensiones[0];
+        double peso = dimensiones[1];
+
+        // Verificar si el camion existe en el servicio de rutas y asignarlo
         try {
-            ResponseEntity<CamionDTO> response = restClientCamiones.get()
-                    .uri("/api/camiones/{id}", dto.getCamionId())
+            ResponseEntity<CamionDTO> response = restClientCamiones.patch()
+                    .uri("/{id}/asignacion?volumen=" + volumen + "&peso=" + peso
+                    , dto.getCamionId())
                     .retrieve()
                     .toEntity(CamionDTO.class);
             if (response.getBody() == null)
@@ -147,6 +156,9 @@ public class TramoService {
         catch (RestClientResponseException e) {
             if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
                 throw new EntityNotFoundException("No se encontro camion con ese id");
+            }
+            if (e.getStatusCode().isSameCodeAs(HttpStatus.BAD_REQUEST)) {
+                throw new IllegalArgumentException("No se puede asignar el camion: " + e.getMessage());
             }
             throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
         }
@@ -195,6 +207,24 @@ public class TramoService {
         Tramo tramo = tramoRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No se encontro tramo con ese id")
         );
+
+        // Liberar camion
+        try {
+            restClientCamiones.patch()
+                    .uri("/{id}/fin-tramo", tramo.getCamionId())
+                    .retrieve()
+                    .toEntity(CamionDTO.class);
+        }
+        catch (RestClientResponseException e) {
+            if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                throw new EntityNotFoundException("No se encontro camion para liberar con ese id");
+            }
+            throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
+        }
+        catch (RestClientException e) {
+            throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
+        }
+
         tramo.finalizarTramo(LocalDateTime.now(), EstadoTramo.FINALIZADO);
         tramo = tramoRepository.save(tramo);
         eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramo));
