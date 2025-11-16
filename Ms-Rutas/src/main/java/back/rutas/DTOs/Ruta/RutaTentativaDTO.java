@@ -14,6 +14,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class RutaTentativaDTO {
+    private UUID id;
 
     private UUID solicitudId;
 

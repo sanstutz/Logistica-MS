@@ -351,12 +351,12 @@ public class SolicitudService {
     private static RutaPostDTO getRutaPostDTO(Solicitud solicitud) {
         RutaPostDTO rutaPostDTO = new RutaPostDTO();
         rutaPostDTO.setSolicitudId(solicitud.getId());
-        rutaPostDTO.setLatitudOrigen(solicitud.getOrigenLat());
-        rutaPostDTO.setLongitudOrigen(solicitud.getOrigenLng());
-        rutaPostDTO.setLatitudDestino(solicitud.getDestinoLat());
-        rutaPostDTO.setLongitudDestino(solicitud.getDestinoLng());
-        rutaPostDTO.setDireccionOrigen(solicitud.getOrigenDireccion());
-        rutaPostDTO.setDireccionDestino(solicitud.getDestinoDireccion());
+        rutaPostDTO.setOrigenLat(solicitud.getOrigenLat());
+        rutaPostDTO.setOrigenLng(solicitud.getOrigenLng());
+        rutaPostDTO.setDestinoLat(solicitud.getDestinoLat());
+        rutaPostDTO.setDestinoLng(solicitud.getDestinoLng());
+        rutaPostDTO.setOrigenDireccion(solicitud.getOrigenDireccion());
+        rutaPostDTO.setDestinoDireccion(solicitud.getDestinoDireccion());
         return rutaPostDTO;
     }
 

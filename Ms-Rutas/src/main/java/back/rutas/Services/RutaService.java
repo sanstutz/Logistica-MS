@@ -290,7 +290,7 @@ public class RutaService {
         // buscar consumo promedio de los camiones
         for (TramoTarifaDto tramo : tramos) {
             CamionDTO camion = restClientCamiones.get()
-                .uri("/{id}", tramo.getCamionId())
+                .uri("/api/camiones/{id}", tramo.getCamionId())
                 .retrieve()
                 .toEntity(CamionDTO.class)
                 .getBody();
@@ -633,6 +633,7 @@ public class RutaService {
             }
 
             RutaTentativaDTO rutaDTO = RutaTentativaDTO.builder()
+                    .id(ruta.getId())
                     .solicitudId(ruta.getSolicitudId())
                     .cantidadTramos(ruta.getTramos().size())
                     .cantidadDepositos(ruta.getTramos().size() - 1) // tu lógica original
