@@ -225,37 +225,6 @@ public class KeycloakUserService {
             log.error("Error en registerCarrier para usuario {}: {}", request.getUsername(), e.getMessage(), e);
             throw e;
         }
-
-    }
-
-    public Map<String, Object> createCarrier(RegisterUserRequest request) {
-        log.debug("Creando transportista (sin Keycloak): dni={}", request.getDni());
-
-        try {
-            Map<String, Object> carrierBody = new HashMap<>();
-            carrierBody.put("dni", request.getDni());
-            carrierBody.put("nombre", request.getNombre());
-            carrierBody.put("apellido", request.getApellido());
-            carrierBody.put("email", request.getEmail());
-            carrierBody.put("telefono", request.getTelefono());
-            carrierBody.put("keycloakId", "37e54080-19fc-47be-9c0d-3b519c0c8445");
-
-            log.info("Enviando solicitud para crear transportista en servicio de flota");
-
-            Map<String, Object> response = flotaRestClient.post()
-                    .uri("/api/trasnportistas")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(carrierBody)
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
-
-            log.info("Transportista creado exitosamente: email={}", request.getEmail());
-            return response;
-        } catch (RestClientException e) {
-            log.error("Error al crear transportista en servicio de flota: {}", e.getMessage(), e);
-            return null;
-
-        }
     }
 
     private Map<String, Object> createCarrierInFlotaService(RegisterUserRequest request, String keycloakId) {

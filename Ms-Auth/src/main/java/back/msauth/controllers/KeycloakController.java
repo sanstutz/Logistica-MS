@@ -102,39 +102,6 @@ public class KeycloakController {
         }
     }
 
-    @PostMapping("/carriers")
-    public ResponseEntity<Map<String, Object>> getAllCarriers(
-            @RequestBody RegisterUserRequest request
-    ) {
-        log.info("Recibida solicitud para crear transportista directo");
-        log.debug("Datos: email={}", request != null ? request.getEmail() : "null");
-
-        try {
-            Map<String, Object> response = keycloakService.createCarrier(request);
-            log.info("Transportista creado exitosamente");
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            log.error("Error al crear transportista: {}", e.getMessage(), e);
-            throw e;
-        }
-    }
-
-    @PostMapping("/clients")
-    public ResponseEntity<Map<String, Object>> getAllClients(
-            @RequestBody RegisterUserRequest request
-    ) {
-        log.info("Recibida solicitud para crear cliente directo");
-        log.debug("Datos: email={}", request != null ? request.getEmail() : "null");
-
-        try {
-            Map<String, Object> response = keycloakService.createClient(request);
-            log.info("Cliente creado exitosamente");
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            log.error("Error al crear cliente: {}", e.getMessage(), e);
-            throw e;
-        }
-    }
 
     @PostMapping("/users/{username}/roles/{roleName}")
     public ResponseEntity<Map<String, String>> assignRole(
