@@ -90,4 +90,29 @@ public class ContenedorService {
                 .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado con id: " + id));
         contenedorRepository.delete(contenedor);
     }
+
+    public List<ContenedorDTO> getContenedoresPendientes(String estadoStr) {
+        EstadoContenedorEnum estado = parseEstado(estadoStr);
+
+        // Si el estado es null → devolver todos menos ENTREGADO
+        if (estado == null || estado == EstadoContenedorEnum.ENTREGADO) {
+            return ContenedorMapper.INSTANCE.toContenedorDTO(
+                    contenedorRepository.findByEstadoNot(EstadoContenedorEnum.ENTREGADO));
+        }
+
+        // Si el estado es válido → devolver solo ese estado
+        return ContenedorMapper.INSTANCE.toContenedorDTO(
+                contenedorRepository.findByEstado(estado));
+    }
+
+    private EstadoContenedorEnum parseEstado(String estadoStr) {
+        if (estadoStr == null || estadoStr.trim().isEmpty()) return null;
+
+        try {
+            return EstadoContenedorEnum.valueOf(estadoStr.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            // El estado no existe en el enum
+            return null;
+        }
+    }
 }
