@@ -215,8 +215,6 @@ public class TramoService {
         );
 
         // registrar entrada del contenedor al deposito destino
-
-        // registrar salida del contenedor del deposito origen
         if (tramo.getDepositoDestinoId() != null) {
             ContenedorResumenDTO contenedor = contenedorService.getContenedorResumenBySolicitudId(tramo.getRuta().getSolicitudId());
             UUID contenedorId = contenedor.getId();
