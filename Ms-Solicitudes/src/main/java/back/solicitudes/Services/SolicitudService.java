@@ -292,10 +292,10 @@ public class SolicitudService {
             throw new IllegalStateException("La solicitud ya tiene una ruta asignada.");
         }
 
-        ResponseEntity<Map<String, Object>> response = restRutasService.patch()
+        ResponseEntity<RutaGetDTO> response = restRutasService.patch()
                 .uri("/api/rutas/seleccion/{id}", rutaUpdate)
                 .retrieve()
-                .toEntity(new ParameterizedTypeReference<>() {});
+                .toEntity(RutaGetDTO.class);
 
         if (!response.getStatusCode().is2xxSuccessful()) {
             throw new RuntimeException(
@@ -303,8 +303,12 @@ public class SolicitudService {
                             + response.getStatusCode()
             );
         }
+        RutaGetDTO ruta = response.getBody();
+
         solicitud.setRutaId(rutaUpdate);
         solicitud.setEstado(EstadoSolicitudEnum.PROGRAMADA);
+        solicitud.setCostoEstimado(ruta.getCostoEstimado());
+        solicitud.setTiempoEstimadoMin(ruta.getTiempoEstimado());
         Solicitud saved = solicitudRepository.save(solicitud);
         return SolicitudMapper.INSTANCE.toSolicitudDTO(saved);
     }
@@ -372,9 +376,11 @@ public class SolicitudService {
         return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitud);
     }
 
-    public SolicitudDTO finalizarSolicitud(UUID id) {
+    public SolicitudDTO finalizarSolicitud(UUID id, RutaGetDTO rutaDto) {
         Solicitud solicitud = findSolicitudById(id);
         solicitud.setEstado(EstadoSolicitudEnum.ENTREGADA);
+        solicitud.setCostoFinal(rutaDto.getCostoEstimado());
+        solicitud.setTiempoRealMin(rutaDto.getTiempoEstimado());
         solicitudRepository.save(solicitud);
         return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitud);
     }

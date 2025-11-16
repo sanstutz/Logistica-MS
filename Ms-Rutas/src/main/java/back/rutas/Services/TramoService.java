@@ -212,7 +212,8 @@ public class TramoService {
             try {
                 restClientDepositos.patch()
                         .uri("/{id}/contenedores/{contenedorId}/salida", tramo.getDepositoOrigenId(), contenedorId)
-                        .retrieve();
+                        .retrieve()
+                        .toBodilessEntity();
             }
             catch (RestClientResponseException e) {
                 if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
@@ -252,7 +253,8 @@ public class TramoService {
                 restClientDepositos.post()
                         .uri("/{id}/contenedores/ingreso", tramo.getDepositoDestinoId())
                         .body(dto)
-                        .retrieve();
+                        .retrieve()
+                        .toBodilessEntity();
             }
             catch (RestClientResponseException e) {
                 if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {

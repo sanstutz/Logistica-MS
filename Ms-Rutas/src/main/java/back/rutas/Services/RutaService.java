@@ -237,6 +237,7 @@ public class RutaService {
             try {
                 restClientSolicitudes.patch()
                     .uri("/{id}/ruta-finalizada", ruta.getSolicitudId())
+                    .body(RutaMapper.INSTANCE.toGetDTO(ruta))
                     .retrieve()
                     .toBodilessEntity();
             }

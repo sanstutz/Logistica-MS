@@ -2,6 +2,7 @@ package back.solicitudes.Controllers;
 
 import back.solicitudes.DTOs.contenedor.ContenedorDTO;
 import back.solicitudes.DTOs.rutas.RutaDetalleDTO;
+import back.solicitudes.DTOs.rutas.RutaGetDTO;
 import back.solicitudes.DTOs.rutas.RutaTentativaDTO;
 import back.solicitudes.DTOs.solicitud.*;
 import back.solicitudes.Services.SolicitudService;
@@ -107,7 +108,8 @@ public class SolicitudController {
     }
 
     @PatchMapping("/{id}/ruta-finalizada")
-    public ResponseEntity<SolicitudDTO> marcarRutaFinalizada(@PathVariable UUID id) {
-        return ResponseEntity.ok(solicitudService.finalizarSolicitud(id));
+    public ResponseEntity<SolicitudDTO> marcarRutaFinalizada(@PathVariable UUID id,
+                                                            @RequestBody RutaGetDTO rutaDto) {
+        return ResponseEntity.ok(solicitudService.finalizarSolicitud(id, rutaDto));
     }
 }
