@@ -18,6 +18,9 @@ logging:
     org.springframework.cloud.gateway: INFO
     org.springframework.web: INFO
     org.springframework.security: DEBUG
+    back.msauth: DEBUG
+    back.msauth.services: DEBUG
+    back.msauth.controllers: DEBUG
 
 keycloak:
   server-url: http://keycloak:8080
