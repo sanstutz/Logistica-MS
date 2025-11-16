@@ -3,6 +3,10 @@ package back.solicitudes.Services;
 import back.solicitudes.DTOs.rutas.RutaGetDTO;
 import back.solicitudes.DTOs.rutas.RutaPostDTO;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 import back.solicitudes.DTOs.contenedor.ContenedorCreacionDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorDTO;
@@ -191,17 +195,28 @@ public class SolicitudService {
 
     public SolicitudDTO updateRuta(UUID id, UUID rutaUpdate) {
         Solicitud solicitud = findSolicitudById(id);
+
+        if (solicitud.getRutaId() != null) {
+            throw new IllegalStateException("La solicitud ya tiene una ruta asignada.");
+        }
+
+        ResponseEntity<Map<String, Object>> response = restRutasService.patch()
+                .uri("/api/rutas/seleccion/{id}", rutaUpdate)
+                .retrieve()
+                .toEntity(new ParameterizedTypeReference<>() {});
+
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException(
+                    "Error al seleccionar la ruta en el servicio de Rutas. Status: "
+                            + response.getStatusCode()
+            );
+        }
         solicitud.setRutaId(rutaUpdate);
-
-        // (Lógica opcional: podrías llamar a GET /api/rutas/{rutaUpdate}
-        // para obtener el costo y tiempo y actualizarlos también)
-
         Solicitud saved = solicitudRepository.save(solicitud);
         return SolicitudMapper.INSTANCE.toSolicitudDTO(saved);
     }
 
     public SolicitudDTO updateCostosFinales(UUID id, Map<String, Object> costosFinalesUpdate) {
-        // Implementación pendiente
         return null;
     }
 
