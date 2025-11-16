@@ -68,8 +68,6 @@ public class Ruta {
     @Column(name = "costo_real")
     private Double costoReal;
 
-    @Column(name = "group_id")
-    private UUID groupId;
 
     @OneToMany(mappedBy = "ruta", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Tramo> tramos;

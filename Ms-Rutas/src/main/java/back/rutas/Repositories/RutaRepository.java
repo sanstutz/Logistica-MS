@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public interface RutaRepository extends JpaRepository<Ruta, UUID> {
     @Modifying
     @Transactional
-    @Query("DELETE FROM Ruta r WHERE (NOT r.id = :rutaId) AND r.groupId = :groupId")
-    public void deleteGroupOf(@Param("rutaId") UUID rutaId, @Param("groupId") UUID groupId);
+    @Query("DELETE FROM Ruta r WHERE r.id <> :rutaId AND r.solicitudId = :solicitudId")
+    void deleteGroupOf(@Param("rutaId") UUID rutaId, @Param("solicitudId") UUID solicitudId);
+
 }

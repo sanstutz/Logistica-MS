@@ -179,10 +179,10 @@ public class RutaService {
     public RutaGetDTO seleccionarRuta(@NonNull UUID id) {
         Ruta ruta = rutaRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No existe ruta con el id: " + id));
+
         ruta.setEstado(EstadoRuta.ASIGNADA);
-        if (ruta.getGroupId() != null) {
-            // deleteGroupOf expects (rutaId, groupId)
-            rutaRepository.deleteGroupOf(ruta.getId(), ruta.getGroupId()); // eliminar rutas descartadas
+        if (ruta.getSolicitudId() != null) {
+            rutaRepository.deleteGroupOf(ruta.getId(), ruta.getSolicitudId());
         }
         Ruta updatedRuta = rutaRepository.save(ruta);
         return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
@@ -431,7 +431,6 @@ public class RutaService {
         
         for (List<Deposito> secuenciaDepositos : rutasTentativas) {
             Ruta ruta = construirRuta(dto, secuenciaDepositos);
-            ruta.setGroupId(groupId);
             rutasFinales.add(ruta);
         }
 
