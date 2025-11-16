@@ -13,6 +13,13 @@ else
   echo "⚠️  No se encontró carpeta Keycloak"
 fi
 
+if [ -d "../Ms-Auth" ]; then
+  echo "Levantando Auth..."
+  docker compose -f ../Ms-Auth/docker-compose.yml up -d
+else
+  echo "⚠️  No se encontró carpeta Ms-Auth"
+fi
+
 # --- Ms-Solicitudes ---
 if [ -d "../Ms-Solicitudes" ]; then
   echo "Levantando Ms-Solicitudes..."
