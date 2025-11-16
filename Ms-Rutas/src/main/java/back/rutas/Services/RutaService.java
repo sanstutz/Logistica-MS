@@ -62,6 +62,8 @@ public class RutaService {
     @Autowired
     private RestClient restClientSolicitudes;
 
+    private static final double DURACION_MAXIMA_TRAMO = 240;
+
     public List<RutaGetDTO> findAll() {
         return RutaMapper.INSTANCE.toGetDTOList(rutaRepository.findAll());
     }
@@ -339,7 +341,7 @@ public class RutaService {
                         dto.getDestinoLat(), dto.getDestinoLng())
         );
 
-        int cantidadTramos = (int) Math.ceil(distanciaTotal.getDuracion() / 480.0);
+        int cantidadTramos = (int) Math.ceil(distanciaTotal.getDuracion() / DURACION_MAXIMA_TRAMO);
         if (cantidadTramos <= 1) {
             // Ruta directa si no se requieren tramos intermedios
             return generarRutaDirecta(dto);
@@ -424,6 +426,7 @@ public class RutaService {
         }
 
         // 7) Calcular coste estimado y persistir una sola vez
+        rutaRepository.saveAll(rutasFinales);
         for (Ruta r : rutasFinales) {
             r.setCostoEstimado(calcularCostoEstimadoRuta(r));
         }
