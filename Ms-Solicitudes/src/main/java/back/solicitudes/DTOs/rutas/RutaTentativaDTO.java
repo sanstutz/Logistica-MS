@@ -11,6 +11,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @Data
 public class RutaTentativaDTO {
+    private UUID id;
+
     private UUID solicitudId;
 
     private int cantidadTramos;

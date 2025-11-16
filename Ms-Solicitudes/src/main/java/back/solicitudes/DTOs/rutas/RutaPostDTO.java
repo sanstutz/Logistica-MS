@@ -11,10 +11,10 @@ import java.util.UUID;
 @AllArgsConstructor
 public class RutaPostDTO {
     private UUID solicitudId;
-    private String direccionOrigen;
-    private String direccionDestino;
-    private Double latitudOrigen;
-    private Double longitudOrigen;
-    private Double latitudDestino;
-    private Double longitudDestino;
+    private String origenDireccion;
+    private String destinoDireccion;
+    private Double origenLat;
+    private Double origenLng;
+    private Double destinoLat;
+    private Double destinoLng;
 }

@@ -66,8 +66,7 @@ public class TramoService {
     public Tramo crearTramo(Punto origen, Punto destino) {
         DistanciaGetDTO distanciaGetDTO = new DistanciaGetDTO(
                 origen.getLatitud(), origen.getLongitud(),
-                destino.getLatitud(), destino.getLongitud()
-        );
+                destino.getLatitud(), destino.getLongitud());
 
         DistanciaDTO distancia = geoService.calcularDistancia(distanciaGetDTO);
 
@@ -76,7 +75,7 @@ public class TramoService {
         tramo.setLongitudOrigen(origen.getLongitud());
         tramo.setLatitudDestino(destino.getLatitud());
         tramo.setLongitudDestino(destino.getLongitud());
-        tramo.setDistancia(distancia.getKilometros());  // km
+        tramo.setDistancia(distancia.getKilometros()); // km
 
         LocalDateTime fechaInicioEstimada = LocalDateTime.now();
         LocalDateTime fechaFinEstimada = fechaInicioEstimada.plusMinutes(distancia.getDuracion());
@@ -84,8 +83,10 @@ public class TramoService {
         tramo.setFechaEstimadaFin(fechaFinEstimada);
 
         TipoTramo tipo = TipoTramo.DEPOSITO_DEPOSITO;
-        if (origen.getDescripcion().equalsIgnoreCase("Origen")) tipo = TipoTramo.ORIGEN_DEPOSITO;
-        else if (destino.getDescripcion().equalsIgnoreCase("Destino")) tipo = TipoTramo.DEPOSITO_DESTINO;
+        if (origen.getDescripcion().equalsIgnoreCase("Origen"))
+            tipo = TipoTramo.ORIGEN_DEPOSITO;
+        else if (destino.getDescripcion().equalsIgnoreCase("Destino"))
+            tipo = TipoTramo.DEPOSITO_DESTINO;
         tramo.setTipo(tipo);
 
         return tramo;
@@ -97,7 +98,8 @@ public class TramoService {
         tramoRepository.delete(tramo);
     }
 
-    // no lo guarda porque los tramos cuando se crean se agregan a una ruta, y si no pasa la validacion se debe descartar sin persistir
+    // no lo guarda porque los tramos cuando se crean se agregan a una ruta, y si no
+    // pasa la validacion se debe descartar sin persistir
     // lo guarda el rutaService luego de que pase las validaciones
     public Tramo createTramo(TramoPostDTO dto) {
         DistanciaGetDTO distanciaGetDTO = new DistanciaGetDTO();
@@ -109,19 +111,18 @@ public class TramoService {
         DistanciaDTO distancia = geoService.calcularDistancia(distanciaGetDTO);
 
         // Construyo el tramo usando los datos del DTO
-        Tramo tramo = Tramo.builder().
-            ruta(dto.getRuta())
-            .orden(dto.getOrden())
-            .tipo(dto.getTipo())
-            .latitudOrigen(dto.getLatitudOrigen())
-            .longitudOrigen(dto.getLongitudOrigen())
-            .latitudDestino(dto.getLatitudDestino())
-            .longitudDestino(dto.getLongitudDestino())
-            .descripcionOrigen(dto.getDescripcionOrigen())
-            .descripcionDestino(dto.getDescripcionDestino())
-            .distancia(distancia.getKilometros())
-            .tiempoEstimado(distancia.getDuracion())
-            .build();
+        Tramo tramo = Tramo.builder().ruta(dto.getRuta())
+                .orden(dto.getOrden())
+                .tipo(dto.getTipo())
+                .latitudOrigen(dto.getLatitudOrigen())
+                .longitudOrigen(dto.getLongitudOrigen())
+                .latitudDestino(dto.getLatitudDestino())
+                .longitudDestino(dto.getLongitudDestino())
+                .descripcionOrigen(dto.getDescripcionOrigen())
+                .descripcionDestino(dto.getDescripcionDestino())
+                .distancia(distancia.getKilometros())
+                .tiempoEstimado(distancia.getDuracion())
+                .build();
 
         if (dto.getDepositoOrigenId() != null) {
             tramo.setDepositoOrigenId(dto.getDepositoOrigenId());
@@ -139,26 +140,30 @@ public class TramoService {
         return tramo;
     }
 
-    public TramoGetDTO asignarCamionToTramo(@NonNull UUID id, @NonNull TramoCamionPatchDTO dto){
+    public TramoGetDTO asignarCamionToTramo(@NonNull UUID id, @NonNull TramoCamionPatchDTO dto) {
         Tramo tramo = tramoRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("No se encontro tramo con ese id")
-        );
+                () -> new EntityNotFoundException("No se encontro tramo con ese id"));
+
         // Verificar si el camion existe en el servicio de rutas
+        double[] dimensiones = contenedorService.obtenerDimensionesContenedor(tramo.getRuta().getSolicitudId());
+        double volumen = dimensiones[0];
+        double peso = dimensiones[1];
         try {
-            ResponseEntity<CamionDTO> response = restClientCamiones.get()
-                    .uri("/api/camiones/{id}", dto.getCamionId())
+            ResponseEntity<CamionDTO> response = restClientCamiones.patch()
+                    .uri("/api/camiones/{id}/asignacion?volumen=" + volumen + "&peso=" + peso, dto.getCamionId())
                     .retrieve()
                     .toEntity(CamionDTO.class);
             if (response.getBody() == null)
                 throw new EntityNotFoundException("No se encontro camion con ese id");
-        }
-        catch (RestClientResponseException e) {
+        } catch (RestClientResponseException e) {
             if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
                 throw new EntityNotFoundException("No se encontro camion con ese id");
             }
+            if (e.getStatusCode().isSameCodeAs(HttpStatus.BAD_REQUEST)) {
+                throw new IllegalArgumentException("No se puede asignar el camion: " + e.getMessage());
+            }
             throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
-        }
-        catch (RestClientException e) {
+        } catch (RestClientException e) {
             throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
         }
 
@@ -168,7 +173,7 @@ public class TramoService {
         return TramoMapper.INSTANCE.toDTO(tramo);
     }
 
-    public TramoGetDTO iniciarTramo(@NonNull UUID id, UUID transportistaId)  {
+    public TramoGetDTO iniciarTramo(@NonNull UUID id, UUID transportistaId) {
 
         Tramo tramo = validarTransportistaEnTramo(transportistaId, id);
 
@@ -176,21 +181,20 @@ public class TramoService {
 
         // registrar salida del contenedor del deposito origen
         if (tramo.getDepositoOrigenId() != null) {
-            ContenedorResumenDTO contenedor = contenedorService.getContenedorResumenBySolicitudId(tramo.getRuta().getSolicitudId());
+            ContenedorResumenDTO contenedor = contenedorService
+                    .getContenedorResumenBySolicitudId(tramo.getRuta().getSolicitudId());
             UUID contenedorId = contenedor.getId();
             try {
                 restClientDepositos.patch()
                         .uri("/{id}/contenedores/{contenedorId}/salida", tramo.getDepositoOrigenId(), contenedorId)
                         .retrieve()
                         .toBodilessEntity();
-            }
-            catch (RestClientResponseException e) {
+            } catch (RestClientResponseException e) {
                 if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
                     throw new EntityNotFoundException("No se encontro el recurso: " + e.getMessage());
                 }
                 throw new IllegalStateException("Error al comunicarse con el servicio de depositos: " + e.getMessage());
-            }
-            catch (RestClientException e) {
+            } catch (RestClientException e) {
                 throw new IllegalStateException("Error al comunicarse con el servicio de depositos: " + e.getMessage());
             }
         }
@@ -200,7 +204,7 @@ public class TramoService {
         return TramoMapper.INSTANCE.toDTO(tramo);
     }
 
-    public TramoGetDTO finalizarTramo(@NonNull UUID id, UUID transportistaId)  {
+    public TramoGetDTO finalizarTramo(@NonNull UUID id, UUID transportistaId) {
 
         Tramo tramo = validarTransportistaEnTramo(transportistaId, id);
 
@@ -208,12 +212,14 @@ public class TramoService {
 
         // registrar ingreso del contenedor al deposito destino
         if (tramo.getDepositoDestinoId() != null) {
-            ContenedorResumenDTO contenedor = contenedorService.getContenedorResumenBySolicitudId(tramo.getRuta().getSolicitudId());
+            ContenedorResumenDTO contenedor = contenedorService
+                    .getContenedorResumenBySolicitudId(tramo.getRuta().getSolicitudId());
             UUID contenedorId = contenedor.getId();
             Tramo siguiente = tramo.getRuta().getTramos().stream()
                     .filter(t -> t.getOrden() == tramo.getOrden() + 1)
                     .findFirst()
-                    .orElseThrow(() -> new EntityNotFoundException("No se encontro el siguiente tramo para el ingreso del contenedor"));
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            "No se encontro el siguiente tramo para el ingreso del contenedor"));
             // en teoria siempre deberia haber un tramo siguiente
             ContenedorEnDepositoDTO dto = new ContenedorEnDepositoDTO(contenedorId, tramo.getId(), siguiente.getId());
             try {
@@ -222,14 +228,12 @@ public class TramoService {
                         .body(dto)
                         .retrieve()
                         .toBodilessEntity();
-            }
-            catch (RestClientResponseException e) {
+            } catch (RestClientResponseException e) {
                 if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
                     throw new EntityNotFoundException("No se encontro el recurso: " + e.getMessage());
                 }
                 throw new IllegalStateException("Error al comunicarse con el servicio de depositos: " + e.getMessage());
-            }
-            catch (RestClientException e) {
+            } catch (RestClientException e) {
                 throw new IllegalStateException("Error al comunicarse con el servicio de depositos: " + e.getMessage());
             }
         }
@@ -237,20 +241,18 @@ public class TramoService {
         // Liberar camion
         try {
             restClientCamiones.patch()
-                    .uri("/{id}/fin-tramo", tramo.getCamionId())
+                    .uri("/api/camiones/{id}/fin-tramo", tramo.getCamionId())
                     .retrieve()
                     .toEntity(CamionDTO.class);
-        }
-        catch (RestClientResponseException e) {
+        } catch (RestClientResponseException e) {
             if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
                 throw new EntityNotFoundException("No se encontro camion para liberar con ese id");
             }
             throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
-        }
-        catch (RestClientException e) {
+        } catch (RestClientException e) {
             throw new IllegalStateException("Error al comunicarse con el servicio de camiones: " + e.getMessage());
         }
-        
+
         Tramo tramoGuardado = tramoRepository.save(tramo);
         eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramoGuardado));
         return TramoMapper.INSTANCE.toDTO(tramoGuardado);
@@ -258,31 +260,29 @@ public class TramoService {
 
     private Tramo validarTransportistaEnTramo(UUID transportistaId, UUID idTramo) {
         Tramo tramo = tramoRepository.findById(idTramo).orElseThrow(
-                () -> new EntityNotFoundException("No se encontro tramo con ese id")
-        );
+                () -> new EntityNotFoundException("No se encontro tramo con ese id"));
 
         ResponseEntity<List<CamionDTO>> response = restClientCamiones.get()
                 .uri("/api/transportistas/{id}/camiones", transportistaId)
                 .retrieve()
-                .toEntity(new ParameterizedTypeReference<>() {});
+                .toEntity(new ParameterizedTypeReference<>() {
+                });
 
         if (!response.getStatusCode().is2xxSuccessful()) {
             throw new IllegalStateException(
-                    "Error al comunicarse con el servicio de camiones: " + response.getStatusCode()
-            );
+                    "Error al comunicarse con el servicio de camiones: " + response.getStatusCode());
         }
 
         List<CamionDTO> camion = response.getBody();
 
         for (CamionDTO c : camion) {
             if (c.getId().equals(tramo.getCamionId())) {
-                throw new IllegalStateException(
-                        "El transportista no esta asignado al camion de este tramo"
-                );
+                return tramo;
             }
         }
 
-        return tramo;
+        throw new IllegalStateException(
+                "El transportista no esta asignado al camion de este tramo");
     }
 
     public List<TramoGetDTO> findTramoByTransportista(UUID transportistaId) {
@@ -291,12 +291,12 @@ public class TramoService {
                 .get()
                 .uri("/api/transportistas/{id}/camiones", transportistaId)
                 .retrieve()
-                .toEntity(new ParameterizedTypeReference<>() {});
+                .toEntity(new ParameterizedTypeReference<>() {
+                });
 
         if (!response.getStatusCode().is2xxSuccessful()) {
             throw new IllegalStateException(
-                    "Error al comunicarse con el servicio de camiones: " + response.getStatusCode()
-            );
+                    "Error al comunicarse con el servicio de camiones: " + response.getStatusCode());
         }
 
         List<CamionDTO> camiones = response.getBody();
