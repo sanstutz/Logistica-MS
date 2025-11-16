@@ -4,12 +4,13 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-// DTO "espejo" del RutaPostDTO de Ms-Rutas
+import java.util.UUID;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class RutaPostDTO {
-    private String solicitudId;
+    private UUID solicitudId;
     private String direccionOrigen;
     private String direccionDestino;
     private Double latitudOrigen;

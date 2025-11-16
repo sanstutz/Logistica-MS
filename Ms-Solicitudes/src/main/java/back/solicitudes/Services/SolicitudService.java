@@ -1,9 +1,6 @@
 package back.solicitudes.Services;
 
-import back.solicitudes.DTOs.rutas.RutaDetalleDTO;
-import back.solicitudes.DTOs.rutas.RutaGetDTO;
-import back.solicitudes.DTOs.rutas.RutaPostDTO;
-import back.solicitudes.DTOs.rutas.TramoGetDTO;
+import back.solicitudes.DTOs.rutas.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.ResponseEntity;
@@ -245,28 +242,31 @@ public class SolicitudService {
         return ContenedorMapper.INSTANCE.toContenedorDTO(solicitud.getContenedor());
     }
 
-    public Map<String, Object> getRutasBySolicitudId(UUID id) {
+    public RutaDetalleDTO getRutasBySolicitudId(UUID id) {
         Solicitud solicitud = findSolicitudById(id);
         if (solicitud.getRutaId() == null) {
             log.warn("Esta solicitud aún no tiene una ruta asignada.");
             return null;
         }
-
-        try {
-            log.info("Llamando a Ms-Rutas GET /api/rutas/" + solicitud.getRutaId());
-            // Llamamos a GET /api/rutas/{id} (del RutaController)
-            // Usamos Map.class para una respuesta genérica, ya que RutaDetalleGetDTO es muy complejo
-            Map rutaRespuesta = restRutasService.get()
-                    .uri("/api/rutas/" + solicitud.getRutaId().toString())
-                    .retrieve()
-                    .body(Map.class);
-
-            return rutaRespuesta;
-
-        } catch (Exception e) {
-            log.error("Error al obtener la ruta " + solicitud.getRutaId() + " de Ms-Rutas: " + e.getMessage());
-            throw new RuntimeException("Error al comunicarse con el servicio de Rutas");
+        ResponseEntity<RutaDetalleDTO> response = restRutasService.get()
+                .uri("/api/rutas/" + solicitud.getRutaId())
+                .retrieve()
+                .toEntity(new ParameterizedTypeReference<RutaDetalleDTO>() {});
+        
+        if (response.getStatusCode().value() == 404) {
+            throw  new EntityNotFoundException("Ruta no encontrada con id: " + solicitud.getRutaId());
         }
+        
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("Error al obtener la ruta en MS Rutas. Status: "
+                    + response.getStatusCode());
+        }
+        
+        RutaDetalleDTO ruta = response.getBody();
+        if (ruta == null) {
+            throw new RuntimeException("MS Rutas devolvió una respuesta sin body");
+        }
+        return ruta;
     }
 
     public SolicitudDTO updateState(UUID id, String estadoUpdate) {
@@ -312,12 +312,6 @@ public class SolicitudService {
         return null;
     }
 
-    // Nota de Emanuel: Devuelve lo mismo que rutas, que deberia devolver exactamente ruta tentativa?
-    public Map<String, Object> getRutasTentativasBySolicitudId(UUID id) {
-        log.warn("La ruta tentativa se crea ahora durante la creación de la solicitud. Obteniendo ruta existente...");
-        return getRutasBySolicitudId(id);
-    }
-
     public List<EstadoSolicitudHistorialDTO> getHistorialBySolicitudId(UUID id) {
         Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
@@ -332,5 +326,41 @@ public class SolicitudService {
 
     private Cliente validateClienteExists(UUID clienteId) {
         return clienteService.findClienteById(clienteId);
+    }
+
+    public List<RutaTentativaDTO> getRutasTentativasBySolicitudId(UUID id) {
+        Solicitud solicitud = findSolicitudById(id);
+
+
+        RutaPostDTO rutaPostDTO = getRutaPostDTO(solicitud);
+
+        ResponseEntity<List<RutaTentativaDTO>> response = restRutasService.post()
+                .uri("/api/rutas/rutas-tentativas")
+                .body(rutaPostDTO)
+                .retrieve()
+                .toEntity(new ParameterizedTypeReference<>() {});
+
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("Error al obtener las rutas tentativas en MS Rutas. Status: "
+                    + response.getStatusCode());
+        }
+
+        List<RutaTentativaDTO> rutasTentativas = response.getBody();
+        if (rutasTentativas == null) {
+            throw new RuntimeException("MS Rutas devolvió una respuesta sin body");
+        }
+        return rutasTentativas;
+    }
+
+    private static RutaPostDTO getRutaPostDTO(Solicitud solicitud) {
+        RutaPostDTO rutaPostDTO = new RutaPostDTO();
+        rutaPostDTO.setSolicitudId(solicitud.getId());
+        rutaPostDTO.setLatitudOrigen(solicitud.getOrigenLat());
+        rutaPostDTO.setLongitudOrigen(solicitud.getOrigenLng());
+        rutaPostDTO.setLatitudDestino(solicitud.getDestinoLat());
+        rutaPostDTO.setLongitudDestino(solicitud.getDestinoLng());
+        rutaPostDTO.setDireccionOrigen(solicitud.getOrigenDireccion());
+        rutaPostDTO.setDireccionDestino(solicitud.getDestinoDireccion());
+        return rutaPostDTO;
     }
 }
