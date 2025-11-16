@@ -1,5 +1,6 @@
 package back.flota.msflota.Controllers;
 
+import back.flota.msflota.DTOs.Tramos.TramoDTO;
 import back.flota.msflota.DTOs.camion.CamionSimpleDTO;
 import back.flota.msflota.DTOs.transportista.*;
 import back.flota.msflota.services.TransportistaService;
@@ -10,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -38,7 +38,7 @@ public class TransportistaController {
     }
 
     @GetMapping("/{id}/tramos")
-    public ResponseEntity<List<Map<String, Object>>> getTramosByTransportistaId(@PathVariable UUID id) {
+    public ResponseEntity<List<TramoDTO>> getTramosByTransportistaId(@PathVariable UUID id) {
         return ResponseEntity.ok(transportistaService.getTramosByTransportista(id));
     }
 

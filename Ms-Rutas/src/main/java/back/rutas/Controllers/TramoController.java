@@ -1,5 +1,6 @@
 package back.rutas.Controllers;
 
+import java.util.List;
 import java.util.UUID;
 
 import back.rutas.DTOs.Tramo.TramoDetalleDTO;
@@ -43,5 +44,10 @@ public class TramoController {
     @PatchMapping("/{idTramo}/fin")
     public ResponseEntity<TramoGetDTO> finalizarTramo(@PathVariable UUID idTramo) {
         return ResponseEntity.ok(tramoService.finalizarTramo(idTramo));
+    }
+
+    @GetMapping("/transportista/{id}")
+    public ResponseEntity<List<TramoGetDTO>> getTramoActivoByTransportista(@PathVariable UUID id) {
+        return ResponseEntity.ok(tramoService.findTramoByTransportista(id));
     }
 }

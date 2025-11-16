@@ -1,7 +1,7 @@
 package back.rutas.Services;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.*;
 
 import back.rutas.DTOs.DistanciaGetDTO;
 import back.rutas.DTOs.Punto;
@@ -15,6 +15,7 @@ import back.rutas.Mappers.Tramo.TramoMapper;
 import back.rutas.Models.TipoTramo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
@@ -171,10 +172,31 @@ public class TramoService {
         return TramoMapper.INSTANCE.toDTO(tramo);
     }
 
-    public TramoGetDTO iniciarTramo(@NonNull UUID id)  {
+    public TramoGetDTO iniciarTramo(@NonNull UUID id, UUID transportistaId)  {
+
         Tramo tramo = tramoRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No se encontro tramo con ese id")
         );
+
+        ResponseEntity<CamionDTO> response = restClientCamiones.get()
+                        .uri("/api/transportistas/{id}/camiones", transportistaId)
+                        .retrieve()
+                        .toEntity(new ParameterizedTypeReference<CamionDTO>() {});
+
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new IllegalStateException(
+                    "Error al comunicarse con el servicio de camiones: " + response.getStatusCode()
+            );
+        }
+
+        CamionDTO camion = response.getBody();
+
+        if (!tramo.getCamionId().equals(camion.getId())) {
+            throw new IllegalStateException(
+                    "El transportista no esta asignado al camion de este tramo"
+            )
+        }
+
         tramo.iniciarTramo(LocalDateTime.now(), EstadoTramo.INICIADO);
         tramo = tramoRepository.save(tramo);
         eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramo));
@@ -208,4 +230,34 @@ public class TramoService {
         eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramo));
         return TramoMapper.INSTANCE.toDTO(tramo);
     }
+
+    public List<TramoGetDTO> findTramoByTransportista(UUID transportistaId) {
+
+        ResponseEntity<List<CamionDTO>> response = restClientCamiones
+                .get()
+                .uri("/api/transportistas/{id}/camiones", transportistaId)
+                .retrieve()
+                .toEntity(new ParameterizedTypeReference<List<CamionDTO>>() {});
+
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new IllegalStateException(
+                    "Error al comunicarse con el servicio de camiones: " + response.getStatusCode()
+            );
+        }
+
+        List<CamionDTO> camiones = response.getBody();
+
+        if (camiones == null || camiones.isEmpty()) {
+            return List.of();
+        }
+
+        List<UUID> camionIds = camiones.stream()
+                .map(CamionDTO::getId)
+                .toList();
+
+        List<Tramo> tramos = tramoRepository.findByCamionIdIn(camionIds);
+
+        return TramoMapper.INSTANCE.toDTO(tramos);
+    }
+
 }
