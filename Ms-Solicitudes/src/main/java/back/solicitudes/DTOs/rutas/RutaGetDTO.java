@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 // DTO "espejo" del RutaGetDTO de Ms-Rutas
@@ -22,7 +21,7 @@ public class RutaGetDTO {
     private Double latitudDestino;
     private Double longitudDestino;
     private Integer tiempoEstimado;
-    private BigDecimal costoEstimado;
+    private double costoEstimado;
     private Integer tiempoReal;
-    private BigDecimal costoReal;
+    private double costoReal;
 }
