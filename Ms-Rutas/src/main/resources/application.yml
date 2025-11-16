@@ -34,7 +34,7 @@ tarifas:
   url: "http://tarifas-service:8085/api/calculos"
 
 camiones:
-  url: "http://flota-service:8083/api/camiones"
+  url: "http://flota-service:8083"
 
 solicitudes:
   url: "http://solicitudes-service:8081/api/solicitudes"

@@ -44,4 +44,9 @@ public class TramoController {
     public ResponseEntity<TramoGetDTO> finalizarTramo(@PathVariable UUID idTramo) {
         return ResponseEntity.ok(tramoService.finalizarTramo(idTramo));
     }
+
+    @GetMapping("/transportista/{id}")
+    public ResponseEntity<TramoGetDTO> getTramoActivoByTransportista(@PathVariable UUID id) {
+        return ResponseEntity.ok(tramoService.findTramoByTransportista(id));
+    }
 }

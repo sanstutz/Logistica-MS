@@ -95,7 +95,7 @@ public class TransportistaService {
 
         ResponseEntity<List<TramoDTO>> response = restClientRutas
                 .get()
-                .uri("/tramos/transportista/{id}", transportistaId)
+                .uri("/api/tramos/transportista/{id}", transportistaId)
                 .retrieve()
                 .toEntity(new ParameterizedTypeReference<>() {});
 

@@ -1,6 +1,8 @@
 package back.rutas.Services;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import back.rutas.DTOs.DistanciaGetDTO;
@@ -15,6 +17,7 @@ import back.rutas.Mappers.Tramo.TramoMapper;
 import back.rutas.Models.TipoTramo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
@@ -137,7 +140,7 @@ public class TramoService {
         // Verificar si el camion existe en el servicio de rutas
         try {
             ResponseEntity<CamionDTO> response = restClientCamiones.get()
-                    .uri("/{id}", dto.getCamionId())
+                    .uri("/api/camiones/{id}", dto.getCamionId())
                     .retrieve()
                     .toEntity(CamionDTO.class);
             if (response.getBody() == null)
@@ -178,4 +181,34 @@ public class TramoService {
         eventPublisher.publishEvent(new TramoCambioEstadoEvent(tramo));
         return TramoMapper.INSTANCE.toDTO(tramo);
     }
+
+    public List<TramoGetDTO> findTramoByTransportista(UUID transportistaId) {
+
+        ResponseEntity<List<CamionDTO>> response = restClientCamiones
+                .get()
+                .uri("/api/transportistas/{id}/camiones", transportistaId)
+                .retrieve()
+                .toEntity(new ParameterizedTypeReference<List<CamionDTO>>() {});
+
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new IllegalStateException(
+                    "Error al comunicarse con el servicio de camiones: " + response.getStatusCode()
+            );
+        }
+
+        List<CamionDTO> camiones = response.getBody();
+
+        if (camiones == null || camiones.isEmpty()) {
+            return List.of();
+        }
+
+        List<UUID> camionIds = camiones.stream()
+                .map(CamionDTO::getId)
+                .toList();
+
+        List<Tramo> tramos = tramoRepository.findByCamionIdIn(camionIds);
+
+        return TramoMapper.INSTANCE.toDTO(tramos);
+    }
+
 }
