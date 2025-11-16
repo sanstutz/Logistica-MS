@@ -104,11 +104,25 @@ public class TransportistaService {
 
 
     public void updateTramoInicio(UUID transportistaId, UUID tramoId) {
+        Map<String, UUID> requestBody = Map.of("id", transportistaId);
 
+        restClientRutas
+                .patch()
+                .uri("/api/tramos/{id}/inicio", tramoId)
+                .body(requestBody)
+                .retrieve()
+                .toBodilessEntity();
     }
 
     public void updateTramoFin(UUID transportistaId, UUID tramoId) {
-        // Implementacion de actualizacion de tramo fin
+        Map<String, UUID> requestBody = Map.of("id", transportistaId);
+
+        restClientRutas
+                .patch()
+                .uri("/api/tramos/{id}/fin", tramoId)
+                .body(requestBody)
+                .retrieve()
+                .toBodilessEntity();
     }
 
 
