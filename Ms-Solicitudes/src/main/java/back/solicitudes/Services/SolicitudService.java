@@ -304,6 +304,7 @@ public class SolicitudService {
             );
         }
         solicitud.setRutaId(rutaUpdate);
+        solicitud.setEstado(EstadoSolicitudEnum.PROGRAMADA);
         Solicitud saved = solicitudRepository.save(solicitud);
         return SolicitudMapper.INSTANCE.toSolicitudDTO(saved);
     }
@@ -362,5 +363,19 @@ public class SolicitudService {
         rutaPostDTO.setDireccionOrigen(solicitud.getOrigenDireccion());
         rutaPostDTO.setDireccionDestino(solicitud.getDestinoDireccion());
         return rutaPostDTO;
+    }
+
+    public SolicitudDTO iniciarSolicitud(UUID id) {
+        Solicitud solicitud = findSolicitudById(id);
+        solicitud.setEstado(EstadoSolicitudEnum.EN_TRANSITO);
+        solicitudRepository.save(solicitud);
+        return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitud);
+    }
+
+    public SolicitudDTO finalizarSolicitud(UUID id) {
+        Solicitud solicitud = findSolicitudById(id);
+        solicitud.setEstado(EstadoSolicitudEnum.ENTREGADA);
+        solicitudRepository.save(solicitud);
+        return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitud);
     }
 }

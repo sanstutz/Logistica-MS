@@ -205,6 +205,22 @@ public class RutaService {
         }
         Ruta ruta = tramo.getRuta();
         if (ruta.esPrimerTramo(tramo)) {
+            try {
+                restClientSolicitudes.patch()
+                    .uri("/{id}/ruta-iniciada", ruta.getSolicitudId())
+                    .retrieve()
+                    .toBodilessEntity();
+            }
+            catch (RestClientResponseException e) {
+                if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                    throw new EntityNotFoundException("No se encontro una solicitud con ese id");
+                }
+                throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+            }
+            catch (RestClientException e) {
+                throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+            }
+
             ruta.setEstado(EstadoRuta.EN_PROGRESO);
             rutaRepository.save(ruta);
         }
@@ -218,6 +234,22 @@ public class RutaService {
         }
         Ruta ruta = tramo.getRuta();
         if (ruta.esUltimoTramo(tramo)) {
+            try {
+                restClientSolicitudes.patch()
+                    .uri("/{id}/ruta-finalizada", ruta.getSolicitudId())
+                    .retrieve()
+                    .toBodilessEntity();
+            }
+            catch (RestClientResponseException e) {
+                if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                    throw new EntityNotFoundException("No se encontro una solicitud con ese id");
+                }
+                throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+            }
+            catch (RestClientException e) {
+                throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
+            }
+
             ruta.finalizarRuta(EstadoRuta.FINALIZADA);
             ruta.setCostoReal(calcularCostoRealRuta(ruta));
             rutaRepository.save(ruta);
