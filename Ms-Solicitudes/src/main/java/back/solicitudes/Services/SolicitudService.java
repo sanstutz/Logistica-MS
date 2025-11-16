@@ -1,11 +1,8 @@
 package back.solicitudes.Services;
 
 import back.solicitudes.DTOs.rutas.*;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 import back.solicitudes.DTOs.contenedor.ContenedorCreacionDTO;
 import back.solicitudes.DTOs.contenedor.ContenedorDTO;
@@ -16,7 +13,6 @@ import back.solicitudes.Mappers.SolicitudMapper;
 import back.solicitudes.Models.*;
 import back.solicitudes.Repositories.SolicitudRepository;
 import jakarta.persistence.EntityNotFoundException;
-import org.hibernate.query.NativeQuery;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -150,7 +146,7 @@ public class SolicitudService {
         ResponseEntity<RutaDetalleDTO> response = restRutasService.get()
                 .uri("/api/rutas/" + solicitud.getRutaId())
                 .retrieve()
-                .toEntity(new ParameterizedTypeReference<RutaDetalleDTO>() {});
+                .toEntity(new ParameterizedTypeReference<>() {});
 
         if (!response.getStatusCode().is2xxSuccessful()) {
             throw new RuntimeException("Error al obtener la ruta en MS Rutas. Status: "
@@ -251,7 +247,7 @@ public class SolicitudService {
         ResponseEntity<RutaDetalleDTO> response = restRutasService.get()
                 .uri("/api/rutas/" + solicitud.getRutaId())
                 .retrieve()
-                .toEntity(new ParameterizedTypeReference<RutaDetalleDTO>() {});
+                .toEntity(new ParameterizedTypeReference<>() {});
         
         if (response.getStatusCode().value() == 404) {
             throw  new EntityNotFoundException("Ruta no encontrada con id: " + solicitud.getRutaId());
@@ -269,20 +265,16 @@ public class SolicitudService {
         return ruta;
     }
 
-    public SolicitudDTO updateState(UUID id, String estadoUpdate) {
-        // (Tu lógica existente aquí... sin cambios)
-        Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
-        );
+    public void updateState(Solicitud solicitud, EstadoSolicitudEnum estadoUpdate) {
+            List<EstadoSolicitudHistorial> historialEstados = solicitud.getHistorialEstados();
+            EstadoSolicitudHistorial nuevoEstado = estadoSolicitudHistorialService.save(
+                    new EstadoSolicitudHistorialCreacionDTO(solicitud, estadoUpdate)
+            );
 
-        try {
-            EstadoSolicitudEnum nuevoEstado = EstadoSolicitudEnum.valueOf(estadoUpdate.toUpperCase());
-            solicitud.setEstado(nuevoEstado);
-            return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitudRepository.save(solicitud));
+            historialEstados.add(nuevoEstado);
+            solicitud.setHistorialEstados(historialEstados);
+            solicitud.setEstado(estadoUpdate);
 
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Estado no válido: " + estadoUpdate);
-        }
     }
 
     public SolicitudDTO updateRuta(UUID id, UUID rutaUpdate) {
@@ -304,17 +296,16 @@ public class SolicitudService {
             );
         }
         RutaGetDTO ruta = response.getBody();
+        if (ruta == null) {
+            throw new RuntimeException("MS Rutas devolvió una respuesta sin body");
+        }
 
         solicitud.setRutaId(rutaUpdate);
-        solicitud.setEstado(EstadoSolicitudEnum.PROGRAMADA);
+        updateState(solicitud, EstadoSolicitudEnum.PROGRAMADA);
         solicitud.setCostoEstimado(ruta.getCostoEstimado());
         solicitud.setTiempoEstimadoMin(ruta.getTiempoEstimado());
         Solicitud saved = solicitudRepository.save(solicitud);
         return SolicitudMapper.INSTANCE.toSolicitudDTO(saved);
-    }
-
-    public SolicitudDTO updateCostosFinales(UUID id, Map<String, Object> costosFinalesUpdate) {
-        return null;
     }
 
     public List<EstadoSolicitudHistorialDTO> getHistorialBySolicitudId(UUID id) {
@@ -371,16 +362,20 @@ public class SolicitudService {
 
     public SolicitudDTO iniciarSolicitud(UUID id) {
         Solicitud solicitud = findSolicitudById(id);
-        solicitud.setEstado(EstadoSolicitudEnum.EN_TRANSITO);
-        solicitudRepository.save(solicitud);
-        return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitud);
+        updateState(solicitud, EstadoSolicitudEnum.EN_TRANSITO);
+        Solicitud saved = solicitudRepository.save(solicitud);
+        Contenedor contenedor = solicitud.getContenedor();
+        contenedorService.updateState(contenedor, EstadoContenedorEnum.EN_TRANSITO);
+        return SolicitudMapper.INSTANCE.toSolicitudDTO(saved);
     }
 
     public SolicitudDTO finalizarSolicitud(UUID id, RutaGetDTO rutaDto) {
         Solicitud solicitud = findSolicitudById(id);
-        solicitud.setEstado(EstadoSolicitudEnum.ENTREGADA);
-        solicitud.setCostoFinal(rutaDto.getCostoEstimado());
-        solicitud.setTiempoRealMin(rutaDto.getTiempoEstimado());
+        updateState(solicitud, EstadoSolicitudEnum.ENTREGADA);
+        Contenedor contenedor = solicitud.getContenedor();
+        contenedorService.updateState(contenedor, EstadoContenedorEnum.ENTREGADO);
+        solicitud.setCostoFinal(rutaDto.getCostoReal());
+        solicitud.setTiempoRealMin(rutaDto.getTiempoReal());
         solicitudRepository.save(solicitud);
         return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitud);
     }

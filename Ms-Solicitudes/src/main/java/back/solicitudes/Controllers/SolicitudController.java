@@ -81,11 +81,6 @@ public class SolicitudController {
         return ResponseEntity.ok(solicitudService.partialUpdate(id, solicitudDetails));
     }
 
-    @PatchMapping("/{id}/estado")
-    public ResponseEntity<SolicitudDTO> updateEstado(@PathVariable UUID id, @RequestBody String estadoUpdate) {
-        return ResponseEntity.ok(solicitudService.updateState(id, estadoUpdate));
-    }
-
     @PatchMapping("/{id}/ruta")
     public ResponseEntity<SolicitudDTO> updateRuta(@PathVariable UUID id, @RequestBody UUID rutaUpdate) {
         return ResponseEntity.ok(solicitudService.updateRuta(id, rutaUpdate));

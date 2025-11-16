@@ -71,19 +71,6 @@ public class ContenedorService {
         return mapper.toContenedorDTO(updated);
     }
 
-    public ContenedorDetalleDTO updateEstado(UUID id, String estadoUpdate) {
-        Contenedor contenedor = contenedorRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado con id: " + id));
-        try {
-            EstadoContenedorEnum nuevoEstado = EstadoContenedorEnum.valueOf(estadoUpdate.toUpperCase());
-            contenedor.setEstado(nuevoEstado);
-            Contenedor updated = contenedorRepository.save(contenedor);
-            return mapper.toDetalleDTO(updated);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Estado no válido: " + estadoUpdate);
-        }
-    }
-
     @Transactional
     public void delete(UUID id) {
         Contenedor contenedor = contenedorRepository.findById(id)
@@ -114,5 +101,10 @@ public class ContenedorService {
             // El estado no existe en el enum
             return null;
         }
+    }
+
+    public void updateState(Contenedor contenedor, EstadoContenedorEnum estadoContenedorEnum) {
+        contenedor.setEstado(estadoContenedorEnum);
+        contenedorRepository.save(contenedor);
     }
 }
