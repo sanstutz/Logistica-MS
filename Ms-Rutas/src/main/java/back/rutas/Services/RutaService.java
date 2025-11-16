@@ -395,9 +395,11 @@ public class RutaService {
 
                 for (List<Deposito> ruta : rutasTentativas) {
                     for (Deposito dep : depositosCercanos) {
-                        List<Deposito> extendida = new ArrayList<>(ruta);
-                        extendida.add(dep);
-                        combinaciones.add(extendida);
+                        if (!ruta.getLast().getId().equals(dep.getId())) {
+                            List<Deposito> extendida = new ArrayList<>(ruta);
+                            extendida.add(dep);
+                            combinaciones.add(extendida);
+                        }
                     }
                 }
 
@@ -410,7 +412,14 @@ public class RutaService {
             Deposito masCercano = depositosCercanos.getFirst();
 
             for (List<Deposito> ruta : rutasTentativas) {
-                ruta.add(masCercano);
+                
+                if (!ruta.getLast().getId().equals(masCercano.getId())) {
+                    ruta.add(masCercano);
+                } else {
+                    if (depositosCercanos.size() > 1) {
+                        ruta.add(depositosCercanos.get(1));
+                    }
+                }
             }
         }
 
