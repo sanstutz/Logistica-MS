@@ -13,4 +13,11 @@ public class RestClientConfig {
                 .baseUrl(tarifasUrl)
                 .build();
     }
+
+    @Bean
+    public RestClient restClientRutas(@Value("${rutas.url}") String rutaUrl) {
+        return RestClient.builder()
+                .baseUrl(rutaUrl)
+                .build();
+    }
 }

@@ -53,4 +53,14 @@ public class ContenedorController {
         ContenedorDetalleDTO actualizado = contenedorService.updateEstado(id, estadoUpdate);
         return ResponseEntity.ok(actualizado);
     }
+
+    @GetMapping("/pendientes")
+    public ResponseEntity<List<ContenedorDTO>> getContenedoresPendientesBySolicitudId(
+            @RequestParam(required = false, name = "estado") String estado
+    ){
+        return ResponseEntity.ok(
+                contenedorService.getContenedoresPendientes(estado)
+        );
+    }
+
 }

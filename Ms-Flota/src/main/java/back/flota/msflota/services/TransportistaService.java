@@ -1,5 +1,6 @@
 package back.flota.msflota.services;
 
+import back.flota.msflota.DTOs.Tramos.TramoDTO;
 import back.flota.msflota.DTOs.camion.CamionSimpleDTO;
 import back.flota.msflota.DTOs.transportista.*;
 import back.flota.msflota.Mappers.CamionMapper;
@@ -8,7 +9,10 @@ import back.flota.msflota.models.Transportista;
 import back.flota.msflota.repositories.TransportistaRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.Map;
@@ -18,6 +22,9 @@ import java.util.UUID;
 public class TransportistaService {
     @Autowired
     private TransportistaRepository transportistaRepository;
+
+    @Autowired
+    private RestClient restClientRutas;
 
     public List<TransportistaDTO> findAll() {
         List<Transportista> transportistas = transportistaRepository.findAll();
@@ -83,13 +90,21 @@ public class TransportistaService {
     }
 
 
-    public List<Map<String, Object>> getTramosByTransportista(UUID id) {
-        // Implementacion de estadisticas segun requerimientos
-        return null;
+    public List<TramoDTO> getTramosByTransportista(UUID transportistaId) {
+
+
+        ResponseEntity<List<TramoDTO>> response = restClientRutas
+                .get()
+                .uri("/api/tramos/transportista/{id}", transportistaId)
+                .retrieve()
+                .toEntity(new ParameterizedTypeReference<>() {});
+
+        return response.getBody();
     }
 
+
     public void updateTramoInicio(UUID transportistaId, UUID tramoId) {
-        // Implementacion de actualizacion de tramo inicio
+
     }
 
     public void updateTramoFin(UUID transportistaId, UUID tramoId) {
