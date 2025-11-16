@@ -33,7 +33,7 @@ public class SolicitudController {
 
 
     @GetMapping("/{id}/seguimiento")
-    public ResponseEntity<String[]> getSeguimientoBySolicitudId(@PathVariable UUID id){
+    public ResponseEntity<SeguimientoDTO> getSeguimientoBySolicitudId(@PathVariable UUID id){
         return ResponseEntity.ok(solicitudService.getSeguimientoBySolicitudId(id));
     }
 

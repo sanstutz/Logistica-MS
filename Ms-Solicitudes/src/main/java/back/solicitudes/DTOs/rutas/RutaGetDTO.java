@@ -15,8 +15,6 @@ public class RutaGetDTO {
     private UUID id;
     private int cantidadTramos;
     private int cantidadDepositos;
-    // No necesitamos el EstadoRutaDTO aquí, simplifica la deserialización
-    // private EstadoRutaDTO estado;
     private String direccionOrigen;
     private Double latitudOrigen;
     private Double longitudOrigen;

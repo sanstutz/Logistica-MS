@@ -1,7 +1,9 @@
 package back.solicitudes.Services;
 
+import back.solicitudes.DTOs.rutas.RutaDetalleDTO;
 import back.solicitudes.DTOs.rutas.RutaGetDTO;
 import back.solicitudes.DTOs.rutas.RutaPostDTO;
+import back.solicitudes.DTOs.rutas.TramoGetDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.ResponseEntity;
@@ -25,10 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class SolicitudService {
@@ -139,13 +138,106 @@ public class SolicitudService {
     }
 
 
-    public String[] getSeguimientoBySolicitudId(UUID id) {
-        Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
-        );
-        log.warn(solicitud.toString());
-        return null;
+    public SeguimientoDTO getSeguimientoBySolicitudId(UUID id) {
+
+        Solicitud solicitud = solicitudRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
+
+        List<EstadoSolicitudHistorialDTO> historialDTO =
+                EstadoSolicitudHistorialMapper.INSTANCE.toDTOList(
+                        solicitud.getHistorialEstados().stream()
+                                .sorted(Comparator.comparing(EstadoSolicitudHistorial::getFechaInicio))
+                                .toList()
+                );
+
+        ResponseEntity<RutaDetalleDTO> response = restRutasService.get()
+                .uri("/api/rutas/" + solicitud.getRutaId())
+                .retrieve()
+                .toEntity(new ParameterizedTypeReference<RutaDetalleDTO>() {});
+
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("Error al obtener la ruta en MS Rutas. Status: "
+                    + response.getStatusCode());
+        }
+
+        RutaDetalleDTO ruta = response.getBody();
+        if (ruta == null) {
+            throw new RuntimeException("MS Rutas devolvió una respuesta sin body");
+        }
+
+        UbicacionActual ubicacion = calcularUbicacionActual(ruta);
+
+        SeguimientoDTO dto = new SeguimientoDTO();
+        dto.setSolicitudId(solicitud.getId());
+        dto.setContenedorId(solicitud.getContenedor().getId());
+        dto.setEstadoSolicitud(solicitud.getEstado().name());
+        dto.setUbicacionActual(ubicacion.descripcion);
+        dto.setLatitudActual(ubicacion.lat);
+        dto.setLongitudActual(ubicacion.lon);
+        dto.setEventos(historialDTO);
+
+        return dto;
     }
+
+
+    private UbicacionActual calcularUbicacionActual(RutaDetalleDTO ruta) {
+
+        List<TramoGetDTO> tramos = ruta.getTramos();
+
+        if (tramos == null || tramos.isEmpty()) {
+            return new UbicacionActual(
+                    "En origen: " + ruta.getDireccionOrigen(),
+                    ruta.getLatitudOrigen(),
+                    ruta.getLongitudOrigen()
+            );
+        }
+
+        TramoGetDTO iniciado = tramos.stream()
+                .filter(t -> t.getEstado().equalsIgnoreCase("INICIADO"))
+                .findFirst()
+                .orElse(null);
+
+        if (iniciado != null) {
+            return new UbicacionActual(
+                    "En viaje entre " + iniciado.getDescripcionOrigen() +
+                            " y " + iniciado.getDescripcionDestino(),
+                    iniciado.getLatitudOrigen(),
+                    iniciado.getLongitudOrigen()
+            );
+        }
+
+
+        TramoGetDTO ultimoFinalizado = tramos.stream()
+                .filter(t -> t.getEstado().equalsIgnoreCase("FINALIZADO"))
+                .max(Comparator.comparing(TramoGetDTO::getOrden))
+                .orElse(null);
+
+        if (ultimoFinalizado != null) {
+
+            boolean esUltimoTramo = ultimoFinalizado.getOrden() == tramos.size();
+
+            if (esUltimoTramo) {
+                return new UbicacionActual(
+                        "En destino final",
+                        ruta.getLatitudDestino(),
+                        ruta.getLongitudDestino()
+                );
+            } else {
+                return new UbicacionActual(
+                        "En depósito: " + ultimoFinalizado.getDescripcionDestino(),
+                        ultimoFinalizado.getLatitudDestino(),
+                        ultimoFinalizado.getLongitudDestino()
+                );
+            }
+        }
+        return new UbicacionActual(
+                "En origen: " + ruta.getDireccionOrigen(),
+                ruta.getLatitudOrigen(),
+                ruta.getLongitudOrigen()
+        );
+    }
+
+
 
     public ContenedorDTO getContenedoresBySolicitudId(UUID id) {
         Solicitud solicitud = solicitudRepository.findById(id)
