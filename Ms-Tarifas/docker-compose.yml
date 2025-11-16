@@ -7,12 +7,16 @@ services:
       POSTGRES_DB: tarifas_db
       POSTGRES_USER: user
       POSTGRES_PASSWORD: pass
+      POSTGRES_SHARED_BUFFERS: 256MB
+      POSTGRES_WORK_MEM: 64MB
     ports:
       - "5437:5432"
     volumes:
       - tarifas_data:/var/lib/postgresql/data
     networks:
       - microservices-net
+    mem_limit: 1000m
+    mem_reservation: 800m
 
   tarifas-service:
     build:
@@ -27,6 +31,7 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_SHOW_SQL: "true"
       SERVER_PORT: 8085
+      JAVA_OPTS: "-Xms512m -Xmx800m"
     ports:
       - "8085:8085"
     networks:
@@ -36,6 +41,8 @@ services:
       - ./src:/app/src
       - ./pom.xml:/app/pom.xml
       - ~/.m2:/root/.m2
+    mem_limit: 1000m
+    mem_reservation: 800m
 
 volumes:
   tarifas_data:

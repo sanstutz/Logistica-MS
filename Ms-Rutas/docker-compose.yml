@@ -7,12 +7,16 @@ services:
       POSTGRES_DB: rutas_db
       POSTGRES_USER: user
       POSTGRES_PASSWORD: pass
+      POSTGRES_SHARED_BUFFERS: 256MB
+      POSTGRES_WORK_MEM: 64MB
     ports:
       - "5434:5432"
     volumes:
       - rutas_data:/var/lib/postgresql/data
     networks:
       - microservices-net
+    mem_limit: 1000m
+    mem_reservation: 800m
 
   rutas-service:
     build:
@@ -27,6 +31,7 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_SHOW_SQL: "true"
       SERVER_PORT: 8082
+      JAVA_OPTS: "-Xms512m -Xmx800m"
     ports:
       - "8082:8082"
     networks:
@@ -36,6 +41,8 @@ services:
       - ./pom.xml:/app/pom.xml
       - ~/.m2:/root/.m2
     command: mvn spring-boot:run
+    mem_limit: 1000m
+    mem_reservation: 800m
 
 volumes:
   rutas_data:

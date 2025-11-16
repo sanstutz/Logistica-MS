@@ -2,6 +2,8 @@ FROM eclipse-temurin:21-jdk-alpine
 
 WORKDIR /app
 
+ENV JAVA_TOOL_OPTIONS="-Xms512m -Xmx800m"
+
 # Copiamos pom.xml y descargamos dependencias
 COPY pom.xml .
 RUN apk add --no-cache maven

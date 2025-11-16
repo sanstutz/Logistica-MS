@@ -7,12 +7,16 @@
         POSTGRES_DB: solicitudes_db
         POSTGRES_USER: user
         POSTGRES_PASSWORD: pass
+        POSTGRES_SHARED_BUFFERS: 256MB
+        POSTGRES_WORK_MEM: 64MB
       ports:
         - "5433:5432"
       volumes:
         - solicitudes_data:/var/lib/postgresql/data
       networks:
         - microservices-net
+      mem_limit: 1000m
+      mem_reservation: 800m
 
     solicitudes-service:
       build:
@@ -27,6 +31,7 @@
         SPRING_JPA_HIBERNATE_DDL_AUTO: update
         SPRING_JPA_SHOW_SQL: "true"
         SERVER_PORT: 8081
+        JAVA_OPTS: "-Xms512m -Xmx800m"
       ports:
         - "8081:8081"
       networks:
@@ -36,6 +41,8 @@
         - ./pom.xml:/app/pom.xml
         - ~/.m2:/root/.m2
       command: mvn spring-boot:run
+      mem_limit: 1000m
+      mem_reservation: 800m
 
   volumes:
     solicitudes_data:
