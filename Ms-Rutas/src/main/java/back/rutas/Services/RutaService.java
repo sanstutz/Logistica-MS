@@ -79,7 +79,6 @@ public class RutaService {
     public Ruta save(RutaPostDTO dto) {
         // Convertir DTO → Entidad
         Ruta nuevaRuta = RutaMapper.INSTANCE.toEntity(dto);
-
         // Validar que la solicitud exista (puedes inyectar SolicitudRepository)
         // Ejemplo:
         // if (!solicitudRepository.existsById(dto.getSolicitudId())) {
@@ -176,6 +175,19 @@ public class RutaService {
         return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
     }
 
+    @Transactional
+    public RutaGetDTO seleccionarRuta(@NonNull UUID id) {
+        Ruta ruta = rutaRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("No existe ruta con el id: " + id));
+        ruta.setEstado(EstadoRuta.ASIGNADA);
+        if (ruta.getGroupId() != null) {
+            // deleteGroupOf expects (rutaId, groupId)
+            rutaRepository.deleteGroupOf(ruta.getId(), ruta.getGroupId()); // eliminar rutas descartadas
+        }
+        Ruta updatedRuta = rutaRepository.save(ruta);
+        return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
+    }
+
     public List<TramoGetDTO> findTramosInRutaById(@NonNull UUID id) {
         Ruta ruta = rutaRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No existe ruta con el id: " + id));
@@ -218,8 +230,6 @@ public class RutaService {
             }
         }
     }
-
-
 
     public double calcularCostoEstimadoRuta(Ruta ruta) {
         List<TramoTarifaDto> tramos = ruta.calcularTramosYEstadiasEstimadas();
@@ -328,14 +338,12 @@ public class RutaService {
     // no persiste, se usa en los algoritmos de generacion de rutas
     public void addTramoToRuta(Ruta ruta, TramoPostDTO tramoDto) {
         Tramo tramo = tramoService.createTramo(tramoDto);
-        List<Tramo> tramosRuta = ruta.getTramos();
-        tramosRuta.add(tramo);
-        ruta.setTramos(tramosRuta);
+        ruta.addTramo(tramo);
     }
 
     public List<RutaTentativaDTO> generarRutasTentativas(PostRutasTentativasDTO dto) {
 
-        // 2) Calcular duración total (para definir cantidad de tramos)
+        // 1) Calcular duración total (para definir cantidad de tramos)
         DistanciaDTO distanciaTotal = geoService.calcularDistancia(
                 new DistanciaGetDTO(dto.getOrigenLat(), dto.getOrigenLng(),
                         dto.getDestinoLat(), dto.getDestinoLng())
@@ -347,7 +355,7 @@ public class RutaService {
             return generarRutaDirecta(dto);
         }
 
-        // 1) Obtener depósitos desde MS-depósitos
+        // 2) Obtener depósitos desde MS-depósitos
         ResponseEntity<List<Deposito>> response = restClientDepositos.get()
                 .uri("/disponibles")
                 .retrieve()
@@ -419,17 +427,21 @@ public class RutaService {
 
 
         List<Ruta> rutasFinales = new ArrayList<>();
-
+        UUID groupId = UUID.randomUUID();
+        
         for (List<Deposito> secuenciaDepositos : rutasTentativas) {
             Ruta ruta = construirRuta(dto, secuenciaDepositos);
+            ruta.setGroupId(groupId);
             rutasFinales.add(ruta);
         }
 
-        // 7) Calcular coste estimado y persistir una sola vez
+        // 7) Calcular coste estimado
+        // guardar para generar uuids
         rutaRepository.saveAll(rutasFinales);
         for (Ruta r : rutasFinales) {
             r.setCostoEstimado(calcularCostoEstimadoRuta(r));
         }
+        // guardar costos
         rutaRepository.saveAll(rutasFinales);
 
         // 8) Mapear a DTO de respuesta
@@ -443,6 +455,7 @@ public class RutaService {
         rutaRepository.save(ruta);
         return mapearRutasTentativas(List.of(ruta));
     }
+
     private double calcularDistanciaAproximada(PostRutasTentativasDTO dto, List<Deposito> depositos) {
         double distanciaTotalKm = 0.0;
 
@@ -499,7 +512,6 @@ public class RutaService {
         return R * c;
     }
 
-
     private List<Deposito> getDepositosCercanos(Punto punto, List<Deposito> depositosDisponibles) {
 
         return depositosDisponibles.stream()
@@ -515,7 +527,6 @@ public class RutaService {
                 .map(DepositoDistancia::getDeposito)
                 .toList();
     }
-
 
     private Ruta construirRuta(PostRutasTentativasDTO dto, List<Deposito> depositos) {
 
@@ -639,7 +650,7 @@ public class RutaService {
                     .cantidadTramos(ruta.getTramos().size())
                     .cantidadDepositos(ruta.getTramos().size() - 1) // tu lógica original
                     .distanciaTotalKm(distanciaAcumulada)
-                    .duracionTotalMin(ruta.getTiempoEstimado())
+                    .duracionEstimadaTotal(ruta.getTiempoEstimado())
                     .costoEstimadoTotal(ruta.getCostoEstimado())
                     .tramos(tramosDTO)
                     .build();

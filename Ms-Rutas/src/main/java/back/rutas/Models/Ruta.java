@@ -68,6 +68,9 @@ public class Ruta {
     @Column(name = "costo_real")
     private Double costoReal;
 
+    @Column(name = "group_id")
+    private UUID groupId;
+
     @OneToMany(mappedBy = "ruta", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Tramo> tramos;
 
@@ -88,6 +91,24 @@ public class Ruta {
         this.tiempoReal = 0;
         this.costoEstimado = 0.0;
         this.costoReal = 0.0;
+    }
+
+    // no saquen mas esto, tiene que actualizar los totales, si no les gustan las validaciones saquen esa parte nomas
+    public void addTramo(Tramo tramo) {
+        /*Optional<String> error = validarTramo(tramo);
+        if (error.isPresent()) {
+            throw new InvalidTramoException(error.get());
+        }*/
+        if (tramos == null) {
+            tramos = new ArrayList<>();
+        }
+        tramos.add(tramo);
+        cantidadTramos = tramos.size();
+        cantidadDepositos += tramo.getCantidadDepositos();
+        /*costoEstimado += tramo.getCostoAproximado();
+        costoReal += tramo.getCostoReal();*/
+        tiempoEstimado += tramo.getTiempoEstimado();
+        tiempoReal += tramo.getTiempoReal();
     }
 
     public void removeTramo(Tramo tramo) throws EntityNotFoundException {

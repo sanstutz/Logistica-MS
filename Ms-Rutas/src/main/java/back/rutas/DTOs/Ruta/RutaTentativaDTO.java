@@ -23,7 +23,7 @@ public class RutaTentativaDTO {
 
     private double distanciaTotalKm;
 
-    private int duracionTotalMin;
+    private int duracionEstimadaTotal;
 
     private double costoEstimadoTotal;
 

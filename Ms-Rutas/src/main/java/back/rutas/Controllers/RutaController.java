@@ -57,6 +57,11 @@ public class RutaController {
         return ResponseEntity.ok(rutaService.setEstado(id, data));
     }
 
+    @PatchMapping("/seleccion/{id}")
+    public ResponseEntity<RutaGetDTO> seleccionarRuta(@PathVariable UUID id) {
+        return ResponseEntity.ok(rutaService.seleccionarRuta(id));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<RutaGetDTO> deleteById(@PathVariable UUID id) {
         rutaService.deleteById(id);

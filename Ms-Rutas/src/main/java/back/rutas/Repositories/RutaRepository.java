@@ -5,9 +5,17 @@ import back.rutas.Models.Ruta;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Repository
-public interface RutaRepository extends JpaRepository<Ruta, UUID>{
+public interface RutaRepository extends JpaRepository<Ruta, UUID> {
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM Ruta r WHERE (NOT r.id = :rutaId) AND r.groupId = :groupId")
+    public void deleteGroupOf(@Param("rutaId") UUID rutaId, @Param("groupId") UUID groupId);
 }

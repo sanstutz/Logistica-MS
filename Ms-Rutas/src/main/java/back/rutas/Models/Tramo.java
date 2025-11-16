@@ -5,6 +5,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,6 +25,7 @@ public class Tramo {
 
     @ManyToOne
     @JoinColumn(name = "ruta_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Ruta ruta;
 
     @Column(nullable = false)

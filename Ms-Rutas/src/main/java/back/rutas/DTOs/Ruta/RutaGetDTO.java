@@ -26,4 +26,5 @@ public class RutaGetDTO {
     private Double costoEstimado;
     private Integer tiempoReal;
     private Double costoReal;
+    private UUID groupId;
 }
