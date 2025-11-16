@@ -199,7 +199,7 @@ public class TramoService {
         if (!tramo.getCamionId().equals(camion.getId())) {
             throw new IllegalStateException(
                     "El transportista no esta asignado al camion de este tramo"
-            )
+            );
         }
 
         tramo.iniciarTramo(LocalDateTime.now(), EstadoTramo.INICIADO);

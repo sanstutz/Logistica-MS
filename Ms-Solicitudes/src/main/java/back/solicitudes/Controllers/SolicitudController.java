@@ -100,4 +100,14 @@ public class SolicitudController {
         solicitudService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/ruta-iniciada")
+    public ResponseEntity<SolicitudDTO> marcarRutaIniciada(@PathVariable UUID id) {
+        return ResponseEntity.ok(solicitudService.iniciarSolicitud(id));
+    }
+
+    @PatchMapping("/{id}/ruta-finalizada")
+    public ResponseEntity<SolicitudDTO> marcarRutaFinalizada(@PathVariable UUID id) {
+        return ResponseEntity.ok(solicitudService.finalizarSolicitud(id));
+    }
 }
