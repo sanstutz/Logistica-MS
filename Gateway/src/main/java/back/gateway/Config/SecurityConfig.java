@@ -69,7 +69,7 @@ public class SecurityConfig {
                         // Auth libre
                         .pathMatchers("/auth/**").permitAll()
 
-                        .anyExchange().authenticated()
+                        .anyExchange().permitAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakRoleConverter()))
