@@ -475,15 +475,11 @@ public class RutaService {
                 continue;
             }
 
-            Deposito masCercano = depositosCercanos.getFirst();
-
             for (List<Deposito> ruta : rutasTentativas) {
-
-                if (!ruta.getLast().getId().equals(masCercano.getId())) {
-                    ruta.add(masCercano);
-                } else {
-                    if (depositosCercanos.size() > 1) {
-                        ruta.add(depositosCercanos.get(1));
+                for (Deposito d : depositosCercanos) {
+                    if (!ruta.contains(d)) {
+                        ruta.add(d);
+                        break;
                     }
                 }
             }
