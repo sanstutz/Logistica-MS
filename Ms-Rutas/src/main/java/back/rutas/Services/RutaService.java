@@ -412,7 +412,7 @@ public class RutaService {
             Deposito masCercano = depositosCercanos.getFirst();
 
             for (List<Deposito> ruta : rutasTentativas) {
-                
+
                 if (!ruta.getLast().getId().equals(masCercano.getId())) {
                     ruta.add(masCercano);
                 } else {
