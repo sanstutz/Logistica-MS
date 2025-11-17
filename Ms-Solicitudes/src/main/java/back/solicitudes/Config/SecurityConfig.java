@@ -2,6 +2,7 @@ package back.solicitudes.Config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
@@ -21,16 +22,21 @@ public class SecurityConfig {
                                 "/swagger-resources/**",
                                 "/webjars/**"
                         ).permitAll()
-//                        .requestMatchers(
-//                                "/api/solicitudes/**",
-//                                "/api/clientes/**",
-//                                "/api/contenedores/**",
-//                                "/api/estados-solicitud/**",
-//                                "/api/estados-contenedor/**"
-//                        ).hasAnyRole("ADMIN", "CLIENTE")
+                        .requestMatchers(
+                                "/api/solicitudes/**",
+                                "/api/clientes/**",
+                                "/api/contenedores/**",
+                                "/api/estados-solicitud/**",
+                                "/api/estados-contenedor/**"
+                        ).hasAnyRole("ADMIN")
+                        .requestMatchers(
+                                "/api/clientes/{id}/contenedores",
+                                "/api/clientes/{id}/solicitudes",
+                                "/api/solicitudes/{id}/seguimiento"
+                        ).hasAnyRole("ADMIN", "CLIENTE")
                         .anyRequest().permitAll()
-                );
-//                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+                )
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
 
         return http.build();
     }
