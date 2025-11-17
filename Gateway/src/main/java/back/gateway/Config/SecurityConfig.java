@@ -26,6 +26,11 @@ public class SecurityConfig {
                                 "/api/contenedores/**",
                                 "/api/estados-solicitud/**",
                                 "/api/estados-contenedor/**"
+                        ).hasAnyRole("ADMIN")
+                        .pathMatchers(
+                                "/api/clientes/{id}/contenedores",
+                                "/api/clientes/{id}/solicitudes",
+                                "/api/solicitudes/{id}/seguimiento"
                         ).hasAnyRole("ADMIN", "CLIENTE")
 
 
@@ -35,13 +40,17 @@ public class SecurityConfig {
                                 "/api/estados-ruta/**",
                                 "/api/estados-tramo/**",
                                 "/api/tipos-tramo/**"
-                        ).hasAnyRole("ADMIN", "TRANSPORTISTA")
+                        ).hasAnyRole("ADMIN")
 
 
                         .pathMatchers(
                                 "/api/camiones/**",
                                 "/api/transportistas/**",
                                 "/api/estados-camion/**"
+                        ).hasAnyRole("ADMIN")
+                        .pathMatchers(
+                                "/api/transportistas/{id}/camiones",
+                                "/api/transportistas/{id}/tramos"
                         ).hasAnyRole("ADMIN", "TRANSPORTISTA")
 
 
@@ -62,7 +71,6 @@ public class SecurityConfig {
                                 "/api/tipos-calculo/**"
                         ).hasRole("ADMIN")
 
-                        // Auth-service (solo admin puede gestionar usuarios)
                         .pathMatchers("/api/auth/**").permitAll()
 
                         .anyExchange().authenticated()

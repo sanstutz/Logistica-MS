@@ -47,9 +47,7 @@ public class GWConfig {
                 .route("depositos-service", r -> r
                         .path(
                                 "/api/ciudades/**",
-                                "/api/depositos/**",
-                                "/api/contenedores-en-deposito/**",
-                                "/api/estados-contenedor-deposito/**"
+                                "/api/depositos/**"
                         )
                         .uri("http://depositos-service:8084")
                 )
@@ -67,7 +65,7 @@ public class GWConfig {
                 )
 
                 .route("auth-service", r-> r
-                        .path("/api/auth/**")
+                        .path("/auth/**")
                         .uri("http://auth-service:8087")
                 )
 
