@@ -3,7 +3,6 @@ package back.rutas.Services;
 import back.rutas.DTOs.*;
 import back.rutas.DTOs.Camiones.CamionDTO;
 import back.rutas.DTOs.Ruta.*;
-import back.rutas.DTOs.Solicitudes.ContenedorResumenDTO;
 import back.rutas.DTOs.Solicitudes.SolicitudGetDTO;
 import back.rutas.DTOs.Tarifa.CalculoCostoCreacionDto;
 import back.rutas.DTOs.Tarifa.CalculoCostoDto;
@@ -33,6 +32,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -41,6 +42,9 @@ import java.util.UUID;
 
 @Service
 public class RutaService {
+
+    private static final Logger log = LoggerFactory.getLogger(RutaService.class);
+
     @Autowired
     private RutaRepository rutaRepository;
 
@@ -68,18 +72,23 @@ public class RutaService {
     private static final double DURACION_MAXIMA_TRAMO = 240;
 
     public List<RutaGetDTO> findAll() {
-        return RutaMapper.INSTANCE.toGetDTOList(rutaRepository.findAll());
+        log.info("Obteniendo todas las rutas");
+        List<RutaGetDTO> rutas = RutaMapper.INSTANCE.toGetDTOList(rutaRepository.findAll());
+        log.info("Se encontraron {} rutas en total", rutas.size());
+        return rutas;
     }
 
     public RutaDetalleGetDTO findById(UUID id) throws EntityNotFoundException {
+        log.info("Buscando ruta con ID: {}", id);
         Ruta ruta = rutaRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No existe ruta con ese id"));
-
+        log.info("Ruta encontrada con ID: {}, solicitud: {}", id, ruta.getSolicitudId());
         return RutaMapper.INSTANCE.toDetalleGetDTO(ruta);
     }
 
     @Transactional
     public Ruta save(RutaPostDTO dto) {
+        log.debug("Guardando nueva ruta para solicitud: {}", dto.getSolicitudId());
         // Convertir DTO → Entidad
         Ruta nuevaRuta = RutaMapper.INSTANCE.toEntity(dto);
         // Validar que la solicitud exista (puedes inyectar SolicitudRepository)
@@ -90,18 +99,24 @@ public class RutaService {
         // }
 
         // Guardar en la base
-        return rutaRepository.save(nuevaRuta);
+        Ruta saved = rutaRepository.save(nuevaRuta);
+        log.info("Ruta guardada exitosamente con ID: {}", saved.getId());
+        return saved;
     }
 
     public RutaGetDTO createRuta(RutaPostDTO dto) {
+        log.info("Creando ruta para solicitud: {}", dto.getSolicitudId());
         // Verificar si la solicitud existe
         validarExistenciaSolicitud(dto.getSolicitudId());
         
         // Devolver la entidad (para manipular tramos luego)
-        return RutaMapper.INSTANCE.toGetDTO(save(dto));
+        RutaGetDTO ruta = RutaMapper.INSTANCE.toGetDTO(save(dto));
+        log.info("Ruta creada exitosamente con ID: {}", ruta.getId());
+        return ruta;
     }
 
     private void validarExistenciaSolicitud(UUID solicitudId) {
+        log.debug("Validando existencia de solicitud: {}", solicitudId);
         try {
             ResponseEntity<SolicitudGetDTO> response = restClientSolicitudes.get()
                     .uri("/{id}", solicitudId)
@@ -112,24 +127,31 @@ public class RutaService {
         }
         catch (RestClientResponseException e) {
             if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                log.error("Solicitud no encontrada: {}", solicitudId);
                 throw new EntityNotFoundException("No se encontro una solicitud con ese id");
             }
+            log.error("Error al comunicarse con el servicio de solicitudes: {}", e.getMessage());
             throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
         }
         catch (RestClientException e) {
+            log.error("Error de conexión con el servicio de solicitudes: {}", e.getMessage());
             throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
         }
+        log.debug("Solicitud validada correctamente: {}", solicitudId);
     }
 
     @Transactional
     public void deleteById(@NonNull UUID id) {
+        log.info("Eliminando ruta con ID: {}", id);
         Ruta ruta = rutaRepository.findById(id)
                 .orElseThrow(
                         () -> new EntityNotFoundException("No existe ruta con el id: " + id));
         rutaRepository.delete(ruta);
+        log.info("Ruta eliminada exitosamente: {}", id);
     }
 
     public RutaGetDTO update(@NonNull UUID id, RutaPostDTO dto) throws EntityNotFoundException {
+        log.info("Actualizando ruta completa con ID: {}", id);
         Ruta ruta = rutaRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No existe ruta con el id: " + id));
         ruta.setDireccionOrigen(dto.getDireccionOrigen());
@@ -139,12 +161,14 @@ public class RutaService {
         ruta.setLatitudDestino(dto.getLatitudDestino());
         ruta.setLongitudDestino(dto.getLongitudDestino());
         Ruta updatedRuta = rutaRepository.save(ruta);
+        log.info("Ruta actualizada exitosamente: {}", id);
         return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
     }
 
     // IMPORTANTE: usar las clases wrapper en vez de los primitivos para permitir
     // null y evitar NullPointerException
     public RutaGetDTO partialUpdate(@NonNull UUID id, RutaPatchDTO dto) {
+        log.info("Actualizando parcialmente ruta con ID: {}", id);
         Ruta ruta = rutaRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No existe ruta con el id: " + id));
         if (dto.getDireccionOrigen() != null) {
@@ -166,35 +190,44 @@ public class RutaService {
             ruta.setLongitudDestino(dto.getLongitudDestino());
         }
         Ruta updatedRuta = rutaRepository.save(ruta);
+        log.info("Ruta actualizada parcialmente: {}", id);
         return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
     }
 
     public RutaGetDTO setEstado(@NonNull UUID id, RutaEstadoDTO dto) {
+        log.info("Cambiando estado de ruta {} a: {}", id, dto.getEstado());
         Ruta ruta = rutaRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No existe ruta con el id: " + id));
         EstadoRuta estado = EstadoRuta.valueOf(dto.getEstado().toUpperCase());
         ruta.setEstado(estado);
         Ruta updatedRuta = rutaRepository.save(ruta);
+        log.info("Estado de ruta {} cambiado exitosamente a: {}", id, estado);
         return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
     }
 
     @Transactional
     public RutaGetDTO seleccionarRuta(@NonNull UUID id) {
+        log.info("Seleccionando ruta: {}", id);
         Ruta ruta = rutaRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No existe ruta con el id: " + id));
 
         ruta.setEstado(EstadoRuta.ASIGNADA);
         if (ruta.getSolicitudId() != null) {
+            log.debug("Eliminando otras rutas tentativas del grupo de solicitud: {}", ruta.getSolicitudId());
             rutaRepository.deleteGroupOf(ruta.getId(), ruta.getSolicitudId());
         }
         Ruta updatedRuta = rutaRepository.save(ruta);
+        log.info("Ruta seleccionada y asignada exitosamente: {}", id);
         return RutaMapper.INSTANCE.toGetDTO(updatedRuta);
     }
 
     public List<TramoGetDTO> findTramosInRutaById(@NonNull UUID id) {
+        log.info("Buscando tramos de la ruta: {}", id);
         Ruta ruta = rutaRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("No existe ruta con el id: " + id));
-        return TramoMapper.INSTANCE.toDTO(ruta.getTramos());
+        List<TramoGetDTO> tramos = TramoMapper.INSTANCE.toDTO(ruta.getTramos());
+        log.info("Se encontraron {} tramos para la ruta: {}", tramos.size(), id);
+        return tramos;
     }
 
     @EventListener
@@ -203,8 +236,10 @@ public class RutaService {
         if (tramo.getEstado() != EstadoTramo.INICIADO) {
             return;
         }
+        log.info("Evento: Tramo iniciado - ID: {}, Ruta: {}", tramo.getId(), tramo.getRuta().getId());
         Ruta ruta = tramo.getRuta();
         if (ruta.esPrimerTramo(tramo)) {
+            log.info("Es el primer tramo de la ruta, notificando inicio de ruta: {}", ruta.getId());
             try {
                 restClientSolicitudes.patch()
                     .uri("/{id}/ruta-iniciada", ruta.getSolicitudId())
@@ -213,16 +248,20 @@ public class RutaService {
             }
             catch (RestClientResponseException e) {
                 if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                    log.error("Error al notificar inicio de ruta, solicitud no encontrada: {}", ruta.getSolicitudId());
                     throw new EntityNotFoundException("No se encontro una solicitud con ese id");
                 }
+                log.error("Error al comunicarse con el servicio de solicitudes: {}", e.getMessage());
                 throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
             }
             catch (RestClientException e) {
+                log.error("Error de conexión con el servicio de solicitudes: {}", e.getMessage());
                 throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
             }
 
             ruta.setEstado(EstadoRuta.EN_PROGRESO);
             rutaRepository.save(ruta);
+            log.info("Ruta {} marcada como EN_PROGRESO", ruta.getId());
         }
     }
 
@@ -232,8 +271,10 @@ public class RutaService {
         if (tramo.getEstado() != EstadoTramo.FINALIZADO) {
             return;
         }
+        log.info("Evento: Tramo finalizado - ID: {}, Ruta: {}", tramo.getId(), tramo.getRuta().getId());
         Ruta ruta = tramo.getRuta();
         if (ruta.esUltimoTramo(tramo)) {
+            log.info("Es el último tramo de la ruta, notificando finalización de ruta: {}", ruta.getId());
             try {
                 restClientSolicitudes.patch()
                     .uri("/{id}/ruta-finalizada", ruta.getSolicitudId())
@@ -243,21 +284,27 @@ public class RutaService {
             }
             catch (RestClientResponseException e) {
                 if (e.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                    log.error("Error al notificar finalización de ruta, solicitud no encontrada: {}", ruta.getSolicitudId());
                     throw new EntityNotFoundException("No se encontro una solicitud con ese id");
                 }
+                log.error("Error al comunicarse con el servicio de solicitudes: {}", e.getMessage());
                 throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
             }
             catch (RestClientException e) {
+                log.error("Error de conexión con el servicio de solicitudes: {}", e.getMessage());
                 throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
             }
 
             ruta.finalizarRuta(EstadoRuta.FINALIZADA);
-            ruta.setCostoReal(calcularCostoRealRuta(ruta));
+            double costoReal = calcularCostoRealRuta(ruta);
+            ruta.setCostoReal(costoReal);
             rutaRepository.save(ruta);
+            log.info("Ruta {} finalizada con costo real: {}", ruta.getId(), costoReal);
         }
     }
 
     public double calcularCostoEstimadoRuta(Ruta ruta) {
+        log.debug("Calculando costo estimado para ruta: {}", ruta.getId());
         List<TramoTarifaDto> tramos = ruta.calcularTramosYEstadiasEstimadas();
 
         // busco contenedor
@@ -282,10 +329,12 @@ public class RutaService {
             CalculoCostoDto costoDto = response.getBody();
         if (costoDto == null)
             throw new IllegalStateException("No se pudo obtener el costo estimado de la tarifa");
+        log.info("Costo estimado calculado para ruta {}: {}", ruta.getId(), costoDto.getCostoTotal());
         return costoDto.getCostoTotal();
     }
 
     public double calcularCostoRealRuta(Ruta ruta) {
+        log.debug("Calculando costo real para ruta: {}", ruta.getId());
         List<TramoTarifaDto> tramos = ruta.calcularTramosYEstadiasReales();
         // buscar consumo promedio de los camiones
         for (TramoTarifaDto tramo : tramos) {
@@ -321,16 +370,21 @@ public class RutaService {
             CalculoCostoDto costoDto = response.getBody();
         if (costoDto == null)
             throw new IllegalStateException("No se pudo obtener el costo real de la tarifa");
+        log.info("Costo real calculado para ruta {}: {}", ruta.getId(), costoDto.getCostoTotal());
         return costoDto.getCostoTotal();
     }
 
     // no persiste, se usa en los algoritmos de generacion de rutas
     public void addTramoToRuta(Ruta ruta, TramoPostDTO tramoDto) {
+        log.debug("Agregando tramo orden {} a ruta", tramoDto.getOrden());
         Tramo tramo = tramoService.createTramo(tramoDto);
         ruta.addTramo(tramo);
     }
 
     public List<RutaTentativaDTO> generarRutasTentativas(PostRutasTentativasDTO dto) {
+        log.info("Generando rutas tentativas para solicitud: {}", dto.getSolicitudId());
+        log.debug("Origen: ({}, {}), Destino: ({}, {})", dto.getOrigenLat(), dto.getOrigenLng(),
+                  dto.getDestinoLat(), dto.getDestinoLng());
 
         // 1) Calcular duración total (para definir cantidad de tramos)
         DistanciaDTO distanciaTotal = geoService.calcularDistancia(
@@ -339,26 +393,33 @@ public class RutaService {
         );
 
         int cantidadTramos = (int) Math.ceil(distanciaTotal.getDuracion() / DURACION_MAXIMA_TRAMO);
+        log.info("Distancia total: {} km, Duración: {} min, Cantidad de tramos: {}",
+                 distanciaTotal.getKilometros(), distanciaTotal.getDuracion(), cantidadTramos);
+
         if (cantidadTramos <= 1) {
+            log.info("Se requiere ruta directa (1 tramo)");
             // Ruta directa si no se requieren tramos intermedios
             return generarRutaDirecta(dto);
         }
 
         // 2) Obtener depósitos desde MS-depósitos
+        log.debug("Obteniendo depósitos disponibles");
         ResponseEntity<List<Deposito>> response = restClientDepositos.get()
                 .uri("/disponibles")
                 .retrieve()
                 .toEntity(new ParameterizedTypeReference<>() {});
 
         if (!response.getStatusCode().is2xxSuccessful()) {
+            log.error("Error al obtener depósitos disponibles");
             throw new IllegalStateException("Error al obtener depósitos disponibles");
         }
 
         List<Deposito> depositosDisponibles = response.getBody();
         if (depositosDisponibles == null || depositosDisponibles.isEmpty()) {
+            log.warn("No hay depósitos disponibles");
             throw new IllegalStateException("No hay depósitos disponibles");
         }
-
+        log.info("Se encontraron {} depósitos disponibles", depositosDisponibles.size());
 
         // 3) Puntos intermedios
         List<Punto> puntosIntermedios = subdividirTramoEnPuntosIntermedios(
@@ -366,6 +427,7 @@ public class RutaService {
                 dto.getDestinoLat(), dto.getDestinoLng(),
                 cantidadTramos
         );
+        log.debug("Puntos intermedios generados: {}", puntosIntermedios.size());
 
         // 4) Obtener depósitos cerca de cada punto (máx 3)
         List<List<Deposito>> depositosPorPunto = new ArrayList<>();
@@ -386,6 +448,7 @@ public class RutaService {
                     rutasTentativas.add(new ArrayList<>(List.of(dep)));
                     if (rutasTentativas.size() == 3) break;
                 }
+                log.debug("Rutas base generadas: {}", rutasTentativas.size());
                 continue;
             }
 
@@ -406,6 +469,7 @@ public class RutaService {
                 // Ordenar las combinaciones por distancia total aproximada y quedarse con máx 3
                 combinaciones.sort(Comparator.comparingDouble(r -> calcularDistanciaAproximada(dto, r)));
                 rutasTentativas = combinaciones.subList(0, Math.min(3, combinaciones.size()));
+                log.debug("Combinaciones optimizadas: {} rutas seleccionadas", rutasTentativas.size());
                 continue;
             }
 
@@ -423,7 +487,7 @@ public class RutaService {
             }
         }
 
-
+        log.info("Construyendo {} rutas finales", rutasTentativas.size());
         List<Ruta> rutasFinales = new ArrayList<>();
         
         for (List<Deposito> secuenciaDepositos : rutasTentativas) {
@@ -432,7 +496,7 @@ public class RutaService {
         }
 
         // 7) Calcular coste estimado
-        // guardar para generar uuids
+        log.debug("Guardando rutas para generar UUIDs");
         rutaRepository.saveAll(rutasFinales);
         for (Ruta r : rutasFinales) {
             r.setCostoEstimado(calcularCostoEstimadoRuta(r));
@@ -441,14 +505,18 @@ public class RutaService {
         rutaRepository.saveAll(rutasFinales);
 
         // 8) Mapear a DTO de respuesta
-        return mapearRutasTentativas(rutasFinales);
+        List<RutaTentativaDTO> resultado = mapearRutasTentativas(rutasFinales);
+        log.info("Se generaron {} rutas tentativas exitosamente", resultado.size());
+        return resultado;
     }
 
     private List<RutaTentativaDTO> generarRutaDirecta(PostRutasTentativasDTO dto) {
+        log.info("Generando ruta directa (sin depósitos intermedios)");
         Ruta ruta = construirRuta(dto, List.of());
         rutaRepository.save(ruta);
         ruta.setCostoEstimado(calcularCostoEstimadoRuta(ruta));
         rutaRepository.save(ruta);
+        log.info("Ruta directa generada con ID: {}", ruta.getId());
         return mapearRutasTentativas(List.of(ruta));
     }
 
@@ -525,7 +593,7 @@ public class RutaService {
     }
 
     private Ruta construirRuta(PostRutasTentativasDTO dto, List<Deposito> depositos) {
-
+        log.debug("Construyendo ruta con {} depósitos", depositos.size());
         Ruta ruta = RutaMapper.INSTANCE.toEntity(new RutaPostDTO(
                 dto.getSolicitudId(),
                 dto.getOrigenDireccion(),
@@ -658,6 +726,8 @@ public class RutaService {
     }
 
     public void deletAll() {
+        log.warn("Eliminando todas las rutas de la base de datos");
         rutaRepository.deleteAll();
+        log.warn("Todas las rutas han sido eliminadas");
     }
 }

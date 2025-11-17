@@ -38,17 +38,26 @@ public class SolicitudService {
     private RestClient restRutasService;
 
     public List<SolicitudDTO> findAll() {
-        return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitudRepository.findAll());
+        log.info("Obteniendo lista de todas las solicitudes");
+        List<SolicitudDTO> solicitudes = SolicitudMapper.INSTANCE.toSolicitudDTO(solicitudRepository.findAll());
+        log.debug("Se encontraron {} solicitudes", solicitudes.size());
+        return solicitudes;
     }
 
     public SolicitudDetalleDTO findById(UUID id) {
+        log.info("Buscando solicitud con ID: {}", id);
         Solicitud solicitud = solicitudRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
+                .orElseThrow(() -> {
+                    log.error("Solicitud no encontrada con ID: {}", id);
+                    return new EntityNotFoundException("Solicitud no encontrada con id: " + id);
+                });
+        log.debug("Solicitud encontrada con estado: {}", solicitud.getEstado());
         return SolicitudMapper.INSTANCE.toDetalleDTO(solicitud);
     }
 
     @Transactional
     public SolicitudDTO createSolicitud(SolicitudCreacionDTO dto) {
+        log.info("Creando nueva solicitud para cliente ID: {}", dto.getClienteId());
         Cliente cliente = validateClienteExists(dto.getClienteId());
         Solicitud solicitud = SolicitudMapper.INSTANCE.toEntity(dto);
 
@@ -57,6 +66,7 @@ public class SolicitudService {
         solicitud.setEstado(EstadoSolicitudEnum.BORRADOR);
         solicitud.setNumeroSerial(UUID.randomUUID());
         Solicitud saved = solicitudRepository.save(solicitud);
+        log.debug("Solicitud guardada con ID: {} y número serial: {}", saved.getId(), saved.getNumeroSerial());
 
         Contenedor contenedor = contenedorService.createContenedor(new ContenedorCreacionDTO(
                 saved,
@@ -73,13 +83,18 @@ public class SolicitudService {
         saved.setHistorialEstados(new ArrayList<>(List.of(historial)));
 
         Solicitud finalSaved = solicitudRepository.save(saved);
+        log.info("Solicitud creada exitosamente con ID: {}", finalSaved.getId());
         return SolicitudMapper.INSTANCE.toSolicitudDTO(finalSaved);
     }
 
     @Transactional
     public SolicitudDTO update(UUID id, SolicitudActualizacionDTO solicitudDetails) {
+        log.info("Actualizando solicitud con ID: {}", id);
         Solicitud solicitud = solicitudRepository.findById(id).
-                orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
+                orElseThrow(() -> {
+                    log.error("Solicitud no encontrada con ID: {}", id);
+                    return new EntityNotFoundException("Solicitud no encontrada con id: " + id);
+                });
 
         Cliente cliente = validateClienteExists(solicitudDetails.getClienteId());
         solicitud.setCliente(cliente);
@@ -88,14 +103,20 @@ public class SolicitudService {
         solicitud.setOrigenLat(solicitudDetails.getOrigenLat());
         solicitud.setOrigenLng(solicitudDetails.getOrigenLng());
         solicitud.setDestinoDireccion(solicitudDetails.getDestinoDireccion());
-        solicitud.setOrigenDireccion( solicitudDetails.getOrigenDireccion());
-        return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitudRepository.save(solicitud));
+        solicitud.setOrigenDireccion(solicitudDetails.getOrigenDireccion());
+        Solicitud updated = solicitudRepository.save(solicitud);
+        log.info("Solicitud actualizada exitosamente con ID: {}", updated.getId());
+        return SolicitudMapper.INSTANCE.toSolicitudDTO(updated);
     }
 
     @Transactional
     public SolicitudDTO partialUpdate(UUID id, SolicitudActualizacionParcialDTO solicitudDetails) {
+        log.info("Actualizando parcialmente solicitud con ID: {}", id);
         Solicitud solicitud = solicitudRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
+                .orElseThrow(() -> {
+                    log.error("Solicitud no encontrada con ID: {}", id);
+                    return new EntityNotFoundException("Solicitud no encontrada con id: " + id);
+                });
 
         if (solicitudDetails.getClienteId() != null) {
             Cliente cliente = validateClienteExists(solicitudDetails.getClienteId());
@@ -119,22 +140,30 @@ public class SolicitudService {
         if (solicitudDetails.getOrigenDireccion() != null) {
             solicitud.setOrigenDireccion(solicitudDetails.getOrigenDireccion());
         }
-        return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitudRepository.save(solicitud));
+        Solicitud updated = solicitudRepository.save(solicitud);
+        log.info("Solicitud actualizada parcialmente con ID: {}", updated.getId());
+        return SolicitudMapper.INSTANCE.toSolicitudDTO(updated);
     }
 
     @Transactional
     public void deleteById(UUID id) {
+        log.info("Eliminando solicitud con ID: {}", id);
         if (!solicitudRepository.existsById(id)) {
+            log.error("Solicitud no encontrada con ID: {}", id);
             throw new EntityNotFoundException("Solicitud no encontrada con id: " + id);
         }
         solicitudRepository.deleteById(id);
+        log.info("Solicitud eliminada exitosamente con ID: {}", id);
     }
 
 
     public SeguimientoDTO getSeguimientoBySolicitudId(UUID id) {
-
+        log.info("Obteniendo seguimiento de solicitud con ID: {}", id);
         Solicitud solicitud = solicitudRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
+                .orElseThrow(() -> {
+                    log.error("Solicitud no encontrada con ID: {}", id);
+                    return new EntityNotFoundException("Solicitud no encontrada con id: " + id);
+                });
 
         List<EstadoSolicitudHistorialDTO> historialDTO =
                 EstadoSolicitudHistorialMapper.INSTANCE.toDTOList(
@@ -143,18 +172,21 @@ public class SolicitudService {
                                 .toList()
                 );
 
+        log.debug("Consultando MS Rutas para obtener ruta con ID: {}", solicitud.getRutaId());
         ResponseEntity<RutaDetalleDTO> response = restRutasService.get()
                 .uri("/api/rutas/" + solicitud.getRutaId())
                 .retrieve()
                 .toEntity(new ParameterizedTypeReference<>() {});
 
         if (!response.getStatusCode().is2xxSuccessful()) {
+            log.error("Error al obtener la ruta en MS Rutas. Status: {}", response.getStatusCode());
             throw new RuntimeException("Error al obtener la ruta en MS Rutas. Status: "
                     + response.getStatusCode());
         }
 
         RutaDetalleDTO ruta = response.getBody();
         if (ruta == null) {
+            log.error("MS Rutas devolvió una respuesta sin body");
             throw new RuntimeException("MS Rutas devolvió una respuesta sin body");
         }
 
@@ -169,12 +201,13 @@ public class SolicitudService {
         dto.setLongitudActual(ubicacion.lon);
         dto.setEventos(historialDTO);
 
+        log.info("Seguimiento obtenido exitosamente para solicitud ID: {}", id);
         return dto;
     }
 
 
     private UbicacionActual calcularUbicacionActual(RutaDetalleDTO ruta) {
-
+        log.debug("Calculando ubicación actual del contenedor");
         List<TramoGetDTO> tramos = ruta.getTramos();
 
         if (tramos == null || tramos.isEmpty()) {
@@ -233,39 +266,51 @@ public class SolicitudService {
 
 
     public ContenedorDTO getContenedoresBySolicitudId(UUID id) {
+        log.info("Obteniendo contenedor de solicitud con ID: {}", id);
         Solicitud solicitud = solicitudRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
+                .orElseThrow(() -> {
+                    log.error("Solicitud no encontrada con ID: {}", id);
+                    return new EntityNotFoundException("Solicitud no encontrada con id: " + id);
+                });
         return ContenedorMapper.INSTANCE.toContenedorDTO(solicitud.getContenedor());
     }
 
     public RutaDetalleDTO getRutasBySolicitudId(UUID id) {
+        log.info("Obteniendo ruta de solicitud con ID: {}", id);
         Solicitud solicitud = findSolicitudById(id);
         if (solicitud.getRutaId() == null) {
-            log.warn("Esta solicitud aún no tiene una ruta asignada.");
+            log.warn("Esta solicitud aún no tiene una ruta asignada. Solicitud ID: {}", id);
             return null;
         }
+
+        log.debug("Consultando MS Rutas para ruta ID: {}", solicitud.getRutaId());
         ResponseEntity<RutaDetalleDTO> response = restRutasService.get()
                 .uri("/api/rutas/" + solicitud.getRutaId())
                 .retrieve()
                 .toEntity(new ParameterizedTypeReference<>() {});
         
         if (response.getStatusCode().value() == 404) {
-            throw  new EntityNotFoundException("Ruta no encontrada con id: " + solicitud.getRutaId());
+            log.error("Ruta no encontrada con ID: {}", solicitud.getRutaId());
+            throw new EntityNotFoundException("Ruta no encontrada con id: " + solicitud.getRutaId());
         }
         
         if (!response.getStatusCode().is2xxSuccessful()) {
+            log.error("Error al obtener la ruta en MS Rutas. Status: {}", response.getStatusCode());
             throw new RuntimeException("Error al obtener la ruta en MS Rutas. Status: "
                     + response.getStatusCode());
         }
         
         RutaDetalleDTO ruta = response.getBody();
         if (ruta == null) {
+            log.error("MS Rutas devolvió una respuesta sin body");
             throw new RuntimeException("MS Rutas devolvió una respuesta sin body");
         }
+        log.debug("Ruta obtenida exitosamente");
         return ruta;
     }
 
     public void updateState(Solicitud solicitud, EstadoSolicitudEnum estadoUpdate) {
+            log.info("Actualizando estado de solicitud {} a {}", solicitud.getId(), estadoUpdate);
             List<EstadoSolicitudHistorial> historialEstados = solicitud.getHistorialEstados();
             EstadoSolicitudHistorial nuevoEstado = estadoSolicitudHistorialService.save(
                     new EstadoSolicitudHistorialCreacionDTO(solicitud, estadoUpdate)
@@ -274,22 +319,26 @@ public class SolicitudService {
             historialEstados.add(nuevoEstado);
             solicitud.setHistorialEstados(historialEstados);
             solicitud.setEstado(estadoUpdate);
-
+            log.debug("Estado de solicitud actualizado exitosamente");
     }
 
     public SolicitudDTO updateRuta(UUID id, UUID rutaUpdate) {
+        log.info("Asignando ruta {} a solicitud {}", rutaUpdate, id);
         Solicitud solicitud = findSolicitudById(id);
 
         if (solicitud.getRutaId() != null) {
+            log.warn("La solicitud {} ya tiene una ruta asignada: {}", id, solicitud.getRutaId());
             throw new IllegalStateException("La solicitud ya tiene una ruta asignada.");
         }
 
+        log.debug("Seleccionando ruta en MS Rutas");
         ResponseEntity<RutaGetDTO> response = restRutasService.patch()
                 .uri("/api/rutas/seleccion/{id}", rutaUpdate)
                 .retrieve()
                 .toEntity(RutaGetDTO.class);
 
         if (!response.getStatusCode().is2xxSuccessful()) {
+            log.error("Error al seleccionar la ruta en MS Rutas. Status: {}", response.getStatusCode());
             throw new RuntimeException(
                     "Error al seleccionar la ruta en el servicio de Rutas. Status: "
                             + response.getStatusCode()
@@ -297,6 +346,7 @@ public class SolicitudService {
         }
         RutaGetDTO ruta = response.getBody();
         if (ruta == null) {
+            log.error("MS Rutas devolvió una respuesta sin body");
             throw new RuntimeException("MS Rutas devolvió una respuesta sin body");
         }
 
@@ -305,31 +355,44 @@ public class SolicitudService {
         solicitud.setCostoEstimado(ruta.getCostoEstimado());
         solicitud.setTiempoEstimadoMin(ruta.getTiempoEstimado());
         Solicitud saved = solicitudRepository.save(solicitud);
+        log.info("Ruta asignada exitosamente a solicitud {}", id);
         return SolicitudMapper.INSTANCE.toSolicitudDTO(saved);
     }
 
     public List<EstadoSolicitudHistorialDTO> getHistorialBySolicitudId(UUID id) {
+        log.info("Obteniendo historial de estados de solicitud con ID: {}", id);
         Solicitud solicitud = solicitudRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Solicitud no encontrada con id: " + id)
+                () -> {
+                    log.error("Solicitud no encontrada con ID: {}", id);
+                    return new EntityNotFoundException("Solicitud no encontrada con id: " + id);
+                }
         );
-        return EstadoSolicitudHistorialMapper.INSTANCE.toDTOList(solicitud.getHistorialEstados());
+        List<EstadoSolicitudHistorialDTO> historial = EstadoSolicitudHistorialMapper.INSTANCE.toDTOList(solicitud.getHistorialEstados());
+        log.debug("Se encontraron {} estados en el historial", historial.size());
+        return historial;
     }
 
     public Solicitud findSolicitudById(UUID id) {
+        log.debug("Buscando entidad Solicitud con ID: {}", id);
         return solicitudRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada con id: " + id));
+                .orElseThrow(() -> {
+                    log.error("Solicitud no encontrada con ID: {}", id);
+                    return new EntityNotFoundException("Solicitud no encontrada con id: " + id);
+                });
     }
 
     private Cliente validateClienteExists(UUID clienteId) {
+        log.debug("Validando existencia de cliente con ID: {}", clienteId);
         return clienteService.findClienteById(clienteId);
     }
 
     public List<RutaTentativaDTO> getRutasTentativasBySolicitudId(UUID id) {
+        log.info("Obteniendo rutas tentativas para solicitud con ID: {}", id);
         Solicitud solicitud = findSolicitudById(id);
-
 
         RutaPostDTO rutaPostDTO = getRutaPostDTO(solicitud);
 
+        log.debug("Consultando MS Rutas para obtener rutas tentativas");
         ResponseEntity<List<RutaTentativaDTO>> response = restRutasService.post()
                 .uri("/api/rutas/rutas-tentativas")
                 .body(rutaPostDTO)
@@ -337,14 +400,17 @@ public class SolicitudService {
                 .toEntity(new ParameterizedTypeReference<>() {});
 
         if (!response.getStatusCode().is2xxSuccessful()) {
+            log.error("Error al obtener las rutas tentativas en MS Rutas. Status: {}", response.getStatusCode());
             throw new RuntimeException("Error al obtener las rutas tentativas en MS Rutas. Status: "
                     + response.getStatusCode());
         }
 
         List<RutaTentativaDTO> rutasTentativas = response.getBody();
         if (rutasTentativas == null) {
+            log.error("MS Rutas devolvió una respuesta sin body");
             throw new RuntimeException("MS Rutas devolvió una respuesta sin body");
         }
+        log.info("Se obtuvieron {} rutas tentativas", rutasTentativas.size());
         return rutasTentativas;
     }
 
@@ -361,15 +427,18 @@ public class SolicitudService {
     }
 
     public SolicitudDTO iniciarSolicitud(UUID id) {
+        log.info("Iniciando solicitud con ID: {}", id);
         Solicitud solicitud = findSolicitudById(id);
         updateState(solicitud, EstadoSolicitudEnum.EN_TRANSITO);
         Solicitud saved = solicitudRepository.save(solicitud);
         Contenedor contenedor = solicitud.getContenedor();
         contenedorService.updateState(contenedor, EstadoContenedorEnum.EN_TRANSITO);
+        log.info("Solicitud iniciada exitosamente con ID: {}", id);
         return SolicitudMapper.INSTANCE.toSolicitudDTO(saved);
     }
 
     public SolicitudDTO finalizarSolicitud(UUID id, RutaGetDTO rutaDto) {
+        log.info("Finalizando solicitud con ID: {}", id);
         Solicitud solicitud = findSolicitudById(id);
         updateState(solicitud, EstadoSolicitudEnum.ENTREGADA);
         Contenedor contenedor = solicitud.getContenedor();
@@ -377,6 +446,8 @@ public class SolicitudService {
         solicitud.setCostoFinal(rutaDto.getCostoReal());
         solicitud.setTiempoRealMin(rutaDto.getTiempoReal());
         solicitudRepository.save(solicitud);
+        log.info("Solicitud finalizada exitosamente con ID: {}", id);
         return SolicitudMapper.INSTANCE.toSolicitudDTO(solicitud);
     }
 }
+

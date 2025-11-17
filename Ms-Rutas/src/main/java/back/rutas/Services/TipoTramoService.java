@@ -5,19 +5,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 import back.rutas.Models.TipoTramo;
-import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class TipoTramoService {
+
+    private static final Logger log = LoggerFactory.getLogger(TipoTramoService.class);
+
     public List<Map<String, Object>> findAll() {
-        return Arrays.stream(TipoTramo.values())
+        log.debug("Obteniendo todos los tipos de tramo disponibles");
+        List<Map<String, Object>> tipos = Arrays.stream(TipoTramo.values())
                 .map(estado -> {
                     Map<String, Object> map = new HashMap<>();
                     map.put("nombre", estado.name());
@@ -25,5 +27,7 @@ public class TipoTramoService {
                     return map;
                 })
                 .collect(Collectors.toList());
+        log.debug("Se encontraron {} tipos de tramo", tipos.size());
+        return tipos;
     }
 }

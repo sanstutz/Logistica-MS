@@ -6,17 +6,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import back.rutas.Models.EstadoTramo;
-import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class EstadoTramoService {
+
+    private static final Logger log = LoggerFactory.getLogger(EstadoTramoService.class);
+
     public List<Map<String, Object>> findAll() {
-        return Arrays.stream(EstadoTramo.values())
+        log.debug("Obteniendo todos los estados de tramo disponibles");
+        List<Map<String, Object>> estados = Arrays.stream(EstadoTramo.values())
                 .map(estado -> {
                     Map<String, Object> map = new HashMap<>();
                     map.put("nombre", estado.name());
@@ -24,5 +27,7 @@ public class EstadoTramoService {
                     return map;
                 })
                 .collect(Collectors.toList());
+        log.debug("Se encontraron {} estados de tramo", estados.size());
+        return estados;
     }
 }
