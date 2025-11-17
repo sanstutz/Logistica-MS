@@ -23,7 +23,7 @@ import back.depositos.msdepositos.Services.CiudadService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/ciudades")
+@RequestMapping("/api/ciudades")
 @RequiredArgsConstructor
 public class CiudadController {
     private static final Logger logger = LoggerFactory.getLogger(CiudadController.class);
