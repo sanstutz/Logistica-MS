@@ -311,7 +311,21 @@ public class SolicitudService {
 
     public void updateState(Solicitud solicitud, EstadoSolicitudEnum estadoUpdate) {
             log.info("Actualizando estado de solicitud {} a {}", solicitud.getId(), estadoUpdate);
+
             List<EstadoSolicitudHistorial> historialEstados = solicitud.getHistorialEstados();
+
+            if (historialEstados == null || historialEstados.isEmpty()) {
+                log.error("La solicitud {} no tiene historial de estados", solicitud.getId());
+                throw new IllegalStateException("La solicitud no tiene historial de estados.");
+            }
+
+            EstadoSolicitudHistorial ultimoEstado = historialEstados.stream()
+                    .max(Comparator.comparing(EstadoSolicitudHistorial::getFechaInicio))
+                    .orElse(null);
+
+            ultimoEstado.setFechaFin(LocalDateTime.now());
+
+
             EstadoSolicitudHistorial nuevoEstado = estadoSolicitudHistorialService.save(
                     new EstadoSolicitudHistorialCreacionDTO(solicitud, estadoUpdate)
             );
