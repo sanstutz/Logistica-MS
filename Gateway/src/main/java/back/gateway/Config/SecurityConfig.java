@@ -31,9 +31,9 @@ public class SecurityConfig {
                                 "/api/estados-contenedor/**"
                         ).hasRole("ADMIN")
 
-                        .pathMatchers("/api/clientes/*/contenedores").hasAnyRole("ADMIN", "CLIENTE")
-                        .pathMatchers("/api/clientes/*/solicitudes").hasAnyRole("ADMIN", "CLIENTE")
-                        .pathMatchers("/api/solicitudes/*/seguimiento").hasAnyRole("ADMIN", "CLIENTE")
+                        .pathMatchers("/api/clientes/**/contenedores").hasAnyRole("ADMIN", "CLIENTE")
+                        .pathMatchers("/api/clientes/**/solicitudes").hasAnyRole("ADMIN", "CLIENTE")
+                        .pathMatchers("/api/solicitudes/**/seguimiento").hasAnyRole("ADMIN", "CLIENTE")
 
                         // Rutas / Tramos
                         .pathMatchers(
@@ -51,10 +51,10 @@ public class SecurityConfig {
                                 "/api/estados-camion/**"
                         ).hasRole("ADMIN")
 
-                        .pathMatchers("/api/transportistas/*/camiones").hasAnyRole("ADMIN","TRANSPORTISTA")
-                        .pathMatchers("/api/transportistas/*/tramos").hasAnyRole("ADMIN","TRANSPORTISTA")
-                        .pathMatchers("/api/transportistas/*/tramos/*/inicio").hasAnyRole("ADMIN","TRANSPORTISTA")
-                        .pathMatchers("/api/transportistas/*/tramos/*/fin").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/**/camiones").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/**/tramos").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/**/tramos/**/inicio").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/**/tramos/**/fin").hasAnyRole("ADMIN","TRANSPORTISTA")
 
                         // Configuración / Tarifas
                         .pathMatchers(
