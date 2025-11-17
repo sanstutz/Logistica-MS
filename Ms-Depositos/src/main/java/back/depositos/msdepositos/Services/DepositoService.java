@@ -292,16 +292,12 @@ public class DepositoService {
                     return new DepositoNotFoundException(depositoId);
                 });
         ContenedorEnDeposito contenedor = deposito.getContenedoresEnDeposito().stream()
-                .filter(c -> c.getContenedorId().equals(contenedorId))
+                .filter(c -> c.getContenedorId().equals(contenedorId) && c.getEstadoActual() == EstadoContenedor.EN_DEPOSITO)
                 .findFirst()
                 .orElseThrow(() -> {
                     logger.error("Contenedor {} no encontrado en el depósito ID: {}", contenedorId, depositoId);
                     return new EntityNotFoundException("Contenedor no encontrado en el depósito");
                 });
-        if (contenedor.getEstadoActual() == EstadoContenedor.RETIRADO) {
-            logger.warn("Intento de retirar contenedor {} que ya fue retirado del depósito ID: {}", contenedorId, depositoId);
-            throw new IllegalStateException("El contenedor ya fue retirado del depósito");
-        }
         contenedor.setFechaSalida(LocalDateTime.now());
         contenedor.setEstadoActual(EstadoContenedor.RETIRADO);
         depositoRepository.save(deposito);

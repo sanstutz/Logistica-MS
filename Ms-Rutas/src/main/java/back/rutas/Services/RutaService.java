@@ -275,6 +275,10 @@ public class RutaService {
         Ruta ruta = tramo.getRuta();
         if (ruta.esUltimoTramo(tramo)) {
             log.info("Es el último tramo de la ruta, notificando finalización de ruta: {}", ruta.getId());
+            ruta.finalizarRuta(EstadoRuta.FINALIZADA);
+            double costoReal = calcularCostoRealRuta(ruta);
+            ruta.setCostoReal(costoReal);
+
             try {
                 restClientSolicitudes.patch()
                     .uri("/{id}/ruta-finalizada", ruta.getSolicitudId())
@@ -295,9 +299,7 @@ public class RutaService {
                 throw new IllegalStateException("Error al comunicarse con el servicio de solicitudes: " + e.getMessage());
             }
 
-            ruta.finalizarRuta(EstadoRuta.FINALIZADA);
-            double costoReal = calcularCostoRealRuta(ruta);
-            ruta.setCostoReal(costoReal);
+
             rutaRepository.save(ruta);
             log.info("Ruta {} finalizada con costo real: {}", ruta.getId(), costoReal);
         }

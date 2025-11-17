@@ -19,7 +19,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CiudadService {
     private static final Logger logger = LoggerFactory.getLogger(CiudadService.class);
-
+    
     private final CiudadRepository ciudadRepository;
     private final CiudadMapper mapper;
 
@@ -43,7 +43,7 @@ public class CiudadService {
 
     public CiudadResponseDTO save(CiudadRequestDTO ciudadDTO) {
         logger.info("Guardando nueva ciudad: {}", ciudadDTO.getNombre());
-        Ciudad ciudad = mapper.toEntity(ciudadDTO);
+        Ciudad ciudad = mapper.toEntity(ciudadDTO); 
         Ciudad savedCiudad = ciudadRepository.save(ciudad);
         logger.info("Ciudad guardada exitosamente con ID: {}", savedCiudad.getId());
         return mapper.toCiudadResponseDTO(savedCiudad);
