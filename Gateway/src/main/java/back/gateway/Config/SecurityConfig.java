@@ -17,51 +17,46 @@ public class SecurityConfig {
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
 
-                        .pathMatchers("/actuator/health", "/actuator/info", "/swagger-ui.html").permitAll()
+                        .pathMatchers("/actuator/health", "/actuator/info").permitAll()
 
+                        // Swagger
+                        .pathMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
+                        // Solicitudes / Clientes / Contenedores
                         .pathMatchers(
                                 "/api/solicitudes/**",
                                 "/api/clientes/**",
                                 "/api/contenedores/**",
                                 "/api/estados-solicitud/**",
                                 "/api/estados-contenedor/**"
-                        ).hasAnyRole("ADMIN")
-                        .pathMatchers(
-                                "/api/clientes/{id}/contenedores",
-                                "/api/clientes/{id}/solicitudes",
-                                "/api/solicitudes/{id}/seguimiento"
-                        ).hasAnyRole("ADMIN", "CLIENTE")
+                        ).hasRole("ADMIN")
 
+                        .pathMatchers("/api/clientes/*/contenedores").hasAnyRole("ADMIN", "CLIENTE")
+                        .pathMatchers("/api/clientes/*/solicitudes").hasAnyRole("ADMIN", "CLIENTE")
+                        .pathMatchers("/api/solicitudes/*/seguimiento").hasAnyRole("ADMIN", "CLIENTE")
 
+                        // Rutas / Tramos
                         .pathMatchers(
                                 "/api/rutas/**",
                                 "/api/tramos/**",
                                 "/api/estados-ruta/**",
                                 "/api/estados-tramo/**",
                                 "/api/tipos-tramo/**"
-                        ).hasAnyRole("ADMIN")
+                        ).hasRole("ADMIN")
 
-
+                        // Camiones / Transportistas
                         .pathMatchers(
                                 "/api/camiones/**",
                                 "/api/transportistas/**",
                                 "/api/estados-camion/**"
-                        ).hasAnyRole("ADMIN")
-                        .pathMatchers(
-                                "/api/transportistas/{id}/camiones",
-                                "/api/transportistas/{id}/tramos"
-                        ).hasAnyRole("ADMIN", "TRANSPORTISTA")
+                        ).hasRole("ADMIN")
 
+                        .pathMatchers("/api/transportistas/*/camiones").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/*/tramos").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/*/tramos/*/inicio").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/*/tramos/*/fin").hasAnyRole("ADMIN","TRANSPORTISTA")
 
-                        .pathMatchers(
-                                "/api/ciudades/**",
-                                "/api/depositos/**",
-                                "/api/contenedores-en-deposito/**",
-                                "/api/estados-contenedor-deposito/**"
-                        ).hasAnyRole("ADMIN", "TRANSPORTISTA")
-
-
+                        // Configuración / Tarifas
                         .pathMatchers(
                                 "/api/configuracion-global/**",
                                 "/api/tarifas-contenedor/**",
@@ -71,11 +66,14 @@ public class SecurityConfig {
                                 "/api/tipos-calculo/**"
                         ).hasRole("ADMIN")
 
-                        .pathMatchers("/api/auth/**").permitAll()
+                        // Auth libre
+                        .pathMatchers("/auth/**").permitAll()
 
                         .anyExchange().authenticated()
                 )
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakRoleConverter()))
+                );
 
         return http.build();
     }
