@@ -23,9 +23,9 @@ public class SecurityConfig {
                         .pathMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
 
-                        .pathMatchers("/api/clientes/**/contenedores").hasAnyRole("ADMIN", "CLIENTE")
-                        .pathMatchers("/api/clientes/**/solicitudes").hasAnyRole("ADMIN", "CLIENTE")
-                        .pathMatchers("/api/solicitudes/**/seguimiento").hasAnyRole("ADMIN", "CLIENTE")
+                        .pathMatchers("/api/clientes/*/contenedores").hasAnyRole("ADMIN", "CLIENTE")
+                        .pathMatchers("/api/clientes/*/solicitudes").hasAnyRole("ADMIN", "CLIENTE")
+                        .pathMatchers("/api/solicitudes/*/seguimiento").hasAnyRole("ADMIN", "CLIENTE")
 
 
                                 // Solicitudes / Clientes / Contenedores
@@ -47,10 +47,10 @@ public class SecurityConfig {
                         ).hasRole("ADMIN")
 
                         // Camiones / Transportistas (rutas específicas primero)
-                        .pathMatchers("/api/transportistas/**/camiones").hasAnyRole("ADMIN","TRANSPORTISTA")
-                        .pathMatchers("/api/transportistas/**/tramos").hasAnyRole("ADMIN","TRANSPORTISTA")
-                        .pathMatchers("/api/transportistas/**/tramos/**/inicio").hasAnyRole("ADMIN","TRANSPORTISTA")
-                        .pathMatchers("/api/transportistas/**/tramos/**/fin").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/*/camiones").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/*/tramos").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/*/tramos/*/inicio").hasAnyRole("ADMIN","TRANSPORTISTA")
+                        .pathMatchers("/api/transportistas/*/tramos/*/fin").hasAnyRole("ADMIN","TRANSPORTISTA")
 
 // Ahora sí, rutas generales SOLO ADMIN
                         .pathMatchers(
